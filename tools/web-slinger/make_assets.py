@@ -248,7 +248,7 @@ def effects():
             loop = ((xx - 19) / (13 + 2 * index)) ** 2 + ((yy - middle) / 3.4) ** 2
             cell[abs(loop - 1) < 0.28] = WHITE if ring % 2 == index else ICE
         shot[:39, 80 + index * 40:80 + index * 40 + 39] = cell
-    save("thread_shot.bmp", shot)
+    save("shot.bmp", shot)
 
     # Three 199x9 cells below each other: short, middle and full length, starting at the left edge.
     line = np.zeros((30, 200), np.uint8)
@@ -258,7 +258,7 @@ def effects():
             line[index * 10 + y, x] = WHITE
             line[index * 10 + y + 1, x] = ICE if x % 4 else WHITE
         line[index * 10 + 2:index * 10 + 8, max(0, length - 5):length] = WHITE
-    save("thread_line.bmp", line)
+    save("line.bmp", line)
 
     # Two 79x79 cells: a thread going up and forward from the lower left corner.
     rope = np.zeros((80, 160), np.uint8)
@@ -269,7 +269,7 @@ def effects():
         cell[(near < 1.1) & ((xx // 2) % gap == 0)] = WHITE
         cell[(near >= 1.1) & (near < 2.1) & ((xx // 2) % gap == 0)] = ICE
         rope[:79, index * 80:index * 80 + 79] = cell
-    save("thread_rope.bmp", rope)
+    save("rope.bmp", rope)
 
 
 def numbered_grid():

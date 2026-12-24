@@ -72,9 +72,9 @@ green-screen PNG strips. The strip names are in `sprites_layout.json`; the
 | --- | --- | --- |
 | `assets/portrait.bmp` | 120 x 120 | Character picker |
 | `assets/small.bmp` | 40 x 45 | Status bar in a match |
-| `assets/thread_shot.bmp` | 160 x 40, four 39 x 39 cells | Shot in flight (2), snare around the target (2) |
-| `assets/thread_line.bmp` | 200 x 30, three 199 x 9 cells | White line, short, middle and long |
-| `assets/thread_rope.bmp` | 160 x 80, two 79 x 79 cells | Swing rope, solid and fading |
+| `assets/shot.bmp` | 160 x 40, four 39 x 39 cells | Shot in flight (2), snare around the target (2) |
+| `assets/line.bmp` | 200 x 30, three 199 x 9 cells | White line, short, middle and long |
+| `assets/rope.bmp` | 160 x 80, two 79 x 79 cells | Swing rope, solid and fading |
 
 ## Changing which cell a move uses
 

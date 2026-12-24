@@ -7,9 +7,9 @@ return {
     fighter_id = 62,
     effects_id = 262,
     missile_id = 263,
-    fighter_path = "mods/multiverse-pack/arc-striker/fighter.txt",
-    effects_path = "mods/multiverse-pack/arc-striker/effects.txt",
-    missile_path = "mods/multiverse-pack/arc-striker/missile.txt",
+    fighter_path = "mods/multiverse-pack/arc/fighter.txt",
+    effects_path = "mods/multiverse-pack/arc/effects.txt",
+    missile_path = "mods/multiverse-pack/arc/missile.txt",
     -- The common moves (walking, punches, falling, holding ...) come from this fighter in the player's own
     -- game files: 11 is Davis. Frames from `first_own_frame` on are only his own.
     base_fighter_id = 11,
@@ -24,7 +24,7 @@ return {
     hover = {frame = 235, last_frame = 236, sink = 2.0, mp = 1},
     has_rules = true, -- rules.lua
     -- What he puts into a match.
-    objects = {{id = 262, path = "mods/multiverse-pack/arc-striker/effects.txt"}, {id = 263, path = "mods/multiverse-pack/arc-striker/missile.txt"}},
+    objects = {{id = 262, path = "mods/multiverse-pack/arc/effects.txt"}, {id = 263, path = "mods/multiverse-pack/arc/missile.txt"}},
     -- When the computer uses each special: how far away and how far up or down the stage the enemy is (pixels);
     -- grounded: only against someone on the ground; around: also behind him. See lib/tactics.lua.
     plans = {

@@ -292,7 +292,7 @@ def effects():
         cell[far < radius - 13] = CLEAR
         return cell
 
-    cells("arc_bolt.bmp", 59, 39, [bolt(0), bolt(1), burst(12), burst(18)])
+    cells("bolt.bmp", 59, 39, [bolt(0), bolt(1), burst(12), burst(18)])
 
     def missile(phase):
         cell = np.zeros((19, 39))
@@ -311,7 +311,7 @@ def effects():
         cell[far < radius], cell[far < radius * 0.7], cell[far < radius * 0.35] = CORAL, FLAME, WHITE
         return cell
 
-    cells("arc_missile.bmp", 39, 19, [missile(0), missile(1), smoke(8), smoke(10)])
+    cells("missile.bmp", 39, 19, [missile(0), missile(1), smoke(8), smoke(10)])
 
     def shockwave(radius):
         y, x = np.mgrid[0:59, 0:199]
@@ -321,7 +321,7 @@ def effects():
         cell[np.abs(ring - 0.88) < 0.14], cell[np.abs(ring - 0.88) < 0.06] = CYAN, WHITE
         return cell
 
-    cells("arc_shockwave.bmp", 199, 59, [shockwave(40), shockwave(70), shockwave(98)])
+    cells("shockwave.bmp", 199, 59, [shockwave(40), shockwave(70), shockwave(98)])
 
     def beam(half, phase):
         y, x = np.mgrid[0:59, 0:599]
@@ -332,7 +332,7 @@ def effects():
         cell[far < width], cell[far < width * 0.72], cell[far < width * 0.4] = BLUE, CYAN, WHITE
         return cell
 
-    cells("arc_beam.bmp", 599, 59, [beam(6, 0), beam(22, 0), beam(25, 1), beam(10, 2)])
+    cells("beam.bmp", 599, 59, [beam(6, 0), beam(22, 0), beam(25, 1), beam(10, 2)])
 
     def exhaust(length, size):
         y, x = np.mgrid[0:39, 0:79]
@@ -351,7 +351,7 @@ def effects():
                 cell[(far < 5 - step * 1.4)] = BONE
         return cell
 
-    cells("arc_exhaust.bmp", 79, 39, [exhaust(50, 11), exhaust(76, 13), exhaust(34, 7), puff(7), puff(11)])
+    cells("exhaust.bmp", 79, 39, [exhaust(50, 11), exhaust(76, 13), exhaust(34, 7), puff(7), puff(11)])
 
 
 def sounds():

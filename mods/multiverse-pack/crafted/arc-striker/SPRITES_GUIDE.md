@@ -101,10 +101,10 @@ One column of cells each, one empty pixel to the right of and below every cell. 
 | --- | --- | --- |
 | `assets/portrait.bmp` | 120 x 120 | Character picker |
 | `assets/small.bmp` | 40 x 45 | Status bar in a match |
-| `assets/arc_bolt.bmp` | 4 of 59 x 39 | Bolt in flight (2), burst (2) |
-| `assets/arc_missile.bmp` | 4 of 39 x 19 | Missile in flight (2), burst (2) |
-| `assets/arc_shockwave.bmp` | 3 of 199 x 59 | Ring growing |
-| `assets/arc_beam.bmp` | 4 of 599 x 59 | Starting, full (2), fading |
-| `assets/arc_exhaust.bmp` | 5 of 79 x 39 | Flame behind the dash (3), dust of the boost (2) |
+| `assets/bolt.bmp` | 4 of 59 x 39 | Bolt in flight (2), burst (2) |
+| `assets/missile.bmp` | 4 of 39 x 19 | Missile in flight (2), burst (2) |
+| `assets/shockwave.bmp` | 3 of 199 x 59 | Ring growing |
+| `assets/beam.bmp` | 4 of 599 x 59 | Starting, full (2), fading |
+| `assets/exhaust.bmp` | 5 of 79 x 39 | Flame behind the dash (3), dust of the boost (2) |
 
 `tools/arc-striker/make_assets.py` draws the placeholders. Running it again overwrites `assets/`, your sheet included.

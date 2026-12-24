@@ -302,7 +302,7 @@ def effects():
         cell[arc & (np.abs(far + thick * 2.6) < thick * 0.35) & ((y // 4) % 3 != 0)] = WOOL
         return cell
 
-    cells("clap_wave.bmp", 79, 99, [wave_front(24, 5), wave_front(34, 7), wave_front(43, 7), wave_front(46, 3)])
+    cells("clap.bmp", 79, 99, [wave_front(24, 5), wave_front(34, 7), wave_front(43, 7), wave_front(46, 3)])
 
     y2, x2 = np.mgrid[0:59, 0:59]
 

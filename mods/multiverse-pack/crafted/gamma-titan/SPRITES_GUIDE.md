@@ -110,7 +110,7 @@ One column of cells each, one empty pixel to the right of and below every cell. 
 | --- | --- | --- |
 | `assets/portrait.bmp` | 120 x 120 | Character picker |
 | `assets/small.bmp` | 40 x 45 | Status bar in a match |
-| `assets/clap_wave.bmp` | 4 of 79 x 99 | Shockwave growing, fading |
+| `assets/clap.bmp` | 4 of 79 x 99 | Shockwave growing, fading |
 | `assets/boulder.bmp` | 6 of 59 x 59 | Boulder turning (4), rubble (2) |
 | `assets/quake.bmp` | 4 of 279 x 69 | Ground breaking open, settling |
 

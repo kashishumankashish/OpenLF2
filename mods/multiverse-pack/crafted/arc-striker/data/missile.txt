@@ -1,9 +1,9 @@
 <bmp_begin>
 name: Arc_Striker_Missile
-file(0-3): mods/multiverse-pack/arc-striker/arc_missile.bmp w: 39 h: 19 row: 1 col: 4
-weapon_hit_sound: mods/multiverse-pack/arc-striker/bolt.wav
-weapon_drop_sound: mods/multiverse-pack/arc-striker/bolt.wav
-weapon_broken_sound: mods/multiverse-pack/arc-striker/bolt.wav
+file(0-3): mods/multiverse-pack/arc/missile.bmp w: 39 h: 19 row: 1 col: 4
+weapon_hit_sound: mods/multiverse-pack/arc/bolt.wav
+weapon_drop_sound: mods/multiverse-pack/arc/bolt.wav
+weapon_broken_sound: mods/multiverse-pack/arc/bolt.wav
 <bmp_end>
 
 <frame> 0 missile
