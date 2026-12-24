@@ -4,6 +4,7 @@
 -- Transform: turns into another form of the same fighter until the MP run out. The same keys turn back earlier.
 --   keys = "ja", mp = 50 (to start), name
 --   form = name of the form in the config's `forms`
+--   pillar = {...}   a blast around him at that moment, see lib/blast.lua
 -- The form itself has, besides size, speed and moves:
 --   drain = 40       MP a second; MP do not refill meanwhile
 --   armor = 2        damage taken is divided by this
@@ -11,6 +12,7 @@
 local world = require("multiverse-pack/lib/world")
 local objects = require("base/game/objects")
 local constants = require("base/game/constants")
+local blast = require("multiverse-pack/lib/blast")
 local smoke = require("multiverse-pack/lib/smoke")
 local transform = {}
 
@@ -32,6 +34,7 @@ function transform.revert(match, value, memory)
 end
 
 function transform.build(kit, move)
+    local pillar = move.pillar and blast.object(kit, "pillar", move.pillar)
     return kit:frames({
         {cell = move.cell or "power", wait = 7, mp = move.mp, event = function(match, value)
             world.sound(match, value, move.sound or "fx-roar")
@@ -42,7 +45,7 @@ function transform.build(kit, move)
             memory.form = {home = value.record, mp = value.mp, debt = 0, armor_before = value.armor}
             value.armor = math.floor((value.armor > 0 and value.armor or 100) * (form.armor or 1))
             change_record(value, record, record.data.pack.intro)
-            smoke.at(match, value)
+            if pillar then blast.at(match, value, pillar) else smoke.at(match, value) end
         end},
     })
 end

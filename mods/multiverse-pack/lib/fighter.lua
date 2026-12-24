@@ -4,6 +4,8 @@
 -- Builds a fighter's record from its config: the common moves (walking, punches, falling, holding ...) of a fighter in
 -- the player's own game files, shown with the 16 cells, and the special moves the config lists.
 local data = require("multiverse-pack/lib/data")
+local erratic = require("multiverse-pack/lib/erratic")
+local haste = require("multiverse-pack/lib/haste")
 local lean = require("multiverse-pack/lib/lean")
 local moves = require("multiverse-pack/lib/moves")
 local regen = require("multiverse-pack/lib/regen")
@@ -74,17 +76,18 @@ local upward = {jump = true, dash = true, roll = true}
 -- What the move builders use.
 local kit_methods = {}
 
--- Adds frames for a move. Besides the fields of data.frame: `cell` (name in lib/lean.lua), `invisible`.
+-- Adds frames for a move. Besides the fields of data.frame: `cell` (name in lib/lean.lua), `invisible` (no picture
+-- and nothing can hit him), `unseen` (no picture).
 function kit_methods:frames(list)
     local prepared = {}
     for index, fields in ipairs(list) do
         local frame = data.copy(fields)
-        frame.cell, frame.invisible = nil, nil
+        frame.cell, frame.invisible, frame.unseen = nil, nil, nil
         frame.state = fields.state or 3
         frame.center = self.center
         if fields.invisible then frame.picture = -1
         else
-            frame.picture = lean.cell(fields.cell)
+            frame.picture = fields.unseen and -1 or lean.cell(fields.cell)
             frame.body = fields.body or {-14 * self.scale, -55 * self.scale, 28 * self.scale, 54 * self.scale}
         end
         prepared[index] = frame
@@ -105,6 +108,9 @@ function kit_methods:object(name, object_data)
     object_data.id = self.registry.add_object(self.name .. "-" .. self.move_id .. "-" .. name, object_data)
     return object_data
 end
+
+-- Something that runs every frame, whatever he does.
+function kit_methods:tick(tick) self.ticks[#self.ticks + 1] = tick end
 
 function kit_methods:form_id(form) return self.registry.form_id(self.owner, form) end
 
@@ -141,7 +147,9 @@ function fighter.build(registry, common, config, options)
         result.movement[field] = upward[name] and -math.abs(value) or value
     end
 
-    local ticks = {summon.ally_tick}
+    local ticks = {summon.ally_tick, haste.tick(config.haste or 1)}
+    kit.ticks = ticks
+    if config.erratic then ticks[#ticks + 1] = erratic.tick(config.erratic) end
     if options.regen then ticks[#ticks + 1] = regen.tick(options.regen) end
     local form
     if options.is_form then

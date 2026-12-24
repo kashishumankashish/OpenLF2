@@ -8,7 +8,7 @@
 --                                 edge. The full width is the reach.
 --   cell = "guard", stretch = "punch"
 --   step = 0         speed of a small step forward at the start
-local data = require("multiverse-pack/lib/data")
+local attach = require("multiverse-pack/lib/attach")
 local world = require("multiverse-pack/lib/world")
 local reach = {}
 
@@ -17,24 +17,10 @@ function reach.build(kit, move)
     local height = (move.height or 36) * kit.scale
     local start = (move.start or 12) * kit.scale
     local lengths = {1, 2, 3, 3, 2, 1}
-    local shown = {} -- frame of the fighter -> frame of the limb
-
     -- The limb belongs to the fighter: it follows him, and goes when he leaves the move, for example when he is hit.
-    local function follow(match, value, memory)
-        local caster = memory.caster
-        local frame = world.alive(match, caster) and caster.record.data.pack.move_frames[caster.frame] == move.id
-            and shown[caster.frame]
-        if not frame then return world.remove(value) end
-        value.facing = caster.facing
-        value.x, value.y, value.z = caster.x + world.direction(caster) * start, caster.y - height, caster.z + 1
-        if value.frame ~= frame then world.show(value, frame) end
-    end
-    local pictures = {}
-    for cell = 0, 2 do
-        pictures[cell + 1] = data.frame({picture = cell, state = 3005, wait = 90, next = cell + 1,
-            center = {0, math.floor(limb.h / 2)}})
-    end
-    local object = kit:object("limb", data.object(move.name, limb, pictures, {follow}))
+    local shown = {}
+    local held = {x = start, y = -height, from_left = true}
+    local object = attach.object(kit, "limb", move.name, limb, move.id, shown, held)
 
     local frames = {{cell = move.cell or "guard", wait = move.windup or 3, mp = move.mp}}
     for index, length in ipairs(lengths) do
@@ -42,7 +28,7 @@ function reach.build(kit, move)
         if index == 1 then
             frame.dvx = move.step or 0
             frame.event = function(match, value)
-                world.spawn(match, value, object.id, {x = start, y = -height, frame = 1})
+                attach.show(match, value, object, held)
                 world.sound(match, value, move.sound or "fx-stretch")
             end
         end
@@ -55,7 +41,7 @@ function reach.build(kit, move)
     end
     frames[#frames + 1] = {cell = move.cell or "guard", wait = move.recover or 4}
     local first = kit:frames(frames)
-    for index, length in ipairs(lengths) do shown[first + index] = length end
+    for index, length in ipairs(lengths) do shown[first + index] = length - 1 end
     return first
 end
 

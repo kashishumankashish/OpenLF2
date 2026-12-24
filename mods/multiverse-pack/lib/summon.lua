@@ -5,10 +5,11 @@
 --
 -- kind = "turret": stands still and shoots at the nearest enemy. One hit from an enemy breaks it.
 --   seconds = 8, every = 24 (frames between shots), range = 420, limit = 1
---   shot = {damage = 14, speed = 13, push = 2, fall = 16, sprite = {file, w, h, rows}}     cells: two in flight, burst
+--   shot = {damage = 14, speed = 13, push = 2, fall = 16, sprite = {file, w, h, rows}}     see lib/bolt.lua
 --   sprite = {file, w, h, rows}      cells: waiting (two), shooting, broken
 -- kind = "ally": another fighter of the pack, played by the computer on the same team.
 --   fighter = name of its file in fighters/, seconds = 10, hp = 120, limit = 1
+local bolt = require("multiverse-pack/lib/bolt")
 local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
 local smoke = require("multiverse-pack/lib/smoke")
@@ -26,19 +27,7 @@ end
 
 function summon.turret(kit, move)
     local shot = move.shot or {}
-    local bolt = shot.sprite or {file = "fx-ember", w = 29, h = 19, rows = 3}
-    local bolt_center = {math.floor(bolt.w / 2), math.floor(bolt.h / 2)}
-    local flying = {}
-    for cell = 0, 1 do
-        flying[cell] = data.frame({picture = cell, state = 3000, wait = 1, next = 1, center = bolt_center,
-            hits = {a = 12, d = 20}, body = {-bolt.w * 0.3, -bolt.h * 0.4, bolt.w * 0.6, bolt.h * 0.8},
-            hits_with = {{box = {-bolt.w * 0.4, -bolt.h * 0.45, bolt.w * 0.9, bolt.h * 0.9}, damage = shot.damage or 14,
-                push = shot.push or 2, fall = shot.fall or 16, guard = 10, rest = 12}}})
-    end
-    for _, struck in ipairs({{10, 3001}, {20, 3002}, {30, 3003}, {40, 3004}}) do
-        flying[struck[1]] = data.frame({picture = 2, state = struck[2], wait = 4, next = 1000, center = bolt_center})
-    end
-    local bolt_object = kit:object("shot", data.object(move.name .. " shot", bolt, flying))
+    local bolt_object = bolt.object(kit, move.name .. " shot", shot)
 
     local sprite = move.sprite or {file = "fx-stove", w = 59, h = 59, rows = 4}
     local center, life = {math.floor(sprite.w / 2), sprite.h - 3}, math.floor((move.seconds or 8) * 30)

@@ -266,6 +266,224 @@ def deckhand(pose):
     return turned(s, pose)
 
 
+def hands(s, j, name, color, width, glove, size):
+    shoulder, elbow, hand = j[name]
+    s.limb(shoulder, elbow, width, color)
+    s.limb(elbow, hand, width * 0.9, color)
+    s.dot(hand, size, glove)
+    return hand, j[name + "_angle"]
+
+
+def legs(s, j, name, color, width, shoe):
+    knee, foot, angle = j[name]
+    s.limb(j["hip"], knee, width, color)
+    s.limb(knee, foot, width * 0.85, color)
+    s.limb(foot, point(foot, angle + 84, 4), width * 0.9, shoe)
+
+
+def with_angles(joints, pose):
+    for name in ("near", "far"):
+        joints[name + "_angle"] = pose[name][1]
+    return joints
+
+
+def clangor(pose):
+    """A walking church bell: silver, a red sash and tassel, two blue lamps for eyes under the rim of a cap, a ringer's
+    mallet in its hand."""
+    silver, shade, shine, red, red_dark = (196, 204, 218), (142, 152, 172), (236, 242, 250), (206, 48, 52), (146, 30, 42)
+    blue, wood = (84, 176, 255), (128, 88, 62)
+    s, j = body(6.0, pose, {"leg": 7.5, "arm": 9, "torso": 22, "shoulder": 5})
+    with_angles(j, pose)
+    hip, up = j["hip"], j["up"]
+    hands(s, j, "far", shade, 4.6, red_dark, 6)
+    legs(s, j, "leg2", (92, 100, 122), 5.4, red_dark)
+    legs(s, j, "leg", (118, 128, 150), 5.4, red)
+    s.shape(hip, up, [(-12.5, -3), (12.5, -3), (11, 2), (9.6, 12), (7.6, 20), (3, 25), (-3, 25), (-7.6, 20), (-9.6, 12), (-11, 2)], silver)
+    s.shape(hip, up, [(-12.5, -3), (-6, -3), (-4, 12), (-3, 25), (-7.6, 20), (-9.6, 12), (-11, 2)], shade)
+    s.shape(hip, up, [(5, 2), (7.4, 2), (5.8, 14), (4, 14)], shine)
+    s.shape(hip, up, [(-13.4, -4.4), (13.4, -4.4), (13, -1.2), (-13, -1.2)], shade)
+    s.shape(hip, up, [(-10.6, 4.4), (10.6, 4.4), (10.2, 8.2), (-10.2, 8.2)], red)                       # the sash
+    s.limb(point(point(hip, up, 6), up - 90, -9), point(point(hip, up, -5), up - 90, -15), 3, red, 4)
+    s.shape(hip, up, [(-1, 13.4), (9.2, 13.4), (8.2, 18.2), (-1, 18.2)], INK)                          # the slot it looks through
+    for x in (2.2, 6.4):
+        s.dot(point(point(hip, up, 15.8), up - 90, x), 2.9, blue)
+    s.limb(point(hip, up, 24), point(hip, up, 28), 4, red_dark)
+    s.dot(point(hip, up, 30), 6.4, red)
+    hand, angle = hands(s, j, "near", silver, 5, red, 6.6)
+    end = point(hand, angle + 28, 11)                                                                   # the mallet
+    s.limb(point(hand, angle + 28, -4), end, 2, wood)
+    s.limb(point(end, angle + 118, -5.6), point(end, angle + 118, 5.6), 7.4, shade)
+    for side in (-6.4, 6.4):
+        s.dot(point(end, angle + 118, side), 7.6, blue if side > 0 else red)
+    return turned(s, pose)
+
+
+def cockspur(pose):
+    """A rooster for hire: red feathers, a black waistcoat, a fan of black tail plumes, a sabre and a brass flintlock."""
+    red, red_dark, black, black_soft = (212, 50, 44), (150, 30, 36), (40, 36, 46), (74, 68, 84)
+    beak, white, steel, brass = (244, 178, 62), (248, 246, 240), (206, 212, 224), (214, 164, 70)
+    s, j = body(6.2, pose, {"leg": 10.5, "arm": 9, "torso": 15})
+    with_angles(j, pose)
+    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
+    for swing, long in ((62, 17), (84, 19), (106, 16)):                                                 # the tail
+        tip = point(hip, up + swing, long)
+        s.limb(point(hip, up, 2), tip, 4.6, black_soft if swing == 84 else black, 3)
+        s.limb(tip, point(tip, up + swing + 60, 6), 3, red_dark, 1.6)
+    hand, angle = hands(s, j, "far", red_dark, 4.6, red_dark, 5)
+    s.limb(hand, point(hand, angle + 10, 8), 2.6, brass)                                                # the flintlock
+    for name, color in (("leg2", (196, 132, 44)), ("leg", beak)):
+        knee, foot, turn = j[name]
+        s.limb(hip, knee, 7, red_dark if name == "leg2" else red, 4)
+        s.limb(knee, foot, 2.8, color)
+        for toe in (60, 96, -70):
+            s.limb(foot, point(foot, turn + toe, 4.6), 1.8, color, 1.2)
+    s.dot(point(hip, up, 5), 15, red, 17)
+    s.shape(hip, up, [(-6.6, 0), (3, 0), (4.6, 13), (1, 17), (-5, 17), (-7, 9)], black)
+    s.shape(hip, up, [(3, 1), (7.4, 3), (8, 11), (4, 16)], red)
+    for button in (4, 8, 12):
+        s.dot(point(point(hip, up, button), up - 90, 2), 1.7, brass)
+    tilt = j["head_up"]
+    skull = point(neck, tilt, 7)
+    s.limb(point(neck, tilt, -2), skull, 8.6, red, 7.6)
+    s.dot(skull, 9.6, red)
+    for along, across, size in ((6.6, -2.4, 4.2), (8, 0.6, 5), (6.6, 3.4, 3.8)):                        # the comb
+        s.dot(point(point(skull, tilt, along), tilt - 90, across), size, black)
+    s.shape(skull, tilt, [(3.6, 2.4), (11, -0.4), (3.6, -2.4)], beak)
+    s.dot(point(point(skull, tilt, -4.6), tilt - 90, 4), 4, red_dark, 5.4)
+    s.dot(point(point(skull, tilt, 1.4), tilt - 90, 1.8), 3.4, white)
+    s.dot(point(point(skull, tilt, 1.4), tilt - 90, 2.5), 1.6, INK)
+    hand, angle = hands(s, j, "near", red, 5, red, 5.4)
+    s.limb(point(hand, angle + 118, -3), point(hand, angle + 118, 3), 2, brass)
+    middle = point(hand, angle + 28, 9)
+    s.limb(hand, middle, 2.4, steel)
+    s.limb(middle, point(middle, angle + 46, 9), 2.4, steel, 1)
+    return turned(s, pose)
+
+
+def loam(pose, baked=False):
+    """A clay figure in a leaf cape with a sprout on its flowerpot head and two sickles. Baked by lightning it is a
+    cracked, flesh-coloured hulk with a kiln in its belly, and the plant in the pot is all dark roots."""
+    tan, tan_dark, green, green_dark = (206, 172, 124), (160, 126, 88), (98, 150, 74), (62, 104, 56)
+    pot, steel, amber = (178, 116, 78), (212, 218, 224), (255, 204, 84)
+    root, flesh, flesh_dark = (56, 40, 40), (222, 162, 130), (176, 116, 94)
+    if baked:
+        s, j = body(5.8, pose, {"leg": 9.5, "arm": 12.5, "torso": 19, "shoulder": 6})
+        with_angles(j, pose)
+        hip, neck, up = j["hip"], j["neck"], j["up"]
+        hands(s, j, "far", flesh_dark, 8.4, flesh_dark, 12)
+        legs(s, j, "leg2", flesh_dark, 8.4, flesh_dark)
+        legs(s, j, "leg", flesh, 8.8, flesh)
+        s.shape(hip, up, [(-8, -3), (8, -3), (11.6, 7), (14, 19), (8, 23), (-9, 23), (-13.6, 18), (-11, 6)], flesh)
+        s.shape(hip, up, [(-8, -3), (-3, -3), (-6, 10), (-5, 23), (-9, 23), (-13.6, 18), (-11, 6)], flesh_dark)
+        s.shape(hip, up, [(-9, -4), (9, -4), (9.6, -0.4), (-9.4, -0.4)], green_dark)                     # what is left of the cape
+        door = point(point(hip, up, 7.6), up - 90, 4)                                                    # a kiln in its belly
+        s.dot(door, 11.6, root)
+        s.dot(door, 9, amber)
+        for bar in (-2.4, 0, 2.4):
+            s.limb(point(point(door, up, -4), up - 90, bar), point(point(door, up, 4), up - 90, bar), 0.9, root)
+        for a, b, c in (((-3, 14), (0, 17), (-2, 21)), ((7, 15), (9, 18), (6.4, 21)), ((-9, 9), (-7, 12), (-9.4, 16))):
+            corners = [point(point(hip, up, y), up - 90, x) for x, y in (a, b, c)]
+            s.limb(corners[0], corners[1], 1.1, amber)
+            s.limb(corners[1], corners[2], 1.1, amber)
+        tilt = j["head_up"]
+        skull = point(point(neck, tilt, 5), tilt - 90, 3)
+        for side, long in ((-8, 15), (-4.6, 18), (-1, 9), (3, 8), (6.6, 10)):                            # roots spill over the rim
+            rim = point(point(skull, tilt, 8), tilt - 90, side * 0.8)
+            over = point(point(skull, tilt, 9.6), tilt - 90, side * 1.25)
+            s.limb(rim, over, 4.6, root)
+            s.limb(over, point(over, 8 if side < 0 else -4, long if side < 0 else long * 0.34), 4.2, root, 1.4)
+        s.shape(skull, tilt, [(-5.6, -5), (5.6, -5), (8, 6), (-8, 6)], pot)
+        s.shape(skull, tilt, [(-9.4, 5), (9.4, 5), (9.4, 8.6), (-9.4, 8.6)], flesh_dark)
+        for x in (1, 5):
+            s.dot(point(point(skull, tilt, 1), tilt - 90, x), 2.8, amber)
+        s.shape(skull, tilt, [(-0.4, -3.4), (5, -3.4), (4.6, -1.8), (0.4, -1.8)], INK)
+        hands(s, j, "near", flesh, 9.4, flesh, 13.4)
+        return turned(s, pose)
+    s, j = body(6.3, pose, {"leg": 11, "arm": 9, "torso": 15})
+    with_angles(j, pose)
+    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
+
+    def sickle(hand, angle):
+        s.limb(point(hand, angle, -2), point(hand, angle, 4), 2.2, pot)
+        previous = point(hand, angle, 4)
+        for step in range(6):
+            following = point(previous, angle + 74 - step * 36, 3.4)
+            s.limb(previous, following, 2.6 - step * 0.3, steel)
+            previous = following
+
+    sickle(*hands(s, j, "far", tan_dark, 4.2, tan_dark, 5))
+    legs(s, j, "leg2", tan_dark, 4.8, green_dark)
+    for swing, color in ((36, green_dark), (16, green)):                                                # a cape of two leaves
+        tip = point(neck, up + 180 + lean * 0.3 - swing, 21)
+        middle = point(neck, up + 180 + lean * 0.3 - swing, 11)
+        s.limb(neck, middle, 4, color, 9)
+        s.limb(middle, tip, 9, color, 1.4)
+    legs(s, j, "leg", tan, 5, green)
+    s.limb(point(hip, up, 1), point(hip, up, 12), 10, tan, 12)
+    s.shape(hip, up, [(-5.4, 0), (5.4, 0), (5.8, 4), (-5.8, 4)], green)
+    tilt = j["head_up"]
+    skull = point(neck, tilt, 5.6)
+    s.shape(skull, tilt, [(-4.4, -5), (4.4, -5), (6.4, 4), (-6.4, 4)], pot)
+    s.shape(skull, tilt, [(-7.4, 3.4), (7.4, 3.4), (7.4, 6.4), (-7.4, 6.4)], tan_dark)
+    for x in (0.8, 4):
+        s.dot(point(point(skull, tilt, 0), tilt - 90, x), 2.3, INK)
+    stem = point(skull, tilt, 11)
+    s.limb(point(skull, tilt, 6), stem, 1.8, green_dark)
+    for side in (-58, 58):
+        middle = point(stem, tilt + side, 4)
+        s.limb(stem, middle, 2, green, 4.4)
+        s.limb(middle, point(stem, tilt + side, 8), 4.4, green, 1)
+    sickle(*hands(s, j, "near", tan, 4.4, tan, 5.2))
+    return turned(s, pose)
+
+
+def blip(pose, arms=2):
+    """A blue blob on two stubby feet: a pear-shaped body with a teal belly, one eye on a stalk, a curled striped tail and
+    pincers. In the poses with both arms up it lets the second pair out."""
+    blue, blue_dark, teal, white, pink = (46, 146, 255), (28, 94, 194), (74, 226, 212), (250, 250, 246), (255, 132, 190)
+    s, j = body(8.4, pose, {"leg": 4.6, "arm": 7.4, "torso": 10, "shoulder": 2})
+    with_angles(j, pose)
+    hip, up = j["hip"], j["up"]
+    previous = point(hip, up + 120, 6)                                                                   # the tail
+    for step in range(9):
+        following = point(previous, up + 100 - step * 34, 3.4 - step * 0.16)
+        s.limb(previous, following, 4.2 - step * 0.26, teal if step % 2 else blue_dark)
+        previous = following
+
+    def claw(name, color, lift=0.0, turn=0):
+        shoulder, elbow, hand = j[name]
+        base = point(shoulder, up, lift)
+        elbow = point(base, pose[name][0] + turn, 7.4)
+        hand = point(elbow, pose[name][1] + turn, 6)
+        s.limb(base, elbow, 3.2, color)
+        s.limb(elbow, hand, 2.8, color)
+        for side in (-34, 0, 34):
+            s.limb(hand, point(hand, pose[name][1] + turn + side, 4.4), 1.9, white if side else teal, 0.9)
+
+    claw("far", blue_dark)
+    if arms == 4:
+        claw("far", blue_dark, -5, 34)
+    legs(s, j, "leg2", blue_dark, 4.4, teal)
+    legs(s, j, "leg", blue, 4.6, teal)
+    s.dot(point(hip, up, 3), 18, blue, 17)
+    s.dot(point(hip, up, 10), 13, blue, 13)
+    s.dot(point(point(hip, up, 3.4), up - 90, 3), 10.4, teal, 11)
+    for spot, across in ((12, -4), (7, -7), (2, -7.4)):
+        s.dot(point(point(hip, up, spot), up - 90, across), 2.6, blue_dark)
+    tilt = j["head_up"]
+    top = point(point(hip, tilt, 21), tilt - 90, 1)
+    s.limb(point(hip, tilt, 14), top, 3.4, blue)
+    s.dot(top, 10.4, blue)
+    s.dot(point(top, tilt - 90, 1.4), 7.8, white)
+    s.dot(point(top, tilt - 90, 3), 4, pink)
+    s.dot(point(top, tilt - 90, 3.6), 2, INK)
+    s.shape(point(point(hip, up, 10), up - 90, 3), up, [(-1.6, 1), (4, 1), (3, -1.6), (-0.6, -1.6)], INK)
+    claw("near", blue)
+    if arms == 4:
+        claw("near", blue, -5, -34)
+    return turned(s, pose)
+
+
 def write_strips(name, draw):
     folder = HERE / "strips" / name
     shutil.rmtree(folder, ignore_errors=True)
@@ -422,6 +640,213 @@ def effects():
     cells("fx-boot", 159, 19, boots)
 
 
+def more_effects():
+    """What the storm bell, the rooster, the clay gardener and the blob throw, swing and call down."""
+    base = len(PALETTE)
+    PALETTE.extend([(206, 48, 52), (196, 204, 218), (142, 152, 172), (84, 176, 255), (188, 228, 255), (255, 226, 92),
+                    (255, 246, 190), (228, 96, 214), (150, 70, 220), (98, 150, 74), (62, 104, 56), (46, 146, 255),
+                    (28, 94, 194), (74, 226, 212), (160, 126, 88), (206, 172, 124)])
+    red, silver, silver_dark, blue, ice, yellow, cream, pink, violet, green, green_dark, azure, azure_dark, teal, earth, sand \
+        = range(base, base + 16)
+
+    def grid(width, height):
+        y, x = np.mgrid[0:height, 0:width]
+        return x, y, np.zeros((height, width))
+
+    hammers = []
+    for quarter in range(4):
+        x, y, cell = grid(39, 39)
+        turn = quarter * math.pi / 2 + 0.4
+        u, v = (x - 19) * math.cos(turn) + (y - 19) * math.sin(turn), -(x - 19) * math.sin(turn) + (y - 19) * math.cos(turn)
+        cell[(np.abs(v) < 1.7) & (u > -15) & (u < 6)] = BOOT
+        cell[(np.abs(u - 8) < 5) & (np.abs(v) < 11)] = silver
+        cell[(np.abs(u - 5) < 1.6) & (np.abs(v) < 11)] = silver_dark
+        cell[(np.abs(u - 8) < 5.6) & (np.abs(v - 11) < 2.6)], cell[(np.abs(u - 8) < 5.6) & (np.abs(v + 11) < 2.6)] = blue, red
+        hammers.append(outlined(cell))
+    cells("fx-hammer", 39, 39, hammers)
+
+    def bolt(width, height, seed, thick, colors, forks=2):
+        """Jagged lightning from the top of the cell to its bottom middle."""
+        random = np.random.default_rng(seed)
+        x, y, cell = grid(width, height)
+        steps = max(4, height // 22)
+
+        def path(start, end, top, bottom, size):
+            points = [(start + (end - start) * i / steps + (random.uniform(-1, 1) * width * 0.16 if 0 < i < steps else 0),
+                       top + (bottom - top) * i / steps) for i in range(steps + 1)]
+            far = np.full(cell.shape, 1e9)
+            for (ax, ay), (bx, by) in zip(points, points[1:]):
+                t = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / max(1e-6, (bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
+                far = np.minimum(far, np.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)))
+            return far / size, points
+
+        main, points = path(width / 2 + random.uniform(-0.2, 0.2) * width, width / 2, 0, height - 3, thick)
+        far = main
+        for _ in range(forks):
+            sx, sy = points[random.integers(1, steps - 1)]
+            fork, _ = path(sx, sx + random.choice([-1, 1]) * width * 0.36, sy, min(height - 6, sy + height * 0.3), thick * 0.55)
+            far = np.minimum(far, fork)
+        for limit, color in ((1.5, colors[0]), (1.0, colors[1]), (0.5, WHITE)):
+            cell[far < limit] = color
+        return cell
+
+    def ground_flash(cell, colors, radius):
+        height, width = cell.shape
+        y, x = np.mgrid[0:height, 0:width]
+        far = np.hypot((x - width / 2) / radius, (y - height + 5) / (radius * 0.28))
+        for limit, color in ((1, colors[0]), (0.7, colors[1]), (0.4, WHITE)):
+            cell[far < limit] = color
+        return cell
+
+    cold, warm = (blue, ice), (yellow, cream)
+    cells("fx-lightning", 79, 219, [ground_flash(bolt(79, 219, 1, 5, cold), cold, 30), ground_flash(bolt(79, 219, 2, 6, cold), cold, 36),
+                                    ground_flash(bolt(79, 219, 3, 3, cold), cold, 24), ground_flash(np.zeros((219, 79)), cold, 14)])
+
+    def pillar(size, seed):
+        x, y, cell = grid(119, 219)
+        wave = np.sin(y * 0.17 + seed * 2) * 4 + np.sin(y * 0.43 + seed) * 2
+        for part, color in ((1, yellow), (0.68, cream), (0.38, WHITE)):
+            cell[np.abs(x - 59 + wave * part) < size * part] = color
+        side = bolt(119, 219, seed + 20, 3, warm, 3)
+        cell[(cell == 0) & (side != 0)] = side[(cell == 0) & (side != 0)]
+        return ground_flash(cell, warm, 56)
+
+    cells("fx-pillar", 119, 219, [pillar(12, 1), pillar(28, 2), pillar(20, 3), ground_flash(bolt(119, 219, 9, 2.4, warm), warm, 40)])
+
+    def shock(width, height, phase, colors, spikes):
+        """A wave that runs outwards along the ground."""
+        x, y, cell = grid(width, height)
+        far = np.abs(x - width / 2) / (width / 2)
+        front = 0.3 + 0.22 * phase
+        up = (height - 6) * np.clip(1 - np.abs(far - front) / 0.24, 0, 1) * (0.62 + 0.38 * np.abs(np.sin(x * spikes)))
+        up = np.where(up > 0, up * (1 - 0.14 * phase), 0)
+        above = height - 4 - y
+        for part, color in ((1, colors[0]), (0.66, colors[1]), (0.34, colors[2])):
+            cell[(above >= -1) & (up > 1) & (above < up * part)] = color
+        return cell
+
+    cells("fx-shock", 199, 59, [shock(199, 59, p, (blue, ice, WHITE), 0.42) for p in range(4)])
+    cells("fx-splat", 119, 39, [shock(119, 39, p, (azure, teal, WHITE), 0.3) for p in range(4)])
+
+    def crackle(seed, amount):
+        random = np.random.default_rng(seed)
+        x, y, cell = grid(79, 79)
+        for _ in range(amount):
+            angle, radius = random.uniform(0, 2 * math.pi), random.uniform(24, 32)
+            px, py = 39 + math.cos(angle) * radius, 40 + math.sin(angle) * radius * 1.05
+            for _ in range(5):
+                angle += random.uniform(0.12, 0.26)
+                radius = min(35, max(18, radius + random.uniform(-7, 7)))
+                qx, qy = 39 + math.cos(angle) * radius, 40 + math.sin(angle) * radius * 1.05
+                t = np.clip(((x - px) * (qx - px) + (y - py) * (qy - py)) / max(1, (qx - px) ** 2 + (qy - py) ** 2), 0, 1)
+                far = np.hypot(x - px - t * (qx - px), y - py - t * (qy - py))
+                cell[(far < 2.2) & (cell != WHITE)], cell[far < 0.9] = blue, WHITE
+                px, py = qx, qy
+        return cell
+
+    cells("fx-aura", 79, 79, [crackle(seed, 6) for seed in (41, 42, 43)])
+    cells("fx-spark", 79, 79, [crackle(seed, 9) for seed in (51, 52, 53)])
+
+    def round_shot(outer, inner, long):
+        pictures = []
+        for phase in range(2):
+            x, y, cell = grid(29, 19)
+            for part, color in ((1, outer), (0.66, inner), (0.34, WHITE)):
+                cell[((x - 18 + phase * 2) / long) ** 2 + ((y - 9) / 5.4) ** 2 < part ** 2] = color
+            pictures.append(cell)
+        x, y, cell = grid(29, 19)
+        angle, far = np.arctan2(y - 9, x - 14), np.hypot(x - 14, y - 9)
+        cell[far < 6.4 + 2.6 * np.cos(angle * 6)], cell[far < 4] = outer, inner
+        return pictures + [cell]
+
+    cells("fx-bullet", 29, 19, round_shot(EMBER, yellow, 9))
+    cells("fx-plasma", 29, 19, round_shot(violet, pink, 10))
+
+    def swirl(width, height, phase, colors):
+        """Blades turning around the fighter: two crescents on a flat ellipse."""
+        x, y, cell = grid(width, height)
+        u, v = (x - width / 2) / (width / 2 - 2), (y - height / 2) / (height / 2 - 2)
+        far, angle = np.hypot(u, v), np.arctan2(v, u)
+        for half in (0, math.pi):
+            along = (angle - phase * math.pi / 2 - half) % (2 * math.pi) / 2.3
+            thick = 0.3 * np.clip(1 - along, 0, 1)
+            for part, color in ((1, colors[0]), (0.6, colors[1]), (0.28, WHITE)):
+                cell[(along < 1) & (far < 1) & (far > 1 - thick * part)] = color
+        return cell
+
+    cells("fx-swirl", 99, 59, [swirl(99, 59, phase, (red, silver)) for phase in range(4)])
+    cells("fx-leaves", 99, 59, [swirl(99, 59, phase, (green, silver)) for phase in range(4)])
+    arcs = []
+    for part in (1, 0.45):
+        x, y, cell = grid(79, 99)
+        far, angle = np.hypot((x - 30) / 44, (y - 56) / 52), np.arctan2(y - 56, x - 30)
+        along = (0.9 - angle) / 2.7
+        for limit, color in ((0.24, red), (0.15, silver), (0.07, WHITE)):
+            cell[(along > 0) & (along < part) & (far < 1) & (far > 1 - limit * np.sin(np.clip(along / part, 0, 1) * math.pi))] = color
+        arcs.append(cell)
+    cells("fx-arc", 79, 99, arcs)
+    claws = []
+    for phase in range(3):
+        x, y, cell = grid(119, 59)
+        for number in range(4):
+            cx, cy = 74 + (number * 17 + phase * 11) % 34, 12 + (number * 13 + phase * 9) % 34
+            for scratch in (-5, 0, 5):
+                bend = (x - cx) * 0.55 + scratch + ((x - cx) ** 2) * 0.012
+                close = (np.abs(x - cx) < 13) & (np.abs(y - cy - bend) < 1.7 * (1 - np.abs(x - cx) / 14))
+                cell[close] = WHITE if scratch == 0 else teal
+        claws.append(cell)
+    cells("fx-claws", 119, 59, claws)
+    balls = []
+    for quarter in range(4):
+        x, y, cell = grid(49, 49)
+        turn = quarter * math.pi / 2
+        far, angle = np.hypot(x - 24, y - 24), np.arctan2(y - 24, x - 24) - turn
+        fur = 19 + 2.4 * np.abs(np.sin(angle * 7))
+        cell[far < fur], cell[far < fur * 0.8] = azure_dark, azure
+        spiral = np.abs((far / 19 * 2 * math.pi + angle) % (2 * math.pi) - math.pi)
+        cell[(far < 16) & (spiral < 0.7)] = teal
+        cell[(np.hypot(x - 24 - 9 * math.cos(turn), y - 24 - 9 * math.sin(turn)) < 4.4)] = WHITE
+        balls.append(outlined(cell))
+    cells("fx-ball", 49, 49, balls)
+    grenades = []
+    for quarter in range(4):
+        x, y, cell = grid(19, 19)
+        turn = quarter * math.pi / 2
+        u, v = (x - 9) * math.cos(turn) + (y - 9) * math.sin(turn), -(x - 9) * math.sin(turn) + (y - 9) * math.cos(turn)
+        cell[np.hypot(u / 5.6, v / 6.4) < 1], cell[(np.hypot(u / 5.6, v / 6.4) < 1) & (np.abs(v) < 1.6)] = SLATE_DARK, red
+        cell[(np.abs(u) < 2.2) & (v < -5) & (v > -8.4)] = BRASS
+        grenades.append(outlined(cell))
+    cells("fx-grenade", 19, 19, grenades)
+    booms = []
+    for size, inner in ((20, 0.8), (33, 0.62), (36, 0.3), (30, 0)):
+        x, y, cell = grid(99, 79)
+        angle, far = np.arctan2(y - 42, x - 49), np.hypot(x - 49, y - 42)
+        edge = size * (0.84 + 0.16 * np.cos(angle * 9 + size))
+        cell[far < edge], cell[far < edge * 0.8] = red if inner else SOOT, EMBER if inner else SOOT_LIGHT
+        cell[far < edge * inner], cell[far < edge * inner * 0.6] = yellow, WHITE
+        if inner < 0.5:
+            cell[far < edge * 0.55 * (1 - inner)] = CLEAR
+        booms.append(cell)
+    cells("fx-blast", 99, 79, booms)
+    rings = []
+    for phase in range(4):
+        x, y, cell = grid(279, 99)
+        far = np.hypot((x - 139) / 138, (y - 49) / 48)
+        for behind, color in ((0, sand), (0.16, earth), (0.3, cream)):
+            middle = 0.42 + phase * 0.17 - behind
+            cell[np.abs(far - middle) < 0.045 - phase * 0.007] = color
+        rings.append(cell)
+    cells("fx-ring", 279, 99, rings)
+    wires = []
+    for third in (1, 2, 3):
+        x, y, cell = grid(259, 19)
+        end = 259 * third // 3
+        cell[(np.abs(y - 9 - np.sin(x * 0.12) * (3 - third)) < 1.4) & (x < end - 8)] = green
+        cell[(np.abs(y - 9) < (end - x) * 0.7) & (x > end - 9) & (x < end)] = silver
+        wires.append(outlined(cell))
+    cells("fx-wire", 259, 19, wires)
+
+
 def sounds():
     rate, random = 22050, np.random.default_rng(31)
 
@@ -445,6 +870,11 @@ def sounds():
     write("fx-stretch", 0.26, lambda t, h: tone(t, 180, 700) * 0.28 * np.sin(np.pi * t / t[-1]) + low(h, 5) * 0.06)
     write("fx-roar", 0.6, lambda t, h: (tone(t, 82, -28) * 0.4 + low(h, 9) * 0.2) * np.sin(np.pi * t / t[-1])
           * (0.75 + 0.25 * tone(t, 31, 0)))
+    write("fx-boom", 0.42, lambda t, h: tone(t, 96, -90) * 0.5 * np.exp(-t * 9) + low(h, 12) * 0.3 * np.exp(-t * 10))
+    write("fx-thunder", 0.7, lambda t, h: h * 0.3 * np.exp(-t * 26) + low(h, 24) * 0.34 * np.exp(-t * 5)
+          + tone(t, 62, -20) * 0.25 * np.exp(-t * 6))
+    write("fx-zap", 0.2, lambda t, h: np.sign(tone(t, 130, 260)) * h * 0.16 * np.exp(-t * 14))
+    write("fx-slash", 0.18, lambda t, h: (h - low(h, 5) * 0.4) * 0.18 * np.sin(np.pi * t / t[-1]) ** 2)
 
 
 if __name__ == "__main__":
@@ -453,6 +883,12 @@ if __name__ == "__main__":
     pack(write_strips("rubber-pirate", hawser), "--fighter", "rubber-pirate")
     pack(write_strips("rubber-pirate-giant", lambda pose: hawser(pose, True)), "--fighter", "rubber-pirate", "--form", "giant")
     pack(write_strips("deckhand", deckhand), "--fighter", "deckhand")
+    pack(write_strips("storm-god", clangor), "--fighter", "storm-god")
+    pack(write_strips("chaos-merc", cockspur), "--fighter", "chaos-merc")
+    pack(write_strips("titan-shifter", loam), "--fighter", "titan-shifter")
+    pack(write_strips("titan-shifter-giant", lambda pose: loam(pose, True)), "--fighter", "titan-shifter", "--form", "giant")
+    pack(write_strips("alien-experiment", lambda pose: blip(pose, 4 if pose is POSES[15] else 2)), "--fighter", "alien-experiment")
     effects()
+    more_effects()
     sounds()
     print("wrote", ", ".join(sorted(path.name for path in OUT.iterdir())))

@@ -53,6 +53,26 @@ function world.nearest_enemy(match, value, range)
     return best
 end
 
+-- Up to `limit` of them, the nearest first.
+function world.nearest_enemies(match, value, range, limit)
+    local list = {}
+    for index = 0, slots - 1 do
+        local other = match.items[index]
+        if other and other ~= value and other.record.kind == constants.record_kinds.character and other.hp > 0
+           and other.team ~= value.team and other.blink == 0 and world.state(other) ~= states.lying then
+            local away = math.abs(other.x - value.x) + math.abs(other.z - value.z)
+            if away <= range then list[#list + 1] = {other = other, away = away, index = index} end
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.away ~= b.away then return a.away < b.away end
+        return a.index < b.index
+    end)
+    local nearest = {}
+    for index = 1, math.min(limit, #list) do nearest[index] = list[index].other end
+    return nearest
+end
+
 -- Puts an object into the match, seen from `from`. options: x (forward), y (up is negative), z, vx (forward), vy, vz,
 -- frame, facing. Returns it, or nil if the match is full.
 function world.spawn(match, from, id, options)

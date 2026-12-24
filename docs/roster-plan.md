@@ -1,7 +1,7 @@
 # Roster plan
 
 New fighters go into one pack, [`mods/multiverse-pack`](../mods/multiverse-pack/README.md): a config file, a 16-cell sheet
-and shared moves. The first two are Sootwick and Captain Hawser. The four below were planned as mods of their own; 2 to 4
+and shared moves. It has six so far: Sootwick, Captain Hawser, Clangor, Cockspur, Loam and Blip. The four below were planned as mods of their own; 2 to 4
 can be built in the pack, and Oxbarrow, Web Slinger and Arc Striker can move there once it has been tried out.
 
 All are original characters.
