@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Monster Trainer, a beaver ranger with a knitted cap. Quick with his fists, quicker with the capsules on his belt.
+-- Ash Ketchum, a beaver ranger with a knitted cap. Quick with his fists, quicker with the capsules on his belt.
 local capsule = {file = "fx-capsule", w = 17, h = 25, rows = 4}
 return {
-    name = "Monster Trainer",
+    name = "Ash Ketchum",
     size = "standard",
     haste = 1.15,
     speed = {walk = 5.5, run = 11.5, jump = 17, dash = 11, dash_far = 17},

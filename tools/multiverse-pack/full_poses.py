@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Poses for the 70-cell sheet (mods/multiverse-pack/lib/full.lua), drawn for Hellfire Rider. Used by latecomers.py. The
+"""Poses for the 70-cell sheet (mods/multiverse-pack/lib/full.lua), drawn for Ghost Rider. Used by latecomers.py. The
 angles mean what they do for POSES in make_placeholders.py. The strips are also the pose guides for new art, see
 raw_sprites/hellfire-rider/README.md."""
 import math

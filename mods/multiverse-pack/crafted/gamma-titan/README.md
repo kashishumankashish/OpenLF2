@@ -1,4 +1,4 @@
-# Gamma Titan (gamma-titan)
+# Hulk (gamma-titan)
 
 A huge, slow bruiser in 100 x 100 cells (record id 63). He is part of the [fighter pack](../../README.md), which has everything about turning it on.
 

@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Chaos Merc, a rooster who fights for whoever pays in corn. Heals fast, never stands still.
+-- Deadpool, a rooster who fights for whoever pays in corn. Heals fast, never stands still.
 return {
-    name = "Chaos Merc",
+    name = "Deadpool",
     size = "standard",
     haste = 1.35,
     speed = {walk = 5.4, run = 11.5, jump = 17, dash = 11, dash_far = 17},

@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Gamma_Titan_Effects
+name: Hulk_Effects
 file(0-3): mods/multiverse-pack/g/clap.bmp w: 79 h: 99 row: 1 col: 4
 file(4-7): mods/multiverse-pack/g/quake.bmp w: 279 h: 69 row: 1 col: 4
 weapon_hit_sound: mods/multiverse-pack/g/clap.wav

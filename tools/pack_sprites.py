@@ -103,21 +103,21 @@ LAYOUT_POSES = {
     "hold": ("cast", "kick"), "held": ("hurt",), "hurt": ("hurt",), "hurt-behind": ("hurt",), "dizzy": ("hurt",),
     "fall-back": ("falling",), "fall-face": ("falling",), "lying-back": ("lying",), "lying-face": ("lying",),
     "frozen": ("hurt",), "burning": ("hurt",),
-    # Arc Striker
+    # Iron Man
     "arc-bolt": ("guard", "cast"), "thruster-dash-start": ("crouch",), "thruster-dash": ("dash",),
     "micro-missiles": ("cast",), "ground-slam": ("power", "crouch"), "jet-boost-start": ("crouch",),
     "jet-boost": ("rise",), "long-beam": ("power", "cast"), "hover": ("jump",),
-    # Gamma Titan
+    # Hulk
     "clap": ("power", "cast"), "charge-start": ("crouch",), "charge": ("dash",), "boulder": ("crouch", "power", "cast"),
     "leap-start": ("crouch",), "leap": ("rise", "jump"), "leap-landing": ("crouch",), "ground-pound": ("power", "crouch"),
-    # Web Slinger
+    # Spiderman
     "web-shot": ("guard", "cast"), "web-zip-start": ("crouch",), "web-zip": ("dash",), "web-yank": ("cast",),
     "web-swing-start": ("crouch",), "web-swing": ("jump",), "rising-uppercut-start": ("crouch",),
     "rising-uppercut": ("rise",),
-    # Hellfire Rider
+    # Ghost Rider
     "sausage-lash": ("guard", "cast"), "trolley-start": ("crouch",), "trolley": ("crouch",),
     "grease-fire": ("rise", "punch"), "lasso": ("rise", "power"), "pressure-cooker": ("guard", "power"),
-    # Portal Scientist
+    # Rick Sanchez
     "laser-pistol": ("guard", "cast"), "portal-blink": ("crouch", "dash"), "helper-box": ("crouch", "cast"),
     "portal-drop": ("rise", "cast"), "flask": ("cast",), "portal-cannon": ("guard", "cast"),
 }

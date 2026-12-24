@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Arc_Striker_Effects
+name: Iron_Man_Effects
 file(0-3): mods/multiverse-pack/a/bolt.bmp w: 59 h: 39 row: 1 col: 4
 file(4-6): mods/multiverse-pack/a/shockwave.bmp w: 199 h: 59 row: 1 col: 3
 file(7-10): mods/multiverse-pack/a/beam.bmp w: 599 h: 59 row: 1 col: 4

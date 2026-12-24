@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Arc_Striker_Missile
+name: Iron_Man_Missile
 file(0-3): mods/multiverse-pack/a/missile.bmp w: 39 h: 19 row: 1 col: 4
 weapon_hit_sound: mods/multiverse-pack/a/bolt.wav
 weapon_drop_sound: mods/multiverse-pack/a/bolt.wav

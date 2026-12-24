@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""What the moves of Hellfire Rider show: fire and burning chains. All of it is original and drawn by this file.
+"""What the moves of Ghost Rider show: fire and burning chains. All of it is original and drawn by this file.
 latecomers.py runs it with the rest; alone, it draws only these seven pictures:
 
     python3 tools/multiverse-pack/hellfire_effects.py

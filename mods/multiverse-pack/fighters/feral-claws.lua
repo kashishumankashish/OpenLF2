@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Feral Claws, a gardener with a rake for each hand. Always close, never tired: what hurts him grows back.
+-- Wolverine, a gardener with a rake for each hand. Always close, never tired: what hurts him grows back.
 return {
-    name = "Feral Claws",
+    name = "Wolverine",
     size = "standard",
     haste = 1.5,
     guard = 26,

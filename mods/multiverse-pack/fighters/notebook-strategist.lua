@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Notebook Strategist, an owl who keeps the ledgers of the night library. Frail, but what he writes down tends to happen.
+-- Light Yagami, an owl who keeps the ledgers of the night library. Frail, but what he writes down tends to happen.
 local ink = {file = "fx-ink", w = 219, h = 79, rows = 4}
 return {
-    name = "Notebook Strategist",
+    name = "Light Yagami",
     size = "standard",
     hp = 400,
     power = 0.7,

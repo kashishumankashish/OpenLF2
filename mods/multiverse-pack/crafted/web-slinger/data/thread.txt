@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Web_Slinger_Thread
+name: Spiderman_Thread
 file(0-3): mods/multiverse-pack/w/shot.bmp w: 39 h: 39 row: 4 col: 1
 file(4-6): mods/multiverse-pack/w/line.bmp w: 223 h: 9 row: 1 col: 3
 file(7-8): mods/multiverse-pack/w/rope.bmp w: 79 h: 79 row: 2 col: 1

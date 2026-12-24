@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Draws the placeholder art and sounds of mods/multiverse-pack/crafted/gamma-titan (Gamma Titan). Needs Pillow and numpy.
+"""Draws the placeholder art and sounds of mods/multiverse-pack/crafted/gamma-titan (Hulk). Needs Pillow and numpy.
 
 Everything is drawn from the poses below; no picture or sound of the original game is used.
 It overwrites assets/, also a sheet of your own:  python3 tools/gamma-titan/make_assets.py

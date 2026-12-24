@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Web_Slinger
+name: Spiderman
 head: mods/multiverse-pack/w/portrait.bmp
 small: mods/multiverse-pack/w/small.bmp
 file(0-69): mods/multiverse-pack/w/fighter.bmp w: 119 h: 119 row: 10 col: 7

@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Arc_Striker
+name: Iron_Man
 head: mods/multiverse-pack/a/portrait.bmp
 small: mods/multiverse-pack/a/small.bmp
 file(0-79): mods/multiverse-pack/a/fighter.bmp w: 79 h: 79 row: 10 col: 8

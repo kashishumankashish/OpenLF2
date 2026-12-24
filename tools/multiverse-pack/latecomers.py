@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Hellfire Rider, Feral Claws, Star Sentinel, Wand Duelist, Mystic Sorcerer and Chaos Mage, and of what
+"""Placeholder art of Ghost Rider, Wolverine, Star Sentinel, Harry Potter, Doctor Strange and Wanda, and of what
 their moves show. All of it is original. make_placeholders.py runs it with the rest; alone, it draws only these:
 
     python3 tools/multiverse-pack/latecomers.py
@@ -308,7 +308,7 @@ def star(cell, x, y, outer, inner, points, color, turn=0.0):
 def effects():
     hellfire_effects.effects()
 
-    # Feral Claws: copper furrows and thrown earth
+    # Wolverine: copper furrows and thrown earth
     copper, shine, mint, soil, soil_dark = (240, 150, 88), (255, 224, 180), (136, 222, 182), (140, 98, 70), (98, 66, 52)
     pictures = []
     for phase in range(3):
@@ -411,7 +411,7 @@ def effects():
         pictures.append(cell.finished(0.9))
     save("fx-housewarming", pictures)
 
-    # Wand Duelist: sound you can see
+    # Harry Potter: sound you can see
     violet, violet_light, gold, gold_dark, lime = (142, 82, 204), (206, 164, 250), (246, 198, 78), (190, 134, 44), (188, 236, 84)
 
     def note(cell, x, y, size, color, tails=1):
@@ -486,7 +486,7 @@ def effects():
         pictures.append(cell.finished(1.2))
     save("fx-brass-elephant", pictures)
 
-    # Mystic Sorcerer: sea water, foam and kelp
+    # Doctor Strange: sea water, foam and kelp
     aqua, deep, foam, coral, kelp = (80, 208, 212), (30, 122, 156), (236, 254, 252), (250, 150, 186), (72, 150, 96)
     pictures = []
     for phase in range(2):                                                           # sea urchins, spines first
@@ -560,7 +560,7 @@ def effects():
         pictures.append(cell.finished(0.8))
     save("fx-breaker", pictures)
 
-    # Chaos Mage: needles, thread and cloth
+    # Wanda: needles, thread and cloth
     indigo, sky, thread, amber, steel = (74, 84, 172), (142, 170, 232), (255, 206, 72), (226, 160, 40), (226, 232, 244)
     pictures = []
     for phase in range(2):

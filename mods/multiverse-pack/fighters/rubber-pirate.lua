@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Rubber Pirate, a rubber duck gone to sea. Everything on him stretches, and everything snaps back.
+-- Luffy, a rubber duck gone to sea. Everything on him stretches, and everything snaps back.
 return {
-    name = "Rubber Pirate",
+    name = "Luffy",
     size = "standard",
     haste = 1.15,
     melee_reach = 1.45,

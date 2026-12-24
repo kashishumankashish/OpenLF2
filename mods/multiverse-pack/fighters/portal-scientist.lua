@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Portal Scientist, a scientist in a lab coat who folds space between one cup of tea and the next. Keeps his distance.
+-- Rick Sanchez, a scientist in a lab coat who folds space between one cup of tea and the next. Keeps his distance.
 return {
-    name = "Portal Scientist",
+    name = "Rick Sanchez",
     size = "standard",
     sheet = "full", -- 70 cells, see lib/full.lua and layouts/portal-scientist.json
     cells = {

@@ -174,7 +174,7 @@ test("Pressure Cooker holds, then bursts and knocks down", function()
     assert(held > 30, held) assert(down) assert(lost(enemy) >= 120, lost(enemy))
 end)
 
-test("Feral Claws' red health heals faster than anyone's", function()
+test("Wolverine's red health heals faster than anyone's", function()
     local function healed(name)
         local state, me = begin(name, {})
         me.hp, me.dark_hp = 200, 400
@@ -368,7 +368,7 @@ test("the 70 cells of " .. fighter .. ": the config and the packers' layout agre
 end)
 end
 
-test("Portal Scientist's shots leave the muzzles, and his specials show their own cells", function()
+test("Rick Sanchez's shots leave the muzzles, and his specials show their own cells", function()
     local shown = {}
     local function look(_, _, me) shown[me.record.frame(me.frame).picture] = true end
     for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "ja"}) do special("portal-scientist", keys, {200}, 60, look) end
@@ -453,7 +453,7 @@ test("every move of the fighters in crafted/ starts and is paid for, and their c
     end
 end)
 
-test("Web Slinger's common moves hit as far as his size says, with the damage of the fighter they come from", function()
+test("Spiderman's common moves hit as far as his size says, with the damage of the fighter they come from", function()
     local _, me, other = begin("web-slinger", {100})
     local scale = crafted.settings("web-slinger").body_scale
     local height = tonumber(harness.read(ROOT .. "/mods/multiverse-pack/crafted/web-slinger/sprites_layout.json"):match('"height": (%d+)'))
@@ -473,7 +473,7 @@ test("Web Slinger's common moves hit as far as his size says, with the damage of
     end
 end)
 
-test("Web Slinger's specials reach as far as they show", function()
+test("Spiderman's specials reach as far as they show", function()
     -- The nearest and farthest enemy each one hurts, and one that is too far.
     for keys, away in pairs({Fa = {40, 380}, Fj = {40, 240, 280}, Da = {40, 260, 300}, Ua = {20, 50, 90}}) do
         for number, distance in ipairs(away) do

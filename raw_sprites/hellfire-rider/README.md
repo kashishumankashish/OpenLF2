@@ -1,4 +1,4 @@
-# Hellfire Rider: new art in 14 strips
+# Ghost Rider: new art in 14 strips
 
 He has 70 cells instead of 16. `mods/multiverse-pack/sheets/hellfire-rider.png` shows them with their numbers.
 

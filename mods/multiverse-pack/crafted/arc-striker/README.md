@@ -1,4 +1,4 @@
-# Arc Striker
+# Iron Man
 
 An armored fighter with a strong guard and jet boots (record id 62). He is part of the [fighter pack](../../README.md), which has everything about turning it on.
 

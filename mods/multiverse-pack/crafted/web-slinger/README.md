@@ -1,4 +1,4 @@
-# Web Slinger
+# Spiderman
 
 A fast, acrobatic fighter (record id 61). He is part of the [fighter pack](../../README.md), which has everything about turning it on.
 

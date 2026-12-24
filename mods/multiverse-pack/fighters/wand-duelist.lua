@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Wand Duelist, who conducts the meadow orchestra. Keeps everyone at the length of a baton, or of a trombone.
+-- Harry Potter, who conducts the meadow orchestra. Keeps everyone at the length of a baton, or of a trombone.
 return {
-    name = "Wand Duelist",
+    name = "Harry Potter",
     size = "standard",
     hp = 460,
     haste = 1.25,

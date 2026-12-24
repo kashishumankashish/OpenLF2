@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Mystic Sorcerer, a jellyfish who maps the sea and carries some of it along. Floats, and decides where everyone else stands.
+-- Doctor Strange, a jellyfish who maps the sea and carries some of it along. Floats, and decides where everyone else stands.
 return {
-    name = "Mystic Sorcerer",
+    name = "Doctor Strange",
     size = "standard",
     float = 5,
     speed = {walk = 5, run = 10.4, jump = 16.4, dash = 10, dash_far = 17},

@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Shadow Vigilante, a lamplighter whose head is the lamp. Walks the roofs in a charcoal raincoat and hits like a slammed door.
+-- Batman, a lamplighter whose head is the lamp. Walks the roofs in a charcoal raincoat and hits like a slammed door.
 return {
-    name = "Shadow Vigilante",
+    name = "Batman",
     size = "standard",
     guard = 55,
     power = 1.1,

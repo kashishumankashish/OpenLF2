@@ -22,9 +22,9 @@ and keeps them in that browser only.
 - All sprites face **right** and all strips are drawn at **one size**.
 - **Touching sprites:** put their number in the name, `03_attacks@2.png`.
 - **A few strips are enough.** What has no strip keeps its present picture.
-- **Loops:** most fighters have 16 cells: one for standing (the first sprite) and two for walking. Arc Striker, Gamma
-  Titan, Web Slinger, Hellfire Rider and Portal Scientist show four of each.
-- **Single cells:** `cells_30-33.png` or `cell_40.png` fills just those. Hellfire Rider has a [guide](hellfire-rider/README.md)
+- **Loops:** most fighters have 16 cells: one for standing (the first sprite) and two for walking. Iron Man, Gamma
+  Titan, Spiderman, Ghost Rider and Rick Sanchez show four of each.
+- **Single cells:** `cells_30-33.png` or `cell_40.png` fills just those. Ghost Rider has a [guide](hellfire-rider/README.md)
   with a strip and a prompt for each of his 70 cells.
 
 When a picture cannot be packed the Vercel build fails and the site stays as it was. The end of the build log names the
@@ -33,8 +33,8 @@ file and the problem.
 ## Size
 
 The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` (55 pixels), `standard` (75) or `giant`
-(100). Change it there. The three with data files of their own have fixed sizes: Arc Striker 52 pixels, Web Slinger
-75, Gamma Titan 70.
+(100). Change it there. The three with data files of their own have fixed sizes: Iron Man 52 pixels, Spiderman
+75, Hulk 70.
 
 ## What 06_fx.png replaces
 
@@ -62,5 +62,5 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `wand-duelist` | Sharp Note |
 | `web-slinger` | Web Shot |
 
-`jack-box` is Portal Scientist's helper and `titan-shifter-giant` is what Titan Shifter turns into. A folder with a new
+`jack-box` is Rick Sanchez's helper and `titan-shifter-giant` is what Eren Yeager turns into. A folder with a new
 name makes a new fighter with one simple move.

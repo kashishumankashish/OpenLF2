@@ -3,15 +3,15 @@
 One mod for the whole roster of 19. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
-from Random: once for Web Slinger, 2 Wand Duelist, 3 Titan Shifter, 4 Storm God, 5 Star Sentinel, 6 Shadow Vigilante, 7
-Rubber Pirate, 8 Portal Scientist, 9 Notebook Strategist, 10 Mystic Sorcerer, 11 Monster Trainer, 12 Hellfire Rider, 13
-Gamma Titan, 14 Feral Claws, 15 Crystal Chemist, 16 Chaos Merc, 17 Chaos Mage, 18 Arc Striker, 19 Alien Experiment. On a
+from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Star Sentinel, 6 Spiderman, 7 Rick Sanchez, 8 Luffy, 9
+Light Yagami, 10 Iron Man, 11 Hulk, 12 Heisenberg, 13 Harry Potter, 14 Ghost Rider, 15 Eren Yeager, 16 Doctor Strange,
+17 Deadpool, 18 Batman, 19 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
 press **Page** for more.
 
 ## The fighters
 
-**Storm God** (`storm-god`), a silver church bell that walks and carries its own mallet. 650 HP, heavy hits, medium speed.
+**Thor** (`storm-god`), a silver church bell that walks and carries its own mallet. 650 HP, heavy hits, medium speed.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ press **Page** for more.
 | Sky Lightning | Defend, up, Attack | 80 | Strikes up to three enemies nearby |
 | Storm Overdrive | Defend, Jump, Attack | 120 | 8 seconds of faster attacks and an aura that zaps whoever touches it |
 
-**Chaos Merc** (`chaos-merc`), a rooster for hire with a sabre. Quick attacks, and red health heals very fast.
+**Deadpool** (`chaos-merc`), a rooster for hire with a sabre. Quick attacks, and red health heals very fast.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ press **Page** for more.
 | Rising Slash | Defend, up, Attack | 40 | Uppercut that launches high |
 | Grenade Toss | Defend, Jump, Attack | 75 | Three grenades that hop and go off one after the other |
 
-**Titan Shifter** (`titan-shifter`), a clay gardener with two sickles. The fastest on the ground after Alien Experiment, 450 HP.
+**Eren Yeager** (`titan-shifter`), a clay gardener with two sickles. The fastest on the ground after Stitch, 450 HP.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ press **Page** for more.
 The giant takes 40 percent of the damage, does not flinch and hits more than twice as hard. His own moves are **Roar**
 (Defend, up, Attack), a wave all around him, and **Kiln Charge** (Defend, forward, Jump).
 
-**Alien Experiment** (`alien-experiment`), a small blue blob with one eye. 420 HP, hard to hit, and no two of its jumps are the same.
+**Stitch** (`alien-experiment`), a small blue blob with one eye. 420 HP, hard to hit, and no two of its jumps are the same.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Wild Chomp | Defend, up, Attack | 30 | Short leaping bite that throws far |
 | Manic Pounce | Defend, up, Jump | 45 | Comes down on an enemy up to 420 pixels away |
 
-**Portal Scientist** (`portal-scientist`), a scientist in a white lab coat, with a laser pistol and a hand cannon. Quirky up close, better at a distance.
+**Rick Sanchez** (`portal-scientist`), a scientist in a white lab coat, with a laser pistol and a hand cannon. Quirky up close, better at a distance.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Portal Drop | Defend, up, Attack | 60 | An anvil falls out of a portal above the nearest enemy |
 | Flask / Portal Cannon | Defend, Jump, Attack | 0 or 200 | Below 80 percent MP he drinks and gets 200 MP; from 80 percent on he fires a wide green beam |
 
-**Crystal Chemist** (`crystal-chemist`), a toad in a yellow hazard suit. Slow, with a good guard; owns the ground around him.
+**Heisenberg** (`crystal-chemist`), a toad in a yellow hazard suit. Slow, with a good guard; owns the ground around him.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Frisbee Disc | Defend, up, Attack | 25 | A fast disc diagonally upwards |
 | Auto-Turret | Defend, Jump, Attack | 110 | Sweeps the lane with quick fire for 6 seconds. One hit from an enemy breaks it |
 
-**Notebook Strategist** (`notebook-strategist`), an owl with a ledger. 400 HP and weak punches, but hard to catch.
+**Light Yagami** (`notebook-strategist`), an owl with a ledger. 400 HP and weak punches, but hard to catch.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Repel Aura | Defend, up, Attack | 40 | A wave of ink that throws everyone close away |
 | Channeled Judgment | Defend, Jump, Attack | 200 | Writes for 2.5 seconds; any hit stops him. Then the nearest enemy clutches his chest and takes 180 damage that no guard stops. Below 35 percent health it is the end |
 
-**Monster Trainer** (`monster-trainer`), a beaver ranger with a red cap. Quick, and every special is a creature out of a striped capsule.
+**Ash Ketchum** (`monster-trainer`), a beaver ranger with a red cap. Quick, and every special is a creature out of a striped capsule.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Vine Whip | Defend, up, Attack | 40 | Green vines shoot up and launch whoever is above them |
 | Giant Sky Drop | Defend, Jump, Attack | 160 | A sleeping walrus falls on the nearest enemy and everyone around him |
 
-**Shadow Vigilante** (`shadow-vigilante`), a lamplighter with a lamp for a head. Fast, crisp punches and the best guard of the pack.
+**Batman** (`shadow-vigilante`), a lamplighter with a lamp for a head. Fast, crisp punches and the best guard of the pack.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -103,7 +103,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Shock Uppercut | Defend, up, Attack | 40 | Rising punch that stuns, or knocks down whoever is in the air |
 | Cape Swoop | Defend, up, Jump | 40 | High leap, then a diving kick aimed at the nearest enemy ahead |
 
-**Rubber Pirate** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
+**Luffy** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Stretch Axe | Defend, up, Attack | 40 | The leg shoots up, then slams down in front of him |
 | Giant Fist | Defend, Jump, Attack | 200 | A slow, huge punch that breaks every guard and clears the lane |
 
-**Hellfire Rider** (`hellfire-rider`), a burning skull in a black jacket with a chain. 640 HP, heavy hits with a long reach.
+**Ghost Rider** (`hellfire-rider`), a burning skull in a black jacket with a chain. 640 HP, heavy hits with a long reach.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -123,7 +123,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Lasso Special | Defend, up, Attack | 50 | Swings the burning chain overhead: many hits, also in the air, and the last one launches |
 | Pressure Cooker | Defend, Jump, Attack | 190 | Up close: winds burning chains around the nearest enemy, who cannot move until they burst. No guard stops it |
 
-**Feral Claws** (`feral-claws`), a mole in overalls with a garden rake for each hand. The quickest attacks of the pack, and red health heals faster than anyone's.
+**Wolverine** (`feral-claws`), a mole in overalls with a garden rake for each hand. The quickest attacks of the pack, and red health heals faster than anyone's.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Upstairs | Defend, up, Attack | 40 | Leaps up under the spinning door and launches high |
 | House Warming | Defend, Jump, Attack | 185 | A rush of blows, then a high leap that comes down on the nearest enemy; the landing breaks guards |
 
-**Wand Duelist** (`wand-duelist`), a cricket who conducts the meadow orchestra. 460 HP, agile, quick with the baton.
+**Harry Potter** (`wand-duelist`), a cricket who conducts the meadow orchestra. 460 HP, agile, quick with the baton.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Wall of Sound | Defend, up, Attack | 45 | Rings of music push everyone near away and burst shots; nothing can hurt him meanwhile |
 | Brass Stampede | Defend, Jump, Attack | 190 | An elephant made of brass instruments charges through the whole lane |
 
-**Mystic Sorcerer** (`mystic-sorcerer`), a jellyfish with a compass on its brow. Glides instead of running, and decides where the others stand.
+**Doctor Strange** (`mystic-sorcerer`), a jellyfish with a compass on its brow. Glides instead of running, and decides where the others stand.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Bubble Burst | Defend, up, Attack | 45 | A bubble grows, throws everyone near back and bursts shots |
 | Waterspout | Defend, Jump, Attack | 190 | Drags everyone near into its middle, then breaks over them in a wide wave |
 
-**Chaos Mage** (`chaos-mage`), a moth tailor with a needle as long as an arm. Only 370 HP, glides, and hits wide and hard with every special.
+**Wanda** (`chaos-mage`), a moth tailor with a needle as long as an arm. Only 370 HP, glides, and hits wide and hard with every special.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -173,7 +173,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Pincushion | Defend, up, Attack | 65 | A field of pins for 4 seconds that hurts and throws up whoever steps on it |
 | Unravel | Defend, Jump, Attack | 200 | All the cloth around her comes apart: breaks every guard and throws everyone near far away |
 
-**Arc Striker** (`arc-striker`), armored, with jet boots. His guard breaks at 75 points of blocking instead of 31.
+**Iron Man** (`arc-striker`), armored, with jet boots. His guard breaks at 75 points of blocking instead of 31.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Long Beam | Defend, Jump, Attack | 200 | Charges, then hits everyone on a line of about 600 pixels, up to three times |
 | Hover | Hold Jump while coming down | 1 a frame | Sinks slowly after a jump or Jet Boost |
 
-**Gamma Titan** (`gamma-titan`), a huge, slow bruiser. 700 HP, his blows hit 30% harder and reach further, and hits do not stop
+**Hulk** (`gamma-titan`), a huge, slow bruiser. 700 HP, his blows hit 30% harder and reach further, and hits do not stop
 him while he winds up a special or charges.
 
 | Move | Keys | MP | What it does |
@@ -196,7 +196,7 @@ him while he winds up a special or charges.
 | Leap Slam | Defend, up, Jump | 70 | High leap, lands about 235 pixels ahead and hits both sides |
 | Ground Pound | Defend, up, Attack | 90 | Hits both sides, hardest right next to him, and throws them up |
 
-**Web Slinger** (`web-slinger`), fast and acrobatic.
+**Spiderman** (`web-slinger`), fast and acrobatic.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -282,7 +282,7 @@ Each file in `lib/` starts with a list of all its settings.
 ## How it is built
 
 - `registry.lua` reads every config and gives out the record ids: fighters from 64, forms and objects from 400.
-- `crafted/` has the three that came before the shared moves: Arc Striker, Gamma Titan and Web Slinger. Each has a data
+- `crafted/` has the three that came before the shared moves: Iron Man, Hulk and Spiderman. Each has a data
   file, art and rules of his own, and `lib/crafted.lua` turns them into fighters.
 - `lib/fighter.lua` takes the common moves from Davis in the player's own game files, resizes them and adds the specials.
 - `lib/tactics.lua` says when the computer uses each kind of move; `ai.lua` adds that to the game's own computer player.

@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Chaos Mage, a tailor who works by moonlight. Everyone hangs by a thread, and she holds the scissors. Tears easily herself.
+-- Wanda, a tailor who works by moonlight. Everyone hangs by a thread, and she holds the scissors. Tears easily herself.
 return {
-    name = "Chaos Mage",
+    name = "Wanda",
     size = "standard",
     hp = 370,
     power = 0.85,

@@ -352,7 +352,7 @@ def effects():
             cell.line(points, min(rx, ry) * 0.22, lime, 1)
         cell.oval(x, y, rx * 0.22, ry * 0.22, mint)
 
-    # Portal Scientist
+    # Rick Sanchez
     bolts = []
     for shift in (0, 3):
         cell = Cell(39, 19)
@@ -409,7 +409,7 @@ def effects():
         pictures.append(cell.finished(0))
     save("fx-beam", pictures)
 
-    # Crystal Chemist
+    # Heisenberg
     blue, azure, ice = (46, 146, 255), (24, 92, 206), (190, 234, 255)
     pictures = []
     for quarter in range(4):
@@ -507,7 +507,7 @@ def effects():
         pictures.append(cell.finished())
     save("fx-turret", pictures)
 
-    # Notebook Strategist
+    # Light Yagami
     shadow, violet, dusk = (38, 28, 58), (92, 66, 150), (150, 118, 214)
     pictures = []
     for phase in range(4):                                                           # the wave of ink around him
@@ -619,7 +619,7 @@ def effects():
         pictures.append(cell.finished(0))
     save("fx-blot", pictures)
 
-    # Monster Trainer
+    # Ash Ketchum
     red, cream = (222, 50, 48), (250, 244, 232)
     pictures = []
     for quarter in range(4):
@@ -733,7 +733,7 @@ def effects():
         pictures.append(cell.finished(1.2))
     save("fx-walrus", pictures)
 
-    # Shadow Vigilante
+    # Batman
     amber, lamp, night = (255, 212, 64), (255, 244, 176), (46, 44, 58)
     pictures = []
     for quarter in range(4):
@@ -776,7 +776,7 @@ def effects():
         pictures.append(cell.finished(0.8))
     save("fx-cape", pictures)
 
-    # Rubber Pirate
+    # Luffy
     duck, shade, shine, bill = (255, 212, 52), (222, 164, 34), (255, 244, 170), (246, 134, 44)
     pictures = []
     for third in (1, 2, 3):
@@ -860,6 +860,6 @@ def effects():
     save("fx-fist", pictures)
 
 
-# Portal Scientist is not here: he has art of his own, which a stand-in must not replace.
+# Rick Sanchez is not here: he has art of his own, which a stand-in must not replace.
 FIGHTERS = {"jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
             "monster-trainer": monster_trainer, "shadow-vigilante": shadow_vigilante, "rubber-pirate": rubber_pirate}

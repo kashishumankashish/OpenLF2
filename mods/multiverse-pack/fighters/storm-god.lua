@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Storm God, a silver bell that came down from its tower in a thunderstorm. Tough and heavy-handed.
+-- Thor, a silver bell that came down from its tower in a thunderstorm. Tough and heavy-handed.
 return {
-    name = "Storm God",
+    name = "Thor",
     size = "standard",
     hp = 650,
     power = 1.35,
