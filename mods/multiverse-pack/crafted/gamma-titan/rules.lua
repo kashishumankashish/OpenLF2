@@ -6,7 +6,10 @@ local settings = require("multiverse-pack/crafted/gamma-titan/settings")
 local constants = require("base/game/constants")
 local leap = settings.leap
 
-return function(base)
+local rules = {}
+
+-- Returns the game's physics with his own around it.
+function rules.around(base)
     local extended = {}
     for key, value in pairs(base) do extended[key] = value end
 
@@ -35,3 +38,5 @@ return function(base)
 
     return extended
 end
+
+return rules

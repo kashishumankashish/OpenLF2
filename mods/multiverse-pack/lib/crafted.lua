@@ -105,7 +105,7 @@ end
 -- Their own rules around the game's physics.
 function crafted.rules(base)
     for _, name in ipairs(crafted.names) do
-        if settings[name].has_rules then base = require("multiverse-pack/crafted/" .. name .. "/rules")(base) end
+        if settings[name].has_rules then base = require("multiverse-pack/crafted/" .. name .. "/rules").around(base) end
     end
     return base
 end
