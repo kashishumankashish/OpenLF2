@@ -16,7 +16,7 @@ local boomerang = {}
 function boomerang.build(kit, move)
     local sprite = move.sprite or {file = "fx-moon", w = 39, h = 39, rows = 4}
     local speed, range = move.speed or 15, move.range or 260
-    local center = {math.floor(sprite.w / 2), math.floor(sprite.h / 2)}
+    local center, hand = {math.floor(sprite.w / 2), math.floor(sprite.h / 2)}, 34 * kit.lift
 
     local function fly(match, value, memory)
         local caster = memory.caster
@@ -36,7 +36,7 @@ function boomerang.build(kit, move)
             return
         end
         if not world.alive(match, caster) or memory.age > 240 then return world.remove(value) end
-        local dx, dy, dz = caster.x - value.x, caster.y - 34 - value.y, caster.z + 1 - value.z
+        local dx, dy, dz = caster.x - value.x, caster.y - hand - value.y, caster.z + 1 - value.z
         local steps = math.max(1, (math.abs(dx) + math.abs(dz) * 0.5) / speed)
         if math.abs(dx) < speed + 8 and math.abs(dz) < 12 then
             world.memory(caster)[move.id] = nil
@@ -64,7 +64,7 @@ function boomerang.build(kit, move)
             return
         end
         memory[move.id] = world.spawn(match, value, object.id,
-            {x = 24 * kit.scale, y = -34 * kit.scale, vx = speed})
+            {x = 24 * kit.scale, y = -hand, vx = speed})
         world.sound(match, value, move.sound or "fx-throw")
     end
     return kit:frames({

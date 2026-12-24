@@ -12,3 +12,4 @@ asset=mods/multiverse-pack/*.wav|assets/*.wav
 extend=base/game/catalog|catalog.lua
 extend=base/game/object_data|object_data.lua
 extend=base/game/physics|physics.lua
+extend=base/game/ai|ai.lua

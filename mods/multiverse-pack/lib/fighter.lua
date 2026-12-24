@@ -10,6 +10,7 @@ local lean = require("multiverse-pack/lib/lean")
 local moves = require("multiverse-pack/lib/moves")
 local regen = require("multiverse-pack/lib/regen")
 local summon = require("multiverse-pack/lib/summon")
+local tactics = require("multiverse-pack/lib/tactics")
 local transform = require("multiverse-pack/lib/transform")
 local world = require("multiverse-pack/lib/world")
 local fighter = {}
@@ -91,7 +92,7 @@ function kit_methods:frames(list)
         if fields.invisible then frame.picture = -1
         else
             frame.picture = fields.unseen and -1 or lean.cell(fields.cell)
-            frame.body = not fields.untouched and (fields.body or {-14 * self.scale, -55 * self.scale, 28 * self.scale, 54 * self.scale}) or nil
+            frame.body = not fields.untouched and (fields.body or {-17 * self.scale, -63 * self.scale, 34 * self.scale, 62 * self.scale}) or nil
         end
         prepared[index] = frame
     end
@@ -134,7 +135,7 @@ function fighter.build(registry, common, config, options)
         options.name .. ': size is "small", "standard" or "giant"')
     local center = {math.floor(size.cell / 2), size.cell}
     local kit = {registry = registry, name = options.name, owner = options.owner, scale = size.scale,
-        center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
+        lift = size.scale * lean.lift, plans = {}, center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
     -- Copied, since modules of the game have no metatables.
     for name, method in pairs(kit_methods) do kit[name] = method end
 
@@ -170,6 +171,8 @@ function fighter.build(registry, common, config, options)
         settings.id, settings.name = "move" .. number, move.name or move.kind
         kit.move_id = settings.id
         starts[move.keys] = build(kit, settings)
+        -- When the computer uses it.
+        kit.plans[#kit.plans + 1] = tactics.plan(move, settings.id)
     end
     if form and not starts.ja then starts.ja = form.leave end
 
@@ -193,7 +196,7 @@ function fighter.build(registry, common, config, options)
             if standing_states[frame.state] then frame.resist = 100 end
         end
     end
-    result.pack = {ticks = ticks, scale = size.scale, move_frames = kit.move_frames, form = options.is_form and config or nil,
+    result.pack = {ticks = ticks, plans = kit.plans, scale = size.scale, move_frames = kit.move_frames, form = options.is_form and config or nil,
         intro = form and form.intro}
     result.token_checksum = common.token_checksum + data.checksum(config)
     return result

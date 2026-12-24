@@ -35,7 +35,7 @@ function leap.build(kit, move)
     local cells = move.cells or {"crouch", "rise", "dash", "crouch"}
     local up, pull = move.up or 15, move.pull or 0
     local shock = move.shock and blast.object(kit, "shock", move.shock)
-    local drawn, trail_at = {}, {y = (move.trail_y or -30) * kit.scale}
+    local drawn, trail_at = {}, {y = (move.trail_y or -30) * kit.lift}
     local trail = move.trail
         and attach.object(kit, "trail", move.name .. " trail", move.trail, move.id, drawn, trail_at)
     local first

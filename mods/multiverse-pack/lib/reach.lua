@@ -16,7 +16,7 @@ local reach = {}
 
 function reach.build(kit, move)
     local limb = move.limb or {file = "fx-wing", w = 379, h = 29, rows = 3}
-    local height = (move.height or 36) * kit.scale
+    local height = (move.height or 36) * kit.lift
     local start = (move.start or 12) * kit.scale
     local lengths, full = {1, 2, 3}, 3 + (move.hold or 1)
     for _ = 1, move.hold or 1 do lengths[#lengths + 1] = 3 end

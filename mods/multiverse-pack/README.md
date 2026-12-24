@@ -174,12 +174,13 @@ Each file in `lib/` starts with a list of all its settings.
 - **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`.
 - **Own pictures** for what a move throws or places: `sprite = {file = "my-hook", w = 39, h = 39, rows = 4}` for
   `assets/my-hook.bmp`. The cells stand below each other with one empty pixel after each.
-- **A new kind** is a file in `lib/` and a line in `lib/moves.lua`.
+- **A new kind** is a file in `lib/`, a line in `lib/moves.lua` and one in `lib/tactics.lua`, or the computer never uses it.
 
 ## How it is built
 
 - `registry.lua` reads every config and gives out the record ids: fighters from 64, forms and objects from 400.
 - `lib/fighter.lua` takes the common moves from Davis in the player's own game files, resizes them and adds the specials.
+- `lib/tactics.lua` says when the computer uses each kind of move; `ai.lua` adds that to the game's own computer player.
 - `lib/runtime.lua` runs the events and rules of a move once a frame; `physics.lua` calls it.
 - `package.manifest` uses folder patterns such as `fighters/*.lua`, so new files are found by themselves.
 
@@ -188,7 +189,8 @@ game assets are included.
 
 ## Limits
 
-- Played by the computer, fighters use the common moves only.
+- Played by the computer, fighters choose their special moves by distance, MP and what the enemy is doing
+  (`lib/tactics.lua`); they do not plan combos.
 - With 16 cells several common moves share a picture; the timing and hit areas are still their own.
 - Clouds also swallow shots that can be hit.
 - Adding a fighter changes the ids of the others, so recordings and network games need the same pack on both sides.

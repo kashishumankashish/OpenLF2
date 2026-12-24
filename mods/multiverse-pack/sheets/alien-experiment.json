@@ -1,19 +1,19 @@
 {
  "cell": [
-  79,
-  79
+  119,
+  119
  ],
  "pitch": [
-  80,
-  80
+  120,
+  120
  ],
  "columns": 4,
  "rows": 4,
  "center": [
-  39,
-  79
+  59,
+  119
  ],
- "height": 38,
+ "height": 55,
  "cells": {
   "0": {
    "name": "idle",
@@ -25,21 +25,21 @@
   "1": {
    "name": "step 1",
    "strip": "move.png",
-   "x": 80,
+   "x": 120,
    "y": 0,
    "anchor": "body"
   },
   "2": {
    "name": "step 2",
    "strip": "move.png",
-   "x": 160,
+   "x": 240,
    "y": 0,
    "anchor": "body"
   },
   "3": {
    "name": "run",
    "strip": "move.png",
-   "x": 240,
+   "x": 360,
    "y": 0,
    "anchor": "body"
   },
@@ -47,84 +47,84 @@
    "name": "jump",
    "strip": "action.png",
    "x": 0,
-   "y": 80,
+   "y": 120,
    "anchor": "body"
   },
   "5": {
    "name": "guard",
    "strip": "action.png",
-   "x": 80,
-   "y": 80,
+   "x": 120,
+   "y": 120,
    "anchor": "feet"
   },
   "6": {
    "name": "punch",
    "strip": "action.png",
-   "x": 160,
-   "y": 80,
+   "x": 240,
+   "y": 120,
    "anchor": "feet"
   },
   "7": {
    "name": "kick",
    "strip": "action.png",
-   "x": 240,
-   "y": 80,
+   "x": 360,
+   "y": 120,
    "anchor": "feet"
   },
   "8": {
    "name": "hurt",
    "strip": "hurt.png",
    "x": 0,
-   "y": 160,
+   "y": 240,
    "anchor": "feet"
   },
   "9": {
    "name": "falling",
    "strip": "hurt.png",
-   "x": 80,
-   "y": 160,
+   "x": 120,
+   "y": 240,
    "anchor": "body"
   },
   "10": {
    "name": "lying",
    "strip": "hurt.png",
-   "x": 160,
-   "y": 160,
+   "x": 240,
+   "y": 240,
    "anchor": "body"
   },
   "11": {
    "name": "crouch",
    "strip": "hurt.png",
-   "x": 240,
-   "y": 160,
+   "x": 360,
+   "y": 240,
    "anchor": "feet"
   },
   "12": {
    "name": "cast",
    "strip": "special.png",
    "x": 0,
-   "y": 240,
+   "y": 360,
    "anchor": "feet"
   },
   "13": {
    "name": "dash",
    "strip": "special.png",
-   "x": 80,
-   "y": 240,
+   "x": 120,
+   "y": 360,
    "anchor": "body"
   },
   "14": {
    "name": "rise",
    "strip": "special.png",
-   "x": 160,
-   "y": 240,
+   "x": 240,
+   "y": 360,
    "anchor": "body"
   },
   "15": {
    "name": "power",
    "strip": "special.png",
-   "x": 240,
-   "y": 240,
+   "x": 360,
+   "y": 360,
    "anchor": "feet"
   }
  },

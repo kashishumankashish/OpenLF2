@@ -38,9 +38,14 @@ function summon.turret(kit, move)
     local function fire(match, value, memory)
         local enemy = world.nearest_enemy(match, value, move.range or 420)
         if not enemy then return end
+        local ahead = (enemy.x - value.x) * world.direction(value)
         local steps = math.max(1, math.abs(enemy.x - value.x) / speed)
-        world.spawn(match, value, bolt_object.id, {x = sprite.w * 0.4, y = -muzzle, vx = speed,
-            vz = math.max(-3, math.min(3, (enemy.z - value.z) / steps))
+        -- The muzzle is beyond an enemy who stands right at the turret: then the shot starts just short of him, at his
+        -- depth, and does not sweep.
+        local close = ahead < sprite.w * 0.4 + speed + 20 and math.abs(enemy.z - value.z) <= 40
+        world.spawn(match, value, bolt_object.id, {x = close and ahead - speed or sprite.w * 0.4, y = -muzzle, vx = speed,
+            z = close and enemy.z - value.z or 1,
+            vz = close and 0 or math.max(-3, math.min(3, (enemy.z - value.z) / steps))
                 + (move.sweep or 0) * math.sin(memory.age * 0.35),
             vy = math.max(-4, math.min(4, (enemy.y - 30 + muzzle) / steps))})
         world.sound(match, value, move.shot_sound or "fx-shot")

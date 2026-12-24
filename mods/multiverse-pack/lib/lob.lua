@@ -43,7 +43,7 @@ function lob.build(kit, move)
         local near, far = move.near or 4, move.far or 10
         for number = 1, count do
             local part = count > 1 and (number - 1) / (count - 1) or 0
-            local thrown = world.spawn(match, value, object.id, {x = 20 * kit.scale, y = -42 * kit.scale,
+            local thrown = world.spawn(match, value, object.id, {x = 20 * kit.scale, y = -42 * kit.lift,
                 vx = near + (far - near) * part, vy = -(move.up or 9), frame = 1})
             if thrown then world.memory(thrown).fuse = (move.fuse or 26) + (number - 1) * (move.between or 8) end
         end

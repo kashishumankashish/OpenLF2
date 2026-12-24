@@ -50,7 +50,7 @@ function channel.build(kit, move)
     end
     local mark = kit:object("mark", data.object(move.name, sprite, (data.sequence(1, list, 1)), {strike}))
 
-    local shown, around = {}, {y = -34 * kit.scale}
+    local shown, around = {}, {y = -34 * kit.lift}
     local aura = move.aura and attach.object(kit, "aura", move.name .. " aura", move.aura, move.id, shown, around)
     local cells, steps = move.cells or {"guard", "cast"}, math.floor((move.seconds or 2.5) * 30 / 5)
     local frames = {{cell = cells[1], wait = 2, mp = move.mp}}

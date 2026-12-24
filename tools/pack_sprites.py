@@ -42,15 +42,15 @@ GRID = (80, 80)           # width and height of a cell; its last column and row 
 HEIGHT = 52               # of the standing fighter
 DARKEST = 16              # pure black is transparent in the game, so nothing may be darker than this
 # --size: height of the standing fighter and his cell.
-SIZES = {"small": (38, (80, 80)), "standard": (52, (80, 80)), "giant": (70, (100, 100))}
+SIZES = {"small": (55, (120, 120)), "standard": (75, (120, 120)), "giant": (100, (160, 160))}
 # The 16-cell sheet: four strips of four sprites, in this order. "lift" is how high the feet are above the ground.
 LEAN = {"columns": 4, "rows": 4, "measure": 0, "groups": [
     {"name": "move", "cells": [0, 1, 2, 3], "shows": ["idle", "step 1", "step 2", "run"],
      "anchor": ["feet", "body", "body", "body"]},
     {"name": "action", "cells": [4, 5, 6, 7], "shows": ["jump", "guard", "punch", "kick"],
-     "anchor": ["body", "feet", "feet", "feet"], "lift": [4, 0, 0, 0]},
+     "anchor": ["body", "feet", "feet", "feet"], "lift": [6, 0, 0, 0]},
     {"name": "hurt", "cells": [8, 9, 10, 11], "shows": ["hurt", "falling", "lying", "crouch"],
-     "anchor": ["feet", "body", "body", "feet"], "lift": [0, 14, 0, 0]},
+     "anchor": ["feet", "body", "body", "feet"], "lift": [0, 20, 0, 0]},
     {"name": "special", "cells": [12, 13, 14, 15], "shows": ["cast", "dash", "rise", "power"],
      "anchor": ["feet", "body", "body", "feet"]},
 ]}
@@ -333,8 +333,8 @@ def main():
     where.add_argument("--out", type=Path, help="folder for the sheet and its cell map")
     parser.add_argument("--form", metavar="NAME", help="with --fighter: another form of him, such as giant")
     parser.add_argument("--pack", type=Path, default=PACK, help=f"with --fighter: the pack's folder (default {PACK})")
-    parser.add_argument("--size", choices=tuple(SIZES), help="small 38, standard 52 or giant 70 pixels tall (giant has "
-                        "100 x 100 cells); with --fighter the default is what his config says")
+    parser.add_argument("--size", choices=tuple(SIZES), help="small 55, standard 75 or giant 100 pixels tall (giant has "
+                        "160 x 160 cells); with --fighter the default is what his config says")
     parser.add_argument("--lean", action="store_true", help="use the 16-cell map with --out too")
     parser.add_argument("--layout", type=Path, help="which name fills which cells (default: the mod's own)")
     parser.add_argument("--cell", type=cell_size, metavar="SIZE",

@@ -56,7 +56,7 @@ function bolt.build(kit, move)
     for number = 1, move.shots or 3 do
         frames[#frames + 1] = {cell = cells[(number - 1) % #cells + 1], wait = move.between or 2,
             event = function(match, value)
-                world.spawn(match, value, object.id, {x = 26 * kit.scale, y = -(move.height or 34) * kit.scale
+                world.spawn(match, value, object.id, {x = 26 * kit.scale, y = -(move.height or 34) * kit.lift
                     + (number % 2) * 5, vx = shot.speed or 13, vy = -(shot.rise or 0), vz = (number % 3 - 1) * spread})
                 world.sound(match, value, move.sound or "fx-shot")
             end}

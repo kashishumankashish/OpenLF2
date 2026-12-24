@@ -34,11 +34,11 @@ function rush.build(kit, move)
     local cells = move.cells or {"dash"}
     local finish = move.finish
     local drawn, thrown = {}, {}
-    local trail_at = {y = (move.trail_y or -28) * kit.scale}
+    local trail_at = {y = (move.trail_y or -28) * kit.lift}
     local trail = move.trail
         and attach.object(kit, "trail", move.name .. " trail", move.trail, move.id, drawn, trail_at)
     local wire, line = move.wire, nil
-    local line_at = {x = 12 * kit.scale, y = -34 * kit.scale, from_left = true}
+    local line_at = {x = 12 * kit.scale, y = -34 * kit.lift, from_left = true}
     if wire then line = attach.object(kit, "line", move.name .. " line", wire.limb, move.id, thrown, line_at) end
 
     local function drive(match, value, memory)

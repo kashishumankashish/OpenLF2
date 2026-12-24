@@ -9,7 +9,7 @@
 local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
 local toss = {}
-local hand = 40
+local hand = 50
 
 -- opened: function(match, value), called with the thing itself, standing where it came down.
 function toss.object(kit, name, settings, opened)
