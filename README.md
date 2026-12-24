@@ -86,6 +86,7 @@ API version, dependencies) that can add a module, extend a base module with a de
 replace it outright, or mount extra asset files. See
 [`mods/example-character`](mods/example-character/README.md) for a new fighter,
 [`mods/web-slinger`](mods/web-slinger/README.md) for one with its own moves and projectile,
+[`mods/arc-striker`](mods/arc-striker/README.md) for homing missiles, a beam and art packed from green-screen strips,
 [`mods/custom-fighter-demo`](mods/custom-fighter-demo/README.md) for changing an existing one, and
 the [contribution guide](CONTRIBUTING.md) for how to propose engine changes. Load one with `--mod PATH`;
 the web build includes everything in `mods/` and lists it under **Mods** on the page.

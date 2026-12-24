@@ -1,0 +1,42 @@
+<bmp_begin>
+name: Arc_Striker_Missile
+file(0-3): mods/arc-striker/arc_missile.bmp w: 39 h: 19 row: 1 col: 4
+weapon_hit_sound: mods/arc-striker/bolt.wav
+weapon_drop_sound: mods/arc-striker/bolt.wav
+weapon_broken_sound: mods/arc-striker/bolt.wav
+<bmp_end>
+
+<frame> 0 missile
+   pic: 0 state: 3000 wait: 1 next: 1 centerx: 19 centery: 9 hit_a: 6 hit_d: 20 hit_Fa: 12
+   itr: kind: 0 x: 14 y: 1 w: 24 h: 17 dvx: 3 fall: 25 vrest: 12 bdefend: 12 injury: 22 itr_end:
+   bdy: kind: 0 x: 14 y: 2 w: 22 h: 15 bdy_end:
+<frame_end>
+<frame> 1 missile
+   pic: 1 state: 3000 wait: 1 next: 0 centerx: 19 centery: 9 hit_a: 6 hit_d: 20 hit_Fa: 12
+   itr: kind: 0 x: 14 y: 1 w: 24 h: 17 dvx: 3 fall: 25 vrest: 12 bdefend: 12 injury: 22 itr_end:
+   bdy: kind: 0 x: 14 y: 2 w: 22 h: 15 bdy_end:
+<frame_end>
+<frame> 10 burst
+   pic: 2 state: 3001 wait: 2 next: 11 centerx: 19 centery: 9
+<frame_end>
+<frame> 11 burst
+   pic: 3 state: 3001 wait: 2 next: 1000 centerx: 19 centery: 9
+<frame_end>
+<frame> 20 burst
+   pic: 2 state: 3002 wait: 2 next: 21 centerx: 19 centery: 9
+<frame_end>
+<frame> 21 burst
+   pic: 3 state: 3002 wait: 2 next: 1000 centerx: 19 centery: 9
+<frame_end>
+<frame> 30 burst
+   pic: 2 state: 3003 wait: 2 next: 31 centerx: 19 centery: 9
+<frame_end>
+<frame> 31 burst
+   pic: 3 state: 3003 wait: 2 next: 1000 centerx: 19 centery: 9
+<frame_end>
+<frame> 40 burst
+   pic: 2 state: 3004 wait: 2 next: 41 centerx: 19 centery: 9
+<frame_end>
+<frame> 41 burst
+   pic: 3 state: 3004 wait: 2 next: 1000 centerx: 19 centery: 9
+<frame_end>

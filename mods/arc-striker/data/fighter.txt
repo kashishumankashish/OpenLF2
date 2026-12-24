@@ -1,0 +1,173 @@
+<bmp_begin>
+name: Arc_Striker
+head: mods/arc-striker/portrait.bmp
+small: mods/arc-striker/small.bmp
+file(0-79): mods/arc-striker/fighter.bmp w: 79 h: 79 row: 10 col: 8
+walking_speed 5.0
+walking_speedz 2.5
+running_speed 11.0
+running_speedz 1.8
+jump_height -16.5
+jump_distance 9.0
+jump_distancez 3.5
+dash_height -10.0
+dash_distance 17.0
+dash_distancez 4.5
+rowing_height -2.0
+rowing_distance 5.0
+<bmp_end>
+
+<frame> 235 hover
+   pic: 73 state: 4 wait: 1 next: 236 centerx: 39 centery: 79
+   sound: mods/arc-striker/jet.wav
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 236 hover
+   pic: 74 state: 4 wait: 1 next: 235 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+
+
+<frame> 240 arc_bolt
+   pic: 40 state: 3 wait: 1 next: 241 centerx: 39 centery: 79 mp: 15
+   sound: mods/arc-striker/bolt.wav
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 241 arc_bolt
+   pic: 41 state: 3 wait: 2 next: 242 centerx: 39 centery: 79
+   opoint: kind: 1 x: 70 y: 49 action: 0 dvx: 23 dvy: 0 oid: 262 facing: 0 opoint_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 242 arc_bolt
+   pic: 41 state: 3 wait: 3 next: 999 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+
+
+<frame> 250 thruster_dash
+   pic: 42 state: 3 wait: 3 next: 251 centerx: 39 centery: 79 mp: 50
+   sound: mods/arc-striker/jet.wav
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 251 thruster_dash
+   pic: 43 state: 3 wait: 0 next: 252 centerx: 39 centery: 79 dvx: 26 dvy: -3
+   opoint: kind: 1 x: 4 y: 56 action: 60 dvx: 26 dvy: 0 oid: 262 facing: 0 opoint_end:
+   bdy: kind: 0 x: 22 y: 34 w: 38 h: 34 bdy_end:
+<frame_end>
+<frame> 252 thruster_dash
+   pic: 44 state: 3 wait: 2 next: 253 centerx: 39 centery: 79 dvx: 26 dvy: 550
+   itr: kind: 0 x: 2 y: 30 w: 76 h: 34 dvx: 18 dvy: -8 fall: 70 vrest: 25 bdefend: 40 injury: 65 zwidth: 18 itr_end:
+   bdy: kind: 0 x: 22 y: 34 w: 38 h: 34 bdy_end:
+<frame_end>
+<frame> 253 thruster_dash
+   pic: 44 state: 3 wait: 2 next: 254 centerx: 39 centery: 79 dvx: 26 dvy: 550
+   itr: kind: 0 x: 36 y: 30 w: 42 h: 34 dvx: 18 dvy: -8 fall: 70 vrest: 25 bdefend: 40 injury: 65 zwidth: 18 itr_end:
+   bdy: kind: 0 x: 22 y: 34 w: 38 h: 34 bdy_end:
+<frame_end>
+<frame> 254 thruster_dash
+   pic: 44 state: 3 wait: 2 next: 255 centerx: 39 centery: 79 dvx: 26 dvy: 550
+   itr: kind: 0 x: 36 y: 30 w: 42 h: 34 dvx: 18 dvy: -8 fall: 70 vrest: 25 bdefend: 40 injury: 65 zwidth: 18 itr_end:
+   bdy: kind: 0 x: 22 y: 34 w: 38 h: 34 bdy_end:
+<frame_end>
+<frame> 255 thruster_dash
+   pic: 43 state: 3 wait: 3 next: 999 centerx: 39 centery: 79
+   bdy: kind: 0 x: 22 y: 34 w: 38 h: 34 bdy_end:
+<frame_end>
+
+
+<frame> 260 micro_missiles
+   pic: 45 state: 3 wait: 2 next: 261 centerx: 39 centery: 79 mp: 75
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 261 micro_missiles
+   pic: 46 state: 3 wait: 2 next: 262 centerx: 39 centery: 79
+   sound: mods/arc-striker/missile.wav
+   opoint: kind: 1 x: 22 y: 32 action: 0 dvx: 6 dvy: 0 oid: 263 facing: 30 opoint_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 262 micro_missiles
+   pic: 46 state: 3 wait: 7 next: 999 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+
+
+<frame> 270 ground_slam
+   pic: 47 state: 3 wait: 4 next: 271 centerx: 39 centery: 79 mp: 60
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 271 ground_slam
+   pic: 48 state: 3 wait: 0 next: 272 centerx: 39 centery: 79
+   sound: mods/arc-striker/slam.wav
+   opoint: kind: 1 x: 39 y: 78 action: 70 dvx: 0 dvy: 0 oid: 262 facing: 0 opoint_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 272 ground_slam
+   pic: 48 state: 3 wait: 1 next: 273 centerx: 39 centery: 79
+   itr: kind: 0 x: -6 y: 34 w: 90 h: 46 dvx: -11 dvy: -9 effect: 23 fall: 70 vrest: 30 bdefend: 60 injury: 70 zwidth: 42 itr_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 273 ground_slam
+   pic: 48 state: 3 wait: 3 next: 274 centerx: 39 centery: 79
+   itr: kind: 0 x: -46 y: 34 w: 170 h: 46 dvx: -11 dvy: -9 effect: 23 fall: 70 vrest: 30 bdefend: 60 injury: 55 zwidth: 42 itr_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 274 ground_slam
+   pic: 49 state: 3 wait: 5 next: 999 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+
+
+<frame> 280 jet_boost
+   pic: 50 state: 3 wait: 2 next: 281 centerx: 39 centery: 79 mp: 30
+   sound: mods/arc-striker/jet.wav
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 281 jet_boost
+   pic: 51 state: 3 wait: 0 next: 282 centerx: 39 centery: 79 dvx: 4 dvy: -27
+   opoint: kind: 1 x: 39 y: 78 action: 66 dvx: 0 dvy: 0 oid: 262 facing: 0 opoint_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 282 jet_boost
+   pic: 51 state: 4 wait: 9 next: 283 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 283 jet_boost
+   pic: 52 state: 4 wait: 6 next: 999 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+
+
+<frame> 290 long_beam
+   pic: 70 state: 3 wait: 9 next: 291 centerx: 39 centery: 79 mp: 200
+   sound: mods/arc-striker/beam.wav
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 291 long_beam
+   pic: 71 state: 3 wait: 0 next: 292 centerx: 39 centery: 79
+   opoint: kind: 1 x: 68 y: 48 action: 50 dvx: 0 dvy: 0 oid: 262 facing: 0 opoint_end:
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 292 long_beam
+   pic: 72 state: 3 wait: 3 next: 293 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 293 long_beam
+   pic: 71 state: 3 wait: 3 next: 294 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 294 long_beam
+   pic: 72 state: 3 wait: 3 next: 295 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 295 long_beam
+   pic: 71 state: 3 wait: 3 next: 296 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 296 long_beam
+   pic: 72 state: 3 wait: 3 next: 297 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>
+<frame> 297 long_beam
+   pic: 49 state: 3 wait: 6 next: 999 centerx: 39 centery: 79
+   bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
+<frame_end>

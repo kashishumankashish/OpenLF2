@@ -1,0 +1,105 @@
+<bmp_begin>
+name: Arc_Striker_Effects
+file(0-3): mods/arc-striker/arc_bolt.bmp w: 59 h: 39 row: 1 col: 4
+file(4-6): mods/arc-striker/arc_shockwave.bmp w: 199 h: 59 row: 1 col: 3
+file(7-10): mods/arc-striker/arc_beam.bmp w: 599 h: 59 row: 1 col: 4
+file(11-15): mods/arc-striker/arc_exhaust.bmp w: 79 h: 39 row: 1 col: 5
+weapon_hit_sound: mods/arc-striker/bolt.wav
+weapon_drop_sound: mods/arc-striker/bolt.wav
+weapon_broken_sound: mods/arc-striker/bolt.wav
+<bmp_end>
+
+<frame> 0 bolt
+   pic: 0 state: 3000 wait: 1 next: 1 centerx: 29 centery: 19 hit_a: 14 hit_d: 21
+   itr: kind: 0 x: 24 y: 8 w: 34 h: 22 dvx: 3 fall: 20 vrest: 10 bdefend: 16 injury: 25 itr_end:
+   bdy: kind: 0 x: 26 y: 9 w: 30 h: 20 bdy_end:
+<frame_end>
+<frame> 1 bolt
+   pic: 1 state: 3000 wait: 1 next: 0 centerx: 29 centery: 19 hit_a: 14 hit_d: 21
+   itr: kind: 0 x: 24 y: 8 w: 34 h: 22 dvx: 3 fall: 20 vrest: 10 bdefend: 16 injury: 25 itr_end:
+   bdy: kind: 0 x: 26 y: 9 w: 30 h: 20 bdy_end:
+<frame_end>
+<frame> 10 burst
+   pic: 2 state: 3001 wait: 1 next: 11 centerx: 29 centery: 19
+<frame_end>
+<frame> 11 burst
+   pic: 3 state: 3001 wait: 2 next: 1000 centerx: 29 centery: 19
+<frame_end>
+<frame> 20 burst
+   pic: 2 state: 3002 wait: 1 next: 21 centerx: 29 centery: 19
+<frame_end>
+<frame> 21 burst
+   pic: 3 state: 3002 wait: 2 next: 1000 centerx: 29 centery: 19
+<frame_end>
+<frame> 30 burst
+   pic: 3 state: 3003 wait: 2 next: 1000 centerx: 29 centery: 19
+<frame_end>
+<frame> 40 burst
+   pic: 3 state: 3004 wait: 2 next: 1000 centerx: 29 centery: 19
+<frame_end>
+
+<frame> 60 exhaust
+   pic: 11 state: 3005 wait: 1 next: 61 centerx: 78 centery: 19
+<frame_end>
+<frame> 61 exhaust
+   pic: 12 state: 3005 wait: 6 next: 62 centerx: 78 centery: 19
+<frame_end>
+<frame> 62 exhaust
+   pic: 13 state: 3005 wait: 2 next: 1000 centerx: 78 centery: 19
+<frame_end>
+
+<frame> 66 take_off
+   pic: 14 state: 3005 wait: 3 next: 67 centerx: 39 centery: 38
+<frame_end>
+<frame> 67 take_off
+   pic: 15 state: 3005 wait: 4 next: 1000 centerx: 39 centery: 38
+<frame_end>
+
+<frame> 70 shockwave
+   pic: 4 state: 3005 wait: 1 next: 71 centerx: 99 centery: 46
+<frame_end>
+<frame> 71 shockwave
+   pic: 5 state: 3005 wait: 1 next: 72 centerx: 99 centery: 46
+<frame_end>
+<frame> 72 shockwave
+   pic: 6 state: 3005 wait: 2 next: 1000 centerx: 99 centery: 46
+<frame_end>
+
+<frame> 50 beam
+   pic: 7 state: 3005 wait: 1 next: 51 centerx: 4 centery: 29
+<frame_end>
+<frame> 51 beam
+   pic: 8 state: 3005 wait: 1 next: 52 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 52 beam
+   pic: 9 state: 3005 wait: 1 next: 53 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 53 beam
+   pic: 8 state: 3005 wait: 1 next: 54 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 54 beam
+   pic: 9 state: 3005 wait: 1 next: 55 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 55 beam
+   pic: 8 state: 3005 wait: 1 next: 56 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 56 beam
+   pic: 9 state: 3005 wait: 1 next: 57 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 57 beam
+   pic: 8 state: 3005 wait: 1 next: 58 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 58 beam
+   pic: 9 state: 3005 wait: 1 next: 59 centerx: 4 centery: 29
+   itr: kind: 0 x: 0 y: 8 w: 590 h: 43 dvx: 9 dvy: -6 fall: 45 vrest: 7 bdefend: 60 injury: 50 zwidth: 20 itr_end:
+<frame_end>
+<frame> 59 beam
+   pic: 10 state: 3005 wait: 2 next: 1000 centerx: 4 centery: 29
+<frame_end>

@@ -683,7 +683,9 @@ local function defended_hit(state, p, attacker, victim, itr)
     victim.hit_lag = -5
     local attacker_state = attacker.record.frame(attacker.frame).state
     if victim.y_int == 0 then
-        if victim.timer_b8 < constants.combat.defend_break_threshold or victim_frame.state ~= state_defending then
+        -- `guard_limit`: a mod's fighter record may set how much blocking breaks the guard.
+        local guard_limit = victim.record.data.guard_limit or constants.combat.defend_break_threshold
+        if victim.timer_b8 < guard_limit or victim_frame.state ~= state_defending then
             if victim.frame == character_frames.defend then victim.frame = character_frames.defend + 1 end
         else
             victim.frame = character_frames.broken_defend

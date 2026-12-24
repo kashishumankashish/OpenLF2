@@ -5,6 +5,10 @@ To use your own art, replace `assets/fighter.bmp` with a picture on the same gri
 
 ![Numbered cells](SPRITES_GRID.png)
 
+The quick way is `python3 tools/pack_sprites.py my-strips --mod mods/web-slinger`, which builds the sheet from
+green-screen PNG strips. The strip names are in `sprites_layout.json`; the
+[arc-striker guide](../arc-striker/SPRITES_GUIDE.md) explains the script.
+
 ## Format
 
 - **File:** BMP, 24-bit or 8-bit, uncompressed. PNG does not work.
