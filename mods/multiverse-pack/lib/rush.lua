@@ -7,7 +7,7 @@
 --   speed = 14       pixels a frame
 --   beats = 8        how many steps it has, of `wait` + 1 frames each (wait = 1)
 --   cells = {"dash"} the fighter's sprites, in turn; cell "none" hides him behind the trail
---   damage = 12, push = 3, lift = 0, fall = 5, guard = 12, depth = 16       each hit
+--   damage = 12, push = 3, lift = 0, fall = 5, guard = 12, depth = 22       each hit
 --   every = 8        frames between two hits on the same enemy
 --   reach = 40, back = 20, height = 56     the area that hurts: forward, behind him, up
 --   finish = {damage =, push =, lift =, fall = 70}     the last beat, stronger
@@ -47,7 +47,7 @@ function rush.build(kit, move)
             memory.line = memory.line - fast
         elseif move.grind then
             local enemy = world.nearest_enemy(match, value, (move.reach or 40) * kit.scale)
-            if enemy and math.abs(enemy.z - value.z) < (move.depth or 16) then fast = fast * move.grind end
+            if enemy and math.abs(enemy.z - value.z) < (move.depth or 22) then fast = fast * move.grind end
         end
         value.vx = world.direction(value) * fast + 0.0
         if (move.fly or 0) > 0 then
@@ -73,7 +73,7 @@ function rush.build(kit, move)
         list[#list + 1] = {cell = cell ~= "none" and cell or "crouch", unseen = cell == "none" or nil,
             wait = move.wait or 1, tick = drive, resist = move.resist, land = move.bounce and hop or nil,
             hits_with = {{box = area(kit, move), damage = hit.damage or 12, push = hit.push or 3, lift = hit.lift or 0,
-                fall = hit.fall or (last and 70 or 5), guard = hit.guard or 12, depth = move.depth or 16,
+                fall = hit.fall or (last and 70 or 5), guard = hit.guard or 12, depth = move.depth or 22,
                 rest = last and 20 or move.every or 8, effect = move.effect}}}
     end
     list[before + 1].event = function(match, value, memory)

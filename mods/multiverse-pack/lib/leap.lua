@@ -7,7 +7,7 @@
 --   pull = 0         extra weight on the way down
 --   aim = 0          with a number: lands on the nearest enemy this many pixels away or nearer
 --   wobble = 0       makes take-off unpredictable, 0.2 is a fifth
---   rising, falling = {damage =, push =, lift =, fall =, reach = 36, back = 14, height = 60, depth = 16}     what hurts
+--   rising, falling = {damage =, push =, lift =, fall =, reach = 36, back = 14, height = 60, depth = 22}     what hurts
 --   shock = {...}    a blast where it lands, see lib/blast.lua
 --   slash = {damage = ...}   Attack in the air: a cut with these settings that lasts all the way down
 --   (slash.dive = 9: how fast down it starts)
@@ -25,7 +25,7 @@ local function hits(kit, hit)
     if not hit then return nil end
     local up, back, reach = (hit.height or 60) * kit.scale, (hit.back or 14) * kit.scale, (hit.reach or 36) * kit.scale
     return {{box = {-back, -up, back + reach, up + 6}, damage = hit.damage or 30, push = hit.push or 6,
-        lift = hit.lift or -8, fall = hit.fall or 70, guard = hit.guard or 30, depth = hit.depth or 16, rest = 30,
+        lift = hit.lift or -8, fall = hit.fall or 70, guard = hit.guard or 30, depth = hit.depth or 22, rest = 30,
         effect = hit.effect}}
 end
 
