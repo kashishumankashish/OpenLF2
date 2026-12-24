@@ -1,0 +1,7 @@
+# Davis walks, runs and jumps better, and his special moves cost less MP.
+id=custom-fighter-demo
+version=1
+api=1
+requires=base@1
+module=tuning|tuning.lua
+extend=base/game/object_data|object_data.lua

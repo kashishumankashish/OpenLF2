@@ -57,6 +57,11 @@ python3 -m zipfile -e "$build_dir/OpenLF2-Web.zip" "$site_dir"
 for file in index.html installer-store.js openlf2.js openlf2.wasm openlf2.data licenses/LICENSE-OpenLF2.txt; do
     [[ -s "$site_dir/$file" ]] || { echo "Missing $file in the web bundle" >&2; exit 1; }
 done
+# Every mod in the repository must be in the preloaded filesystem, or the page cannot offer it.
+for manifest in "$repo_root"/mods/*/package.manifest; do
+    mod=$(basename "$(dirname "$manifest")")
+    grep -qF "/mods/$mod/package.manifest" "$site_dir/openlf2.js" || { echo "Mod $mod is not in the web bundle" >&2; exit 1; }
+done
 [[ "$(head -c 4 "$site_dir/openlf2.wasm" | od -An -tx1 | tr -d ' \n')" == 0061736d ]] ||
     { echo "openlf2.wasm is not a WebAssembly module" >&2; exit 1; }
 

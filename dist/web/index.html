@@ -23,6 +23,9 @@
     /* !important: SDL 3.4 writes an inline size onto the canvas (even 1px x 1px) when pixel ratio != 1, which would otherwise win. */
     canvas { display: block; width: 100% !important; max-width: 794px !important; height: auto !important; aspect-ratio: 794 / 550; background: #000; }
     /* A thumb held on the controls must not select text, flash or open the browser's long-press menu. */
+    #mods { margin: .5rem 0; padding: .5rem .75rem; max-width: 768px; border: 1px solid #3a3f52; border-radius: .4rem; }
+    #mods label { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; }
+    #mods small { display: block; opacity: .75; }
     #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     #stage canvas { touch-action: none; outline: none; }
     /* The wrapper goes fullscreen, not the canvas: the canvas just fills it, so SDL sees an ordinary canvas that changes size. */
@@ -44,6 +47,11 @@
     <button id="start" disabled>Start game</button>
     <button id="fullscreen" disabled>Fullscreen</button>
   </div>
+  <fieldset id="mods" hidden>
+    <legend>Mods</legend>
+    <div id="modlist"></div>
+    <button id="restart" type="button" hidden>Restart to apply</button>
+  </fieldset>
   <progress id="progress" hidden></progress>
   <p id="status" role="status">Loading WebAssembly…</p>
   <div id="stage"><canvas id="canvas" width="794" height="550" tabindex="0" aria-label="OpenLF2 game canvas"></canvas></div>
@@ -132,6 +140,44 @@
     document.addEventListener(name, event => { event.stopImmediatePropagation(); document.dispatchEvent(new Event('stagefullscreenchange')); replayResize(event); }, true);
   }
   if (screen.orientation) screen.orientation.addEventListener('change', replayResize);
+  // Mods: every package in the bundle's /mods. The choice is remembered and passed to the game as --mod when it starts,
+  // so a change while it runs needs a restart.
+  const modsKey = 'openlf2-mods';
+  let chosenMods = new Set();
+  let runningMods = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(modsKey));
+    if (Array.isArray(saved)) chosenMods = new Set(saved);
+  } catch (error) { message('Saved mods unavailable: ' + error); }
+  const restart = document.getElementById('restart');
+  restart.addEventListener('click', () => location.reload());
+  function showMods() {
+    const FS = Module.FS;
+    const names = FS.analyzePath('/mods').exists ? FS.readdir('/mods').sort() : [];
+    const available = names.filter(name => FS.analyzePath('/mods/' + name + '/package.manifest').exists);
+    chosenMods = new Set(available.filter(name => chosenMods.has(name)));
+    for (const name of available) {
+      const manifest = FS.readFile('/mods/' + name + '/package.manifest', {encoding: 'utf8'});
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = chosenMods.has(name);
+      box.addEventListener('change', () => {
+        if (box.checked) chosenMods.add(name); else chosenMods.delete(name);
+        try { localStorage.setItem(modsKey, JSON.stringify([...chosenMods])); }
+        catch (error) { message('Could not save the mods: ' + error); }
+        restart.hidden = runningMods === null || runningMods === [...chosenMods].sort().join();
+      });
+      const text = document.createElement('span');
+      text.textContent = name;
+      // A manifest that starts with a comment describes itself.
+      const about = manifest.match(/^#\s*(.+)/);
+      if (about) text.appendChild(document.createElement('small')).textContent = about[1];
+      label.append(box, text);
+      document.getElementById('modlist').append(label);
+    }
+    document.getElementById('mods').hidden = !available.length;
+  }
   var Module = {
     canvas: canvas,
     print: message,
@@ -139,6 +185,7 @@
     onAbort: reason => { status.textContent = 'Game stopped: ' + reason; },
     onRuntimeInitialized: () => {
       ready = true;
+      showMods();
       status.textContent = 'Checking for a saved installer…';
       update();
       cachedInstaller.then(file => {
@@ -174,7 +221,17 @@
       Module.FS.writeFile('/data/LF2_v2.0a.exe', bytes);
       status.textContent = saved ? 'Running OpenLF2' + (touchScreen && document.fullscreenEnabled ? '. Tap the game for fullscreen.' : '') :
         'Running OpenLF2. Browser storage is unavailable; select the installer again next visit.';
-      Module.callMain(['--config-dir', '/data']);
+      const mods = [...chosenMods].sort();
+      runningMods = mods.join();
+      if (mods.length) status.textContent = status.textContent.replace('Running OpenLF2', 'Running OpenLF2 with ' + mods.join(', '));
+      const result = Module.callMain(['--config-dir', '/data', ...mods.flatMap(name => ['--mod', '/mods/' + name])]);
+      // A mod that cannot load ends the game at once; the reason is the last line it wrote.
+      if (typeof result === 'number' && result !== 0) {
+        const reason = log.textContent.trim().split('\n').pop();
+        status.textContent = 'The game stopped: ' + reason + (mods.length ? '. If a mod caused this, untick it and restart.' : '');
+        restart.hidden = false;
+        return;
+      }
       Module.canvas.focus({preventScroll: true});
     } catch (error) {
       if (!saveSelection) {
