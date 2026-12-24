@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Star Sentinel, a hermit crab who used to stand at the entrance of a hotel and took the entrance along. Nobody gets in.
+-- Captain America, a hermit crab who used to stand at the entrance of a hotel and took the entrance along. Nobody gets in.
 return {
-    name = "Star Sentinel",
+    name = "Captain America",
     size = "standard",
     hp = 540,
     guard = 75,

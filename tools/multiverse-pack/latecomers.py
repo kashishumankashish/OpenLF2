@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Ghost Rider, Wolverine, Star Sentinel, Harry Potter, Doctor Strange and Wanda, and of what
+"""Placeholder art of Ghost Rider, Wolverine, Captain America, Harry Potter, Doctor Strange and Wanda, and of what
 their moves show. All of it is original. make_placeholders.py runs it with the rest; alone, it draws only these:
 
     python3 tools/multiverse-pack/latecomers.py
@@ -352,7 +352,7 @@ def effects():
         pictures.append(cell.finished(0.7))
     save("fx-sprouts", pictures)
 
-    # Star Sentinel: his door, flat, on edge and slammed
+    # Captain America: his door, flat, on edge and slammed
     green, green_dark, brass, frame = (58, 148, 82), (36, 104, 58), (244, 200, 84), (238, 230, 214)
 
     def door(cell, x, y, half_width, half_height):

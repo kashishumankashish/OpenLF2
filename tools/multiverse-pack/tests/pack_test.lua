@@ -204,7 +204,7 @@ test("Spring Fever: faster for eight seconds, heavy blows are not stopped, then 
     assert(me.record == usual and me.record.movement.walking_speed == walk and count_objects(state, "-aura") == 0)
 end)
 
-test("the Star Sentinel blocks better", function()
+test("Captain America blocks better", function()
     local function blocks(name)
         local state, me, enemy = begin(name, {45})
         local count = 0

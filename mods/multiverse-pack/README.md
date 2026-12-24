@@ -3,9 +3,9 @@
 One mod for the whole roster of 19. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
-from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Star Sentinel, 6 Spiderman, 7 Rick Sanchez, 8 Luffy, 9
-Light Yagami, 10 Iron Man, 11 Hulk, 12 Heisenberg, 13 Harry Potter, 14 Ghost Rider, 15 Eren Yeager, 16 Doctor Strange,
-17 Deadpool, 18 Batman, 19 Ash Ketchum. On a
+from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Spiderman, 6 Rick Sanchez, 7 Luffy, 8 Light Yagami, 9
+Iron Man, 10 Hulk, 11 Heisenberg, 12 Harry Potter, 13 Ghost Rider, 14 Eren Yeager, 15 Doctor Strange, 16 Deadpool, 17
+Captain America, 18 Batman, 19 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
 press **Page** for more.
 
@@ -133,7 +133,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Molehill Pounce | Defend, up, Attack | 35 | Ducks, then a low leap that knocks down |
 | Spring Fever | Defend, Jump, Attack | 110 | 8 seconds of faster feet and attacks; hits do not stop heavy blows and specials |
 
-**Star Sentinel** (`star-sentinel`), a hermit crab doorman with a brick house for a shell, who fights with the front door. 540 HP; the guard takes the most of all, and blocked blows cost half.
+**Captain America** (`star-sentinel`), a hermit crab doorman with a brick house for a shell, who fights with the front door. 540 HP; the guard takes the most of all, and blocked blows cost half.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
