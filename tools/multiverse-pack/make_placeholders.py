@@ -208,45 +208,6 @@ def chaos_merc(pose):
     return turned(s, pose)
 
 
-def titan_shifter_giant(pose):
-    """What lightning turns Eren Yeager into: a cracked, flesh-coloured clay hulk with a kiln in its belly and a flowerpot
-    for a head, the plant in it all dark roots."""
-    pot, amber, green_dark = (178, 116, 78), (255, 204, 84), (62, 104, 56)
-    root, flesh, flesh_dark = (56, 40, 40), (222, 162, 130), (176, 116, 94)
-    s, j = body(5.8, pose, {"leg": 9.5, "arm": 12.5, "torso": 19, "shoulder": 6})
-    with_angles(j, pose)
-    hip, neck, up = j["hip"], j["neck"], j["up"]
-    hands(s, j, "far", flesh_dark, 8.4, flesh_dark, 12)
-    legs(s, j, "leg2", flesh_dark, 8.4, flesh_dark)
-    legs(s, j, "leg", flesh, 8.8, flesh)
-    s.shape(hip, up, [(-8, -3), (8, -3), (11.6, 7), (14, 19), (8, 23), (-9, 23), (-13.6, 18), (-11, 6)], flesh)
-    s.shape(hip, up, [(-8, -3), (-3, -3), (-6, 10), (-5, 23), (-9, 23), (-13.6, 18), (-11, 6)], flesh_dark)
-    s.shape(hip, up, [(-9, -4), (9, -4), (9.6, -0.4), (-9.4, -0.4)], green_dark)                     # what is left of the cape
-    door = point(point(hip, up, 7.6), up - 90, 4)                                                    # a kiln in its belly
-    s.dot(door, 11.6, root)
-    s.dot(door, 9, amber)
-    for bar in (-2.4, 0, 2.4):
-        s.limb(point(point(door, up, -4), up - 90, bar), point(point(door, up, 4), up - 90, bar), 0.9, root)
-    for a, b, c in (((-3, 14), (0, 17), (-2, 21)), ((7, 15), (9, 18), (6.4, 21)), ((-9, 9), (-7, 12), (-9.4, 16))):
-        corners = [point(point(hip, up, y), up - 90, x) for x, y in (a, b, c)]
-        s.limb(corners[0], corners[1], 1.1, amber)
-        s.limb(corners[1], corners[2], 1.1, amber)
-    tilt = j["head_up"]
-    skull = point(point(neck, tilt, 5), tilt - 90, 3)
-    for side, long in ((-8, 15), (-4.6, 18), (-1, 9), (3, 8), (6.6, 10)):                            # roots spill over the rim
-        rim = point(point(skull, tilt, 8), tilt - 90, side * 0.8)
-        over = point(point(skull, tilt, 9.6), tilt - 90, side * 1.25)
-        s.limb(rim, over, 4.6, root)
-        s.limb(over, point(over, 8 if side < 0 else -4, long if side < 0 else long * 0.34), 4.2, root, 1.4)
-    s.shape(skull, tilt, [(-5.6, -5), (5.6, -5), (8, 6), (-8, 6)], pot)
-    s.shape(skull, tilt, [(-9.4, 5), (9.4, 5), (9.4, 8.6), (-9.4, 8.6)], flesh_dark)
-    for x in (1, 5):
-        s.dot(point(point(skull, tilt, 1), tilt - 90, x), 2.8, amber)
-    s.shape(skull, tilt, [(-0.4, -3.4), (5, -3.4), (4.6, -1.8), (0.4, -1.8)], INK)
-    hands(s, j, "near", flesh, 9.4, flesh, 13.4)
-    return turned(s, pose)
-
-
 def alien_experiment(pose, arms=2):
     """A blue blob on two stubby feet: a pear-shaped body with a teal belly, one eye on a stalk, a curled striped tail and
     pincers. In the poses with both arms up it lets the second pair out."""
@@ -364,7 +325,7 @@ def effects():
 
 
 def more_effects():
-    """What the storm bell, the rooster, the clay gardener and the blob throw, swing and call down."""
+    """What the storm bell, the rooster, Eren Yeager and the blob throw, swing and call down."""
     base = len(PALETTE)
     PALETTE.extend([(206, 48, 52), (196, 204, 218), (142, 152, 172), (84, 176, 255), (188, 228, 255), (255, 226, 92),
                     (255, 246, 190), (228, 96, 214), (150, 70, 220), (98, 150, 74), (62, 104, 56), (46, 146, 255),
@@ -498,7 +459,9 @@ def more_effects():
         return cell
 
     cells("fx-swirl", 99, 59, [swirl(99, 59, phase, (red, silver)) for phase in range(4)])
-    cells("fx-leaves", 99, 59, [swirl(99, 59, phase, (green, silver)) for phase in range(4)])
+    PALETTE.append((92, 102, 126))                                   # dark steel, so that it shows on light stages too
+    cells("fx-leaves", 99, 59, [swirl(99, 59, phase, (len(PALETTE) - 1, silver)) for phase in range(4)])
+    PALETTE.pop()
     arcs = []
     for part in (1, 0.45):
         x, y, cell = grid(79, 99)
@@ -564,7 +527,7 @@ def more_effects():
     for third in (1, 2, 3):
         x, y, cell = grid(259, 19)
         end = 259 * third // 3
-        cell[(np.abs(y - 9 - np.sin(x * 0.12) * (3 - third)) < 1.4) & (x < end - 8)] = green
+        cell[(np.abs(y - 9 - np.sin(x * 0.12) * (3 - third)) < 1.4) & (x < end - 8)] = silver_dark
         cell[(np.abs(y - 9) < (end - x) * 0.7) & (x > end - 9) & (x < end)] = silver
         wires.append(outlined(cell))
     cells("fx-wire", 259, 19, wires)
@@ -612,8 +575,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     pack(write_strips("storm-god", storm_god), "--fighter", "storm-god")
     pack(write_strips("chaos-merc", chaos_merc), "--fighter", "chaos-merc")
-    # Eren Yeager himself has art of his own, which a stand-in must not replace.
-    pack(write_strips("titan-shifter-giant", titan_shifter_giant), "--fighter", "titan-shifter", "--form", "giant")
+    # Eren Yeager and his giant are not here: they have art of their own, which a stand-in must not replace.
     pack(write_strips("alien-experiment", lambda pose: alien_experiment(pose, 4 if pose is POSES[15] else 2)), "--fighter", "alien-experiment")
     effects()
     more_effects()

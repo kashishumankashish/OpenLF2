@@ -5,7 +5,7 @@
 return {
     name = "Eren Yeager",
     size = "standard",
-    sheet = "full", -- 70 cells, see lib/full.lua and layouts/titan-shifter.json; the giant has 16 cells of his own
+    sheet = "full", -- 70 cells, see lib/full.lua and layouts/titan-shifter.json; the giant has 70 of his own
     cells = {
         ["zip-aim"] = 40, ["zip-fly"] = 41, ["spin-near"] = 42, ["spin"] = 43, ["spin-far"] = 44,
         ["launch-crouch"] = 45, ["launch"] = 46, ["launch-top"] = 47, ["launch-slash"] = 48, ["launch-landed"] = 49,
@@ -33,13 +33,22 @@ return {
     },
     forms = {
         giant = {
-            size = "giant", drain = 32, armor = 2.5, steady = true, power = 2.2, guard = 90,
+            size = "giant", sheet = "full", -- layouts/titan-shifter-giant.json
+            cells = {
+                ["grow-knee"] = 40, ["grow-rise"] = 41, ["grow-stand"] = 42, ["roar-breath"] = 43, ["roar-hunch"] = 44, ["roar"] = 45,
+                ["roar-wide"] = 46, ["charge-start"] = 47, ["charge-left"] = 48, ["charge-right"] = 49, ["charge-blow"] = 50,
+                ["charge-after"] = 51, ["shrink"] = 52,
+            },
+            arrive = {"grow-knee", "grow-rise", "grow-stand"}, leave = "shrink", drain = 32, armor = 2.5, steady = true, power = 2.2, guard = 90,
             speed = {walk = 3.6, run = 8, jump = 15, dash = 9, dash_far = 13},
             moves = {
-                {keys = "Ua", kind = "blast", name = "Roar", mp = 50, damage = 45, push = 16, lift = -8, depth = 50,
+                {keys = "Ua", kind = "blast", name = "Roar", mp = 50, cells = {"roar-breath", "roar-hunch", "roar", "roar-wide"},
+                    damage = 45, push = 16, lift = -8, depth = 50,
                     windup = 7, sound = "fx-roar", width = 272, sprite = {file = "fx-ring", w = 279, h = 99, rows = 4}, hot = 3},
                 {keys = "Fj", kind = "rush", name = "Kiln Charge", mp = 45, speed = 13, beats = 11, damage = 26, push = 10,
-                    lift = -5, fall = 45, every = 12, reach = 40, back = 16, depth = 24, resist = 40, cells = {"run", "dash"},
+                    lift = -5, fall = 45, every = 12, reach = 40, back = 16, depth = 24, resist = 40, cell = "charge-start",
+                    cells = {"charge-left", "charge-left", "charge-right", "charge-right", "charge-left", "charge-left", "charge-right",
+                        "charge-right", "charge-left", "charge-left", "charge-blow"}, after = "charge-after",
                     windup = 5, sound = "fx-roar", finish = {damage = 60, push = 17, lift = -9}},
             },
         },

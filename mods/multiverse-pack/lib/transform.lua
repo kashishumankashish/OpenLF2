@@ -9,6 +9,7 @@
 -- The form itself has, besides size, speed and moves:
 --   drain = 40       MP a second; MP do not refill meanwhile
 --   armor = 2        damage taken is divided by this
+--   arrive = {three cells}: getting up as this form; leave = "power": its cell when the keys turn him back
 --   steady = true    hits do not interrupt standing, walking and attacks
 local world = require("multiverse-pack/lib/world")
 local objects = require("base/game/objects")
@@ -57,8 +58,10 @@ end
 -- What a form does on its own: it arrives, uses up MP, and can be left.
 function transform.setup_form(kit, form)
     local drain = (form.drain or 40) / 30
-    local intro = kit:frames({{cell = "power", wait = 8}, {cell = "idle", wait = 1}})
-    local leave = kit:frames({{cell = "power", wait = 3}, {cell = "power", wait = 2, event = transform.revert}})
+    local arrive, last = form.arrive or {"power", "power", "power"}, form.leave or "power"
+    local intro = kit:frames({{cell = arrive[1], wait = 2}, {cell = arrive[2], wait = 2}, {cell = arrive[3], wait = 2},
+        {cell = "idle", wait = 1}})
+    local leave = kit:frames({{cell = last, wait = 3}, {cell = last, wait = 2, event = transform.revert}})
     local function tick(match, value, memory)
         local state = memory.form
         if not state then return end

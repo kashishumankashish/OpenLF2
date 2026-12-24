@@ -12,7 +12,8 @@
 --   clears = true    enemy shots that come near burst while it lasts
 --
 -- kind = "blast": the fighter lets one off around himself (or `ahead` pixels in front).
---   keys, mp, name, cell = "power", windup = 5, recover = 8, safe = true (nothing can hit him meanwhile)
+--   keys, mp, name, cell = "crouch", release = "power", windup = 5, recover = 8, safe = true (nothing can hit him meanwhile)
+--   cells = {four of them} in place of cell and release: two before it, one as it goes off, one after
 -- kind = "strikes": one comes down on each of the nearest enemies.
 --   keys, mp, name, range = 320, limit = 3, between = 5 (frames), ahead = 110 (where it strikes with nobody near)
 local data = require("multiverse-pack/lib/data")
@@ -62,13 +63,21 @@ end
 
 function blast.build(kit, move)
     local object = blast.object(kit, "blast", move)
-    return kit:frames({
-        {cell = move.cell or "crouch", wait = move.windup or 5, mp = move.mp},
-        {cell = move.release or "power", wait = move.recover or 8, untouched = move.safe, event = function(match, value)
+    local cells = move.cells or {move.cell or "crouch", nil, move.release or "power", move.release or "power"}
+    local windup = move.windup or 5
+    local list = {{cell = cells[1], wait = windup, mp = move.mp}}
+    if cells[2] then -- the same time, in two pictures; a frame stays for its wait and one more
+        list[1].wait = math.floor(windup / 2)
+        list[2] = {cell = cells[2], wait = windup - list[1].wait - 1}
+    end
+    local release = #list
+    for index, frame in ipairs({
+        {cell = cells[3], wait = move.recover or 8, untouched = move.safe, event = function(match, value)
             blast.at(match, value, object, {x = move.ahead or 0})
         end},
-        {cell = move.release or "power", wait = 3},
-    })
+        {cell = cells[4], wait = 3},
+    }) do list[release + index] = frame end
+    return kit:frames(list)
 end
 
 function blast.strikes(kit, move)

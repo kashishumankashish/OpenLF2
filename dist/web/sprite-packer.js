@@ -59,7 +59,10 @@ const spritePacker = (() => {
     'shock-uppercut': ['crouch', 'rise', 'jump'], 'cape-swoop': ['rise', 'kick', 'crouch'],
     // Eren Yeager
     'wire-zip-slash': ['cast', 'dash'], 'spinning-rush': ['punch', 'dash', 'kick'],
-    'vertical-launch': ['crouch', 'rise', 'jump', 'punch', 'crouch'], 'giant-shift': ['guard', 'rise', 'power']
+    'vertical-launch': ['crouch', 'rise', 'jump', 'punch', 'crouch'], 'giant-shift': ['guard', 'rise', 'power'],
+    // his giant
+    'growing': ['crouch', 'guard', 'power'], 'roar': ['crouch', 'guard', 'cast', 'power'],
+    'kiln-charge': ['crouch', 'run', 'dash', 'punch'], 'shrinking': ['crouch']
   };
   // Kinds of moves whose effect stands on the ground; the others are measured from their middle.
   const STANDING_EFFECTS = new Set(['assist', 'blast', 'drop', 'hazard', 'leap', 'strikes', 'transform', 'turret']);

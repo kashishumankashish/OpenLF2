@@ -272,7 +272,7 @@ Each file in `lib/` starts with a list of all its settings.
 - **Extras** some kinds take: a rush can leave clouds behind (`leaves`) and stop shots (`shield`); a shot can turn towards the
   enemy (`home`), stun (`stun`) and disarm (`disarm`); a blast can burst shots (`clears`) and protect the fighter meanwhile
   (`safe`); a buff can quicken his feet (`swift`) and steady his heavy blows (`resist`).
-- **Forms** have their own `size`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
+- **Forms** have their own `size`, `sheet`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
   `steady` (hits do not interrupt him). Pack their sheet with `--fighter my-hero --form giant`.
 - **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`.
 - **Own pictures** for what a move throws or places: `sprite = {file = "my-hook", w = 39, h = 39, rows = 4}` for

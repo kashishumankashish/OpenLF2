@@ -23,7 +23,7 @@ and keeps them in that browser only.
 - **Touching sprites:** put their number in the name, `03_attacks@2.png`.
 - **A few strips are enough.** What has no strip keeps its present picture.
 - **Loops:** most fighters have 16 cells: one for standing (the first sprite) and two for walking. Iron Man, Gamma
-  Titan, Spiderman, Ghost Rider, Rick Sanchez, Batman and Eren Yeager show four of each.
+  Titan, Spiderman, Ghost Rider, Rick Sanchez, Batman and Eren Yeager (his giant too) show four of each.
 - **Single cells:** `cells_30-33.png` or `cell_40.png` fills just those. Ghost Rider has a [guide](hellfire-rider/README.md)
   with a strip and a prompt for each of his 70 cells.
 

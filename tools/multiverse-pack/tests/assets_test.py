@@ -37,6 +37,21 @@ for script in sorted(PACK.glob("fighters/*.lua")):
             left, top = cell % columns * 120, cell // columns * 120
             if not picture.crop((left, top, left + 119, top + 119)).getbbox():
                 problems.append(f"{name}: cell {cell} is empty")
+# Another form of a fighter, such as titan-shifter-giant, with a layout of its own.
+for layout in sorted((PACK / "layouts").glob("*.json")):
+    if (PACK / "fighters" / f"{layout.stem}.lua").is_file():
+        continue
+    form, checked = json.loads(layout.read_text(encoding="utf-8")), checked + 1
+    (across, down), columns, rows = form["cell"], form["columns"], form["rows"]
+    path = PACK / "assets" / f"{layout.stem}.bmp"
+    if not path.is_file() or Image.open(path).size != (columns * across, rows * down):
+        problems.append(f"assets/{path.name} is missing or not {columns} x {rows} cells of {across} x {down}")
+        continue
+    picture = Image.open(path).convert("RGB")
+    for cell in range(columns * rows):
+        left, top = cell % columns * across, cell // columns * down
+        if not picture.crop((left, top, left + across - 1, top + down - 1)).getbbox():
+            problems.append(f"{layout.stem}: cell {cell} is empty")
 # The fighters with data files of their own: every sheet has the size its file(...) line says, none of
 # the cells his layout names is empty.
 for folder in sorted((PACK / "crafted").iterdir()):

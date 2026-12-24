@@ -345,9 +345,10 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
-    local owner, settings = {}, config(fighter)
+    local form = fighter:match("^titan%-shifter%-(.+)$")
+    local owner, settings = {}, form and config("titan-shifter").forms[form] or config(fighter)
     for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/" .. fighter .. ".json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
         for cell in list:gmatch("%d+") do
             assert(not owner[tonumber(cell)], cell .. " is in two groups")
@@ -355,7 +356,8 @@ test("the 70 cells of " .. fighter .. ": the config and the packers' layout agre
         end
     end
     for cell = 0, 69 do assert(owner[cell], "no group has cell " .. cell) end
-    local _, me = begin(fighter, {})
+    local _, me = begin(form and "titan-shifter" or fighter, {})
+    if form then _, me = special("titan-shifter", "ja", {}, 40) end
     local sheet = me.record.data.sheets[1]
     assert(sheet.columns == 10 and sheet.rows == 7)
     local shown = {}
@@ -445,13 +447,30 @@ test("Eren Yeager's specials show their own cells, his wire starts at his blades
 
     state, me = special("titan-shifter", "ja", {}, 40)
     local giant = me.record
-    assert(giant.data.pack.form and giant.data.sheets[1].columns == 4 and giant.data.sheets[1].cell_width == 159)
-    for _, frame in pairs(giant.data.frames) do assert(frame.picture < 16, "the giant has 16 cells, not " .. frame.picture) end
+    assert(giant.data.pack.form and giant.data.sheets[1].columns == 10 and giant.data.sheets[1].cell_width == 159)
     me.mp = 10
     run(state, 40)
     local home = me.record
     assert(not home.data.pack.form and home.data.sheets[1].columns == 10 and home.data.sheets[1].cell_width == 119)
     assert(home.frame(me.frame).picture <= 3, home.frame(me.frame).picture)
+end)
+
+test("the giant's change and specials show his own cells, and the keys that made him turn him back", function()
+    local shown, me = {}, nil
+    for _, keys in ipairs({"Ua", "Fj", "ja"}) do
+        local state
+        state, me = begin("titan-shifter", {250})
+        local function look()
+            if me.record.data.pack.form then shown[me.record.frame(me.frame).picture] = true end
+        end
+        use(state, "ja")
+        run(state, 40, look)
+        assert(me.record.data.pack.form, "he is no giant")
+        use(state, keys)
+        run(state, 60, look)
+    end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
+    assert(not me.record.data.pack.form, "he is still a giant")
 end)
 
 test("the two floating fighters glide in one picture", function()
