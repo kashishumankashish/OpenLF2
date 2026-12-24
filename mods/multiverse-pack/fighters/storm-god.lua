@@ -16,7 +16,7 @@ return {
             damage = 42, push = 13, lift = -6, fall = 70, every = 14, reach = 46, cells = {"dash"}, sound = "fx-zap",
             finish = {damage = 40, push = 12, lift = -8}, trail = {file = "fx-spark", w = 79, h = 79, rows = 3}},
         {keys = "Da", kind = "leap", name = "Sky Crash", mp = 70, up = 21, forward = 5, pull = 1.6, aim = 240, resist = 60,
-            falling = {damage = 30, push = 4, lift = 8},
+            falling = {damage = 30, push = 2, lift = -6},
             shock = {damage = 55, push = 12, lift = -9, depth = 34, sound = "fx-thunder",
                 sprite = {file = "fx-shock", w = 199, h = 59, rows = 4}}},
         {keys = "Ua", kind = "strikes", name = "Sky Lightning", mp = 80, range = 340, limit = 3, damage = 45, push = 5,

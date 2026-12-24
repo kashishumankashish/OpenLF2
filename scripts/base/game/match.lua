@@ -526,7 +526,8 @@ local function function_key_effects(state, index, value)
         end
     end
     if state.heal_all and (state.mode ~= mode_stage or (index < 8 and value.team == constants.teams.player_one)) then
-        if value.max_hp < points_full then value.max_hp = points_full end
+        local full = value.record.data.max_hp or points_full -- a mod's fighter may have less
+        if value.max_hp < full then value.max_hp = full end
         value.dark_hp = value.max_hp
         value.hp = value.dark_hp
         value.mp = points_full
