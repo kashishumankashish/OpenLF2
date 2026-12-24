@@ -1,6 +1,7 @@
 {
  "columns": 10,
  "rows": 7,
+ "fx": {"file": "shot.bmp", "cell": [39, 39], "columns": 4, "rows": 1, "stands": false},
  "groups": [
   {"name": "idle", "cells": [0, 1, 2, 3], "anchor": "feet"},
   {"name": "walk", "cells": [4, 5, 6, 7], "anchor": "body"},

@@ -1,6 +1,7 @@
 {
  "columns": 10,
  "rows": 8,
+ "fx": {"file": "bolt.bmp", "cell": [59, 39], "columns": 1, "rows": 4, "stands": false},
  "groups": [
   {"name": "idle", "cells": [0, 1, 2, 3], "anchor": "feet"},
   {"name": "walk", "cells": [4, 5, 6, 7], "anchor": "body", "lift": 2},

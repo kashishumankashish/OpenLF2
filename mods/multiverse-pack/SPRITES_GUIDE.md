@@ -1,5 +1,8 @@
 # Sprite guide: 16 cells
 
+Without running anything: upload strips to [raw_sprites/](../../raw_sprites/README.md) and the Vercel build packs them.
+What follows is for packing by hand.
+
 Four strips, four sprites each. All face **right**, stand on #00FF00 (or are transparent), have green between them and are
 drawn at one size.
 

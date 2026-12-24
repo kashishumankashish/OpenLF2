@@ -1,0 +1,55 @@
+# Your own sprites
+
+Open a fighter's folder, **Add file > Upload files**, commit to `main`. The next Vercel build packs the strips into the
+fighter's sheet; nothing has to be run by hand. On a phone, use GitHub in the browser.
+
+| File | Sprites, left to right |
+| --- | --- |
+| `00_idle.png` | Standing, a loop. The first one sets his size, and his portrait if there is no `portrait.png` |
+| `01_walk.png` | Walking, a loop |
+| `02_mobility.png` | 1 run, 2 jump, 3 dash, 4 crouch, 5 guard (optional: without it he crouches) |
+| `03_attacks.png` | 1 punch with the arm out, 2 kick with the leg out |
+| `04_specials.png` | 1 cast with the arm forward, 2 rise with the fist up, 3 power with both arms up |
+| `05_hurt.png` | 1 hurt, 2 falling, 3 lying on the back |
+| `06_fx.png` | Optional: the frames of **one** effect, see below |
+| `portrait.png` | Optional: his face |
+
+- **Order matters.** Sprites after the listed ones are not used.
+- **Background** #00FF00 or transparent, with some of it between the sprites. PNG only.
+- All sprites face **right** and all strips are drawn at **one size**.
+- **Touching sprites:** put their number in the name, `03_attacks@2.png`.
+- **A few strips are enough.** What has no strip keeps its present picture.
+- **Loops:** most fighters have 16 cells: one for standing (the first sprite) and two for walking. Arc Striker, Gamma
+  Titan and Web Slinger show four of each.
+
+When a picture cannot be packed the Vercel build fails and the site stays as it was. The end of the build log names the
+file and the problem.
+
+## Size
+
+The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` (55 pixels), `standard` (75) or `giant`
+(100). Change it there. The three with data files of their own have fixed sizes: Arc Striker and Web Slinger 52 pixels,
+Gamma Titan 70.
+
+## What 06_fx.png replaces
+
+| Folder | Effect |
+| --- | --- |
+| `alien-experiment` | Plasma Blasters |
+| `arc-striker` | Arc Bolt: two frames in flight, two bursting |
+| `chaos-merc` | Dual Pistols |
+| `crystal-chemist` | Volatile Crystal |
+| `gamma-titan` | Shockwave Clap |
+| `jack-box` | nothing, he has no specials |
+| `monster-trainer` | Volt Dash |
+| `notebook-strategist` | Shadow Slash |
+| `portal-scientist` | Laser Pistol |
+| `rubber-pirate` | Stretch Axe |
+| `shadow-vigilante` | Curved Boomerang |
+| `storm-god` | Hammer Throw |
+| `titan-shifter` | the lightning of Giant Shift |
+| `titan-shifter-giant` | Roar |
+| `web-slinger` | Web Shot |
+
+`jack-box` is Portal Scientist's helper and `titan-shifter-giant` is what Titan Shifter turns into. A folder with a new
+name makes a new fighter with one simple move.

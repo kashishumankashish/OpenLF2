@@ -35,6 +35,13 @@ tar -C "$repo_root" --exclude=./.git --exclude=./node_modules --exclude=./build 
 
 mkdir -p "$tool_dir" "$build_dir/vendor"
 python3 -m venv "$tool_dir/venv"
+
+# Strips uploaded to raw_sprites/ become fighter sheets, in the copy only. This comes before the slow steps, so that a
+# picture that cannot be packed stops the build early; its name and what is wrong are the last lines of the log.
+PIP_CACHE_DIR="$repo_root/node_modules/.cache/openlf2-pip" \
+    "$tool_dir/venv/bin/pip" install --quiet --only-binary=:all: 'Pillow>=11,<14' 'numpy>=2,<3'
+(cd "$work_root" && "$tool_dir/venv/bin/python" tools/pack_sprites.py --all)
+
 "$tool_dir/venv/bin/pip" install --quiet "cmake==$cmake_version"
 git clone --quiet --depth 1 --branch "$emsdk_version" https://github.com/emscripten-core/emsdk.git "$tool_dir/emsdk"
 "$tool_dir/emsdk/emsdk" install "$emsdk_version"
