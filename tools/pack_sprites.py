@@ -71,6 +71,7 @@ return {{
     }},
 }}
 """
+# dist/web/sprite-packer.js does the same in the browser. A change to the poses, sizes or placing belongs in both.
 # ---- raw_sprites/<fighter>/ (--all): seven strips that are the same for every fighter --------------------------------
 RAW = Path("raw_sprites")
 # What the sprites of each strip show, in this order. idle and walk are loops of any length, fx is an effect.

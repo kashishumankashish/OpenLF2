@@ -26,6 +26,19 @@
     #mods { margin: .5rem 0; padding: .5rem .75rem; max-width: 768px; border: 1px solid #3a3f52; border-radius: .4rem; }
     #mods label { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; }
     #mods small { display: block; opacity: .75; }
+    #sprites { margin: .5rem 0; padding: .5rem .75rem; max-width: 768px; border: 1px solid #3a3f52; border-radius: .4rem; }
+    #sprites summary { padding: .4rem 0; cursor: pointer; }
+    #sprites select { font: inherit; padding: .4rem; max-width: 100%; }
+    #sprites small { display: block; opacity: .75; }
+    #sprite-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem; margin: .75rem 0; }
+    .sprite-slot { min-width: 0; padding: .5rem .6rem; background: #1f2330; border-radius: .3rem; }
+    .sprite-slot input { width: 100%; margin-top: .4rem; font: inherit; font-size: .9rem; }
+    .sprite-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .9rem; }
+    .sprite-chosen span { flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* !important: the rule for the game's canvas above is for every canvas. */
+    #sprite-preview { width: auto !important; max-width: 100% !important; aspect-ratio: auto; background: #4a544a; }
+    #sprite-preview[hidden] { display: none; }
+    #sprite-notes { padding-left: 1.2rem; font-size: .85rem; opacity: .85; overflow-wrap: anywhere; }
     #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     #stage canvas { touch-action: none; outline: none; }
     /* The wrapper goes fullscreen, not the canvas: the canvas just fills it, so SDL sees an ordinary canvas that changes size. */
@@ -52,12 +65,29 @@
     <div id="modlist"></div>
     <button id="restart" type="button" hidden>Restart to apply</button>
   </fieldset>
+  <details id="sprites" hidden>
+    <summary>Custom Sprites</summary>
+    <p>Pick a fighter and choose PNG strips from your phone: sprites side by side, facing right, on a #00FF00 or transparent background. A few strips are enough; the rest keeps its default art. Everything stays in this browser, nothing is uploaded.</p>
+    <label for="sprite-fighter">Fighter</label>
+    <select id="sprite-fighter"></select>
+    <div id="sprite-slots"></div>
+    <div class="controls">
+      <button id="sprite-save" type="button" disabled>Pack &amp; save</button>
+      <button id="sprite-reset" type="button" disabled>Reset to default</button>
+      <button id="sprite-restart" type="button" hidden>Restart to apply</button>
+    </div>
+    <p id="sprite-status" role="status"></p>
+    <ul id="sprite-notes"></ul>
+    <canvas id="sprite-preview" role="img" hidden></canvas>
+  </details>
   <progress id="progress" hidden></progress>
   <p id="status" role="status">Loading WebAssembly…</p>
   <div id="stage"><canvas id="canvas" width="794" height="550" tabindex="0" aria-label="OpenLF2 game canvas"></canvas></div>
   <details><summary>Diagnostic output</summary><pre id="log"></pre></details>
 </main>
 <script src="installer-store.js"></script>
+<script src="sprite-packer.js"></script>
+<script src="custom-sprites.js"></script>
 <script>
   const installer = document.getElementById('installer');
   const start = document.getElementById('start');
@@ -163,6 +193,7 @@
       const label = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox';
+      box.value = name;
       box.checked = chosenMods.has(name);
       box.addEventListener('change', () => {
         if (box.checked) chosenMods.add(name); else chosenMods.delete(name);
@@ -180,6 +211,16 @@
     }
     document.getElementById('mods').hidden = !available.length;
   }
+  const sprites = customSprites({
+    message,
+    isRunning: () => started,
+    enablePack: () => {
+      const box = document.querySelector('#modlist input[value="multiverse-pack"]');
+      if (!box || box.checked) return false;
+      box.click();
+      return true;
+    }
+  });
   var Module = {
     canvas: canvas,
     print: message,
@@ -188,6 +229,7 @@
     onRuntimeInitialized: () => {
       ready = true;
       showMods();
+      sprites.init().catch(error => message('Custom sprites: ' + error));
       status.textContent = 'Checking for a saved installer…';
       update();
       cachedInstaller.then(file => {
@@ -223,6 +265,7 @@
       Module.FS.writeFile('/data/LF2_v2.0a.exe', bytes);
       status.textContent = saved ? 'Running OpenLF2' + (touchScreen && document.fullscreenEnabled ? '. Tap the game for fullscreen.' : '') :
         'Running OpenLF2. Browser storage is unavailable; select the installer again next visit.';
+      await sprites.applyAll();
       const mods = [...chosenMods].sort();
       runningMods = mods.join();
       if (mods.length) status.textContent = status.textContent.replace('Running OpenLF2', 'Running OpenLF2 with ' + mods.join(', '));

@@ -61,7 +61,7 @@ OPENLF2_WEB_NO_DOCKER=1 bash "$work_root/dist/build-web.sh"
 rm -rf "$site_dir"
 mkdir -p "$site_dir"
 python3 -m zipfile -e "$build_dir/OpenLF2-Web.zip" "$site_dir"
-for file in index.html installer-store.js openlf2.js openlf2.wasm openlf2.data licenses/LICENSE-OpenLF2.txt; do
+for file in index.html installer-store.js sprite-packer.js custom-sprites.js openlf2.js openlf2.wasm openlf2.data licenses/LICENSE-OpenLF2.txt; do
     [[ -s "$site_dir/$file" ]] || { echo "Missing $file in the web bundle" >&2; exit 1; }
 done
 # Every mod in the repository must be in the preloaded filesystem, or the page cannot offer it.

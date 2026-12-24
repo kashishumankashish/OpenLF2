@@ -3,6 +3,9 @@
 Open a fighter's folder, **Add file > Upload files**, commit to `main`. The next Vercel build packs the strips into the
 fighter's sheet; nothing has to be run by hand. On a phone, use GitHub in the browser.
 
+Without GitHub: **Custom Sprites** on the start page of the web version takes the same strips, whatever their file names,
+and keeps them in that browser only.
+
 | File | Sprites, left to right |
 | --- | --- |
 | `00_idle.png` | Standing, a loop. The first one sets his size, and his portrait if there is no `portrait.png` |
