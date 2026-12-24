@@ -81,7 +81,7 @@ end
 
 function rules.burst(move)
     local shot = move.shot or {}
-    local speed, height, rise, weight = shot.speed or 13, (move.height or 34) * 1.25, shot.rise or 0, shot.weight or 0
+    local speed, height, rise, weight = shot.speed or 13, move.muzzle and move.muzzle[2] or (move.height or 34) * 1.25, shot.rise or 0, shot.weight or 0
     local far = math.min(480, speed * (shot.life or 90) * 0.8)
     if weight > 0 then -- until it is down again
         far = math.min(far, speed * (rise + math.sqrt(rise * rise + 2 * weight * height)) / weight)

@@ -62,7 +62,10 @@ const spritePacker = (() => {
     'vertical-launch': ['crouch', 'rise', 'jump', 'punch', 'crouch'], 'giant-shift': ['guard', 'rise', 'power'],
     // his giant
     'growing': ['crouch', 'guard', 'power'], 'roar': ['crouch', 'guard', 'cast', 'power'],
-    'kiln-charge': ['crouch', 'run', 'dash', 'punch'], 'shrinking': ['crouch']
+    'kiln-charge': ['crouch', 'run', 'dash', 'punch'], 'shrinking': ['crouch'],
+    // Harry Potter
+    'sharp-note': ['guard', 'cast', 'rise'], 'trombone-slide': ['jump', 'dash', 'crouch'], 'long-rest': ['rise', 'cast'],
+    'wall-of-sound': ['crouch', 'power'], 'brass-stampede': ['rise', 'power', 'cast']
   };
   // Kinds of moves whose effect stands on the ground; the others are measured from their middle.
   const STANDING_EFFECTS = new Set(['assist', 'blast', 'drop', 'hazard', 'leap', 'strikes', 'transform', 'turret']);

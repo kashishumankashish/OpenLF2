@@ -345,7 +345,7 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
     local form = fighter:match("^titan%-shifter%-(.+)$")
     local owner, settings = {}, form and config("titan-shifter").forms[form] or config(fighter)
@@ -471,6 +471,28 @@ test("the giant's change and specials show his own cells, and the keys that made
     end
     for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
     assert(not me.record.data.pack.form, "he is still a giant")
+end)
+
+test("Harry Potter's specials show their own cells, and his notes leave the tip of his wand", function()
+    local shown = {}
+    for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "ja"}) do
+        special("wand-duelist", keys, {}, 90, function(_, _, me) shown[me.record.frame(me.frame).picture] = true end)
+    end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
+    for keys, wand in pairs({Fa = {51, 45, 41, 21}, Da = {47, 39, 47, 14}}) do
+        local first
+        special("wand-duelist", keys, {}, 30, function(_, state, me)
+            for index = 0, 399 do
+                local shot = state.items[index]
+                local entry = shot and catalog.objects().by_id[shot.record.id]
+                if entry and entry.path:find("-shot", 1, true) and not first then
+                    first = {shot.x - me.x, me.y - shot.y, me.record.frame(me.frame).picture}
+                end
+            end
+        end)
+        assert(first and first[1] >= wand[1] and first[1] <= wand[1] + wand[4], keys .. " " .. tostring(first and first[1]))
+        assert(first[2] == wand[2] and first[3] == wand[3], first[2] .. " " .. first[3])
+    end
 end)
 
 test("the two floating fighters glide in one picture", function()

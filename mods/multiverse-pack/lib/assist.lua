@@ -17,6 +17,7 @@
 --   toss = {...}     comes out of a thrown thing, see lib/toss.lua
 --   limit = 2        how many at a time
 --   cell = "guard", release = "cast"     the fighter's sprites
+--   cells = {three of them} in place of cell and release: two before it comes, one as it does
 local data = require("multiverse-pack/lib/data")
 local smoke = require("multiverse-pack/lib/smoke")
 local toss = require("multiverse-pack/lib/toss")
@@ -68,14 +69,21 @@ function assist.build(kit, move)
         kit.keep(match, world.memory(caster), move.id, helper, move.limit or 2, world.remove)
     end
     local thrown = move.toss and toss.object(kit, "toss", move.toss, function(match, value) appear(match, value, 0) end)
-    return kit:frames({
-        {cell = move.cell or "guard", wait = move.windup or 2, mp = move.mp},
-        {cell = move.release or "cast", wait = 4, event = function(match, value)
+    local cells, windup = move.cells or {move.cell or "guard", nil, move.release or "cast"}, move.windup or 2
+    local list = {{cell = cells[1], wait = windup, mp = move.mp}}
+    if cells[2] then -- the same time, in two pictures; a frame stays for its wait and one more
+        list[1].wait = math.floor(windup * 2 / 3)
+        list[2] = {cell = cells[2], wait = windup - list[1].wait - 1}
+    end
+    local release = #list
+    for index, frame in ipairs({
+        {cell = cells[3], wait = 4, event = function(match, value)
             if thrown then toss.throw(match, value, thrown, move.toss)
             else appear(match, value, move.ahead or 40) end
         end},
-        {cell = move.release or "cast", wait = move.recover or 4},
-    })
+        {cell = cells[3], wait = move.recover or 4},
+    }) do list[release + index] = frame end
+    return kit:frames(list)
 end
 
 return assist

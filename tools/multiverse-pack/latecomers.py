@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Ghost Rider, Wolverine, Captain America, Harry Potter, Doctor Strange and Wanda, and of what
-their moves show. All of it is original. make_placeholders.py runs it with the rest; alone, it draws only these:
+"""Placeholder art of Ghost Rider, Wolverine, Captain America, Doctor Strange and Wanda, and of what their moves and
+Harry Potter's show. All of it is original. make_placeholders.py runs it with the rest; alone, it draws only these:
 
     python3 tools/multiverse-pack/latecomers.py
 """
@@ -153,48 +153,6 @@ def star_sentinel(pose):
     flat = pose["near"][0] > 100 or pose["lean"] > 40
     panel(s, point(hand, angle, 2.4), up if not flat else angle + 90, 7, 11.4, green, green_dark, brass)
     s.limb(point(hand, angle + 60, 1), point(hand, angle + 60, 5), 2.6, coral, 1.4)
-    return turned(s, pose)
-
-
-def wand_duelist(pose):
-    """A cricket who conducts the meadow orchestra: lime green, long feelers, a white tailcoat with violet lapels, a big
-    violet bow, a baton with a pearl on it."""
-    lime, lime_dark, white, shade = (164, 216, 62), (106, 158, 40), (250, 248, 252), (206, 202, 226)
-    violet, violet_dark, pearl, wood = (142, 82, 204), (96, 52, 150), (255, 236, 250), (214, 170, 110)
-    s, j = body(6.1, pose, {"leg": 11, "arm": 8.8, "torso": 14.5})
-    with_angles(j, pose)
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    hands(s, j, "far", shade, 4, lime_dark, 4.4)
-    for swing, color, long in ((-34, shade, 15), (-20, white, 17)):                   # the tails of the coat
-        s.shape(hip, up + 180 + lean * 0.4 + swing, [(-3.4, -3), (3, -3), (3.6, long * 0.7), (0, long), (-3, long * 0.6)], color)
-    for name, color in (("leg2", lime_dark), ("leg", lime)):
-        knee, foot, turn = j[name]
-        s.limb(hip, knee, 7.4, color, 3)
-        s.limb(knee, foot, 2.4, color)
-        s.limb(foot, point(foot, turn + 82, 4.6), 2.6, violet_dark)
-    s.limb(point(hip, up, 1), point(hip, up, 13), 9.4, white, 11.6)
-    s.shape(hip, up, [(1.6, 1), (5, 3), (6, 12), (2.6, 14.4)], lime)
-    s.shape(hip, up, [(0.8, 2), (2.6, 2.4), (4, 14), (0.4, 14)], violet)
-    tilt = j["head_up"]
-    bow = along(neck, tilt, 0.6, 3)
-    for side in (-1, 1):
-        s.shape(bow, tilt, [(0, 0), (side * 5, 2.8), (side * 5, -2.8)], violet)
-    s.dot(bow, 2.4, violet_dark)
-    skull = along(neck, tilt, 7.4, 0.8)
-    s.dot(skull, 10.6, lime, 12.4)
-    s.dot(along(skull, tilt, 1.4, 2.6), 5, WHITE, 6)
-    s.dot(along(skull, tilt, 1.2, 3.6), 2.4, INK, 3)
-    s.limb(along(skull, tilt, 5, 1), along(skull, tilt, 5.8, 5), 1.2, lime_dark)
-    s.limb(along(skull, tilt, -3.8, 2), along(skull, tilt, -3.4, 5), 0.9, INK)
-    for side, reach in ((-1, 13), (1.6, 11)):                                        # the feelers
-        root = along(skull, tilt, 5.4, side)
-        middle = point(root, tilt - 14 + side * 8, 8)
-        s.limb(root, middle, 1.3, lime_dark)
-        s.limb(middle, point(middle, tilt + 62, reach * 0.8), 1.3, lime_dark, 0.7)
-    hand, angle = hands(s, j, "near", white, 4.4, lime, 4.8)
-    s.limb(point(hand, angle + 24, -2), point(hand, angle + 24, 12), 1.5, wood, 0.9)
-    s.dot(point(hand, angle + 24, -2.4), 3, violet)
-    s.dot(point(hand, angle + 24, 12), 2.4, pearl)
     return turned(s, pose)
 
 
@@ -619,7 +577,8 @@ def effects():
     save("fx-unravel", pictures)
 
 
-FIGHTERS = {"hellfire-rider": hellfire_rider, "feral-claws": feral_claws, "star-sentinel": star_sentinel, "wand-duelist": wand_duelist,
+# Harry Potter is not here: he has art of his own, which a stand-in must not replace.
+FIGHTERS = {"hellfire-rider": hellfire_rider, "feral-claws": feral_claws, "star-sentinel": star_sentinel,
             "mystic-sorcerer": mystic_sorcerer, "chaos-mage": chaos_mage}
 
 

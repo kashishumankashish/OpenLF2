@@ -143,7 +143,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Upstairs | Defend, up, Attack | 40 | Leaps up under the spinning door and launches high |
 | House Warming | Defend, Jump, Attack | 185 | A rush of blows, then a high leap that comes down on the nearest enemy; the landing breaks guards |
 
-**Harry Potter** (`wand-duelist`), a cricket who conducts the meadow orchestra. 460 HP, agile, quick with the baton.
+**Harry Potter** (`wand-duelist`), in a black robe with a red and gold tie, round glasses and a wand. 460 HP, agile, quick with the wand.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

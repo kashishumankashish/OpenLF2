@@ -16,6 +16,7 @@
 --   keys, mp, name, shots = 3, between = 2 (frames), spread = 0 (up and down the stage)
 --   shot = {the settings above}, height = 34, cells = {"cast", "punch"}
 --   cell, release    before the first shot and after the last one, if not the first of `cells`
+--   muzzle = {x, y}  pixels in front of him and above the ground where the shots start, in place of `height`
 local data = require("multiverse-pack/lib/data")
 local grip = require("multiverse-pack/lib/grip")
 local world = require("multiverse-pack/lib/world")
@@ -70,12 +71,15 @@ function bolt.build(kit, move)
     local shot = move.shot or {}
     local object = bolt.object(kit, move.name, shot)
     local cells, spread = move.cells or {"cast", "punch"}, move.spread or 0
+    local start = {x = 26 * kit.scale, y = -(move.height or 34) * kit.lift}
+    local step = 5 -- every other shot starts this much lower
+    if move.muzzle then start, step = {x = move.muzzle[1] * kit.scale, y = -move.muzzle[2] * kit.scale}, 0 end
     local frames = {{cell = move.cell or cells[1], wait = move.windup or 2, mp = move.mp}}
     for number = 1, move.shots or 3 do
         frames[#frames + 1] = {cell = cells[(number - 1) % #cells + 1], wait = move.between or 2,
             event = function(match, value)
-                world.spawn(match, value, object.id, {x = 26 * kit.scale, y = -(move.height or 34) * kit.lift
-                    + (number % 2) * 5, vx = shot.speed or 13, vy = -(shot.rise or 0), vz = (number % 3 - 1) * spread})
+                world.spawn(match, value, object.id, {x = start.x, y = start.y + (number % 2) * step,
+                    vx = shot.speed or 13, vy = -(shot.rise or 0), vz = (number % 3 - 1) * spread})
                 world.sound(match, value, move.sound or "fx-shot")
             end}
     end
