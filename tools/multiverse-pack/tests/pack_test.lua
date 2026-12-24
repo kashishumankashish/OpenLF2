@@ -345,7 +345,7 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
     local owner, settings = {}, config(fighter)
     for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/" .. fighter .. ".json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
@@ -412,6 +412,46 @@ test("Batman's specials show their own cells, his boomerang leaves his hand and 
     end)
     assert(kicks <= 1, "the line is still there when he kicks")
     assert(starts[42] == 58 and starts[43] == 51, tostring(starts[42]) .. " " .. tostring(starts[43]))
+end)
+
+test("Eren Yeager's specials show their own cells, his wire starts at his blades, and he turns into the giant and back", function()
+    local shown = {}
+    local function look(_, _, me)
+        if me.record.data.pack.form then return end
+        shown[me.record.frame(me.frame).picture] = true
+    end
+    for _, keys in ipairs({"Fa", "Fj", "ja"}) do special("titan-shifter", keys, {250}, 90, look) end
+    local state, me = begin("titan-shifter", {250})
+    use(state, "Uj")
+    for frame = 1, 60 do
+        step(state, frame > 24 and me.y < 0 and frame % 4 == 0 and {[0] = "c"} or nil)
+        look(frame, state, me)
+    end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
+
+    local starts = {}
+    special("titan-shifter", "Fa", {250}, 60, function(_, now, value)
+        for index = 0, 399 do
+            local line = now.items[index]
+            local entry = line and catalog.objects().by_id[line.record.id]
+            if entry and entry.path:find("line", 1, true) then
+                starts[value.record.frame(value.frame).picture] = {line.x - value.x, value.y - line.y}
+            end
+        end
+    end)
+    assert(starts[40][1] == 53 and starts[40][2] == 45, starts[40][1] .. " " .. starts[40][2])
+    assert(starts[41][1] == 14 and starts[41][2] == 33, starts[41][1] .. " " .. starts[41][2])
+    assert(not starts[44] and not starts[49], "the wire is still there when he spins")
+
+    state, me = special("titan-shifter", "ja", {}, 40)
+    local giant = me.record
+    assert(giant.data.pack.form and giant.data.sheets[1].columns == 4 and giant.data.sheets[1].cell_width == 159)
+    for _, frame in pairs(giant.data.frames) do assert(frame.picture < 16, "the giant has 16 cells, not " .. frame.picture) end
+    me.mp = 10
+    run(state, 40)
+    local home = me.record
+    assert(not home.data.pack.form and home.data.sheets[1].columns == 10 and home.data.sheets[1].cell_width == 119)
+    assert(home.frame(me.frame).picture <= 3, home.frame(me.frame).picture)
 end)
 
 test("the two floating fighters glide in one picture", function()

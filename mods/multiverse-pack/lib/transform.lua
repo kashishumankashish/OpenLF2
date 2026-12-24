@@ -4,6 +4,7 @@
 -- Transform: turns into another form of the same fighter until the MP run out. The same keys turn back earlier.
 --   keys = "ja", mp = 50 (to start), name
 --   form = name of the form in the config's `forms`
+--   cell = "power"   or cells = {three of them}: while he gathers himself, half way, and as it happens
 --   pillar = {...}   a blast around him at that moment, see lib/blast.lua
 -- The form itself has, besides size, speed and moves:
 --   drain = 40       MP a second; MP do not refill meanwhile
@@ -35,11 +36,14 @@ end
 
 function transform.build(kit, move)
     local pillar = move.pillar and blast.object(kit, "pillar", move.pillar)
+    local cell = move.cell or "power"
+    local cells = move.cells or {cell, cell, cell}
     return kit:frames({
-        {cell = move.cell or "power", wait = 7, mp = move.mp, event = function(match, value)
+        {cell = cells[1], wait = 3, mp = move.mp, event = function(match, value)
             world.sound(match, value, move.sound or "fx-roar")
         end},
-        {cell = move.cell or "power", wait = 3, event = function(match, value, memory)
+        {cell = cells[2], wait = 3},
+        {cell = cells[3], wait = 3, event = function(match, value, memory)
             local record = objects.record(match, kit:form_id(move.form))
             local form = record.data.pack.form
             memory.form = {home = value.record, mp = value.mp, debt = 0, armor_before = value.armor}

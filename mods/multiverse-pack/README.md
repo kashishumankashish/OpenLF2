@@ -31,7 +31,7 @@ press **Page** for more.
 | Rising Slash | Defend, up, Attack | 40 | Uppercut that launches high |
 | Grenade Toss | Defend, Jump, Attack | 75 | Three grenades that hop and go off one after the other |
 
-**Eren Yeager** (`titan-shifter`), a clay gardener with two sickles. The fastest on the ground after Stitch, 450 HP.
+**Eren Yeager** (`titan-shifter`), in a brown jacket and harness, with two long blades and a wire. The fastest on the ground after Stitch, 450 HP.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

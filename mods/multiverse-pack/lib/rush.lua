@@ -7,6 +7,7 @@
 --   speed = 14       pixels a frame
 --   beats = 8        how many steps it has, of `wait` + 1 frames each (wait = 1)
 --   cells = {"dash"} the fighter's sprites, in turn; cell "none" hides him behind the trail
+--   cell = "crouch", after = "crouch"      before and after it
 --   damage = 12, push = 3, lift = 0, fall = 5, guard = 12, depth = 22       each hit
 --   every = 8        frames between two hits on the same enemy
 --   reach = 40, back = 20, height = 56     the area that hurts: forward, behind him, up

@@ -10,7 +10,7 @@
 --   rising, falling = {damage =, push =, lift =, fall =, reach = 36, back = 14, height = 60, depth = 22}     what hurts
 --   shock = {...}    a blast where it lands, see lib/blast.lua
 --   slash = {damage = ...}   Attack in the air: a cut with these settings that lasts all the way down
---   (slash.dive = 9: how fast down it starts)
+--   (slash.dive = 9: how fast down it starts; slash.cell = "punch", slash.down = "dash": the cut and the rest of the way)
 --   dive = {forward = 12, down = 10, aim = 260, damage = ...}     at the top he shoots down at a slant, as `falling`;
 --                    towards the nearest enemy in front and up to `aim` away
 --   cells = {"crouch", "rise", "dash", "crouch"}     take-off, up, down, landing
@@ -91,7 +91,7 @@ function leap.build(kit, move)
                 value.vy = math.max(value.vy, move.slash.dive or 9) + 0.0
                 world.sound(match, value, move.slash.sound or "fx-slash")
             end}
-        list[7] = {cell = "dash", wait = 90, tick = fall, hits_with = hits(kit, move.slash)}
+        list[7] = {cell = move.slash.down or "dash", wait = 90, tick = fall, hits_with = hits(kit, move.slash)}
     end
     first = kit:frames(list)
     for _, offset in ipairs({1, 2, 5, 6}) do
