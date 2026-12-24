@@ -696,14 +696,15 @@ def effects():
     save("fx-walrus", pictures)
 
     # Batman
-    amber, lamp, night = (255, 212, 64), (255, 244, 176), (46, 44, 58)
+    amber, lamp = (255, 212, 64), (255, 244, 176)
+    dark, rim, shine = (58, 65, 82), (124, 134, 158), (112, 122, 146)            # dark steel, its edge light enough for dark places
     pictures = []
     for quarter in range(4):
         cell = Cell(39, 39)
-        cell.oval(18, 19.5, 16, 16, night)
-        cell.oval(18, 19.5, 14, 14, amber)
+        cell.oval(18, 19.5, 16, 16, rim)
+        cell.oval(18, 19.5, 14, 14, dark)
         cell.oval(25.5, 19.5, 13.6, 13.6, (0, 0, 0, 0))
-        cell.line(curve([(14, 8), (6, 19.5), (14, 31)]), 2.4, lamp)
+        cell.line(curve([(14, 8), (6, 19.5), (14, 31)]), 1.5, shine)
         pictures.append(cell.turned(quarter * 90).finished(0.8))
     save("fx-moon", pictures)
     pictures = []
@@ -712,9 +713,10 @@ def effects():
         cell.line([(0, 9.5), (end - 12, 9.5)], 2.6, SILVER)
         for link in range(4, int(end) - 14, 9):
             cell.oval(link, 9.5, 2.6, 1.8, STEEL)
-        cell.line([(end - 14, 9.5), (end - 4, 9.5)], 3.4, amber)
+        cell.line([(end - 14, 9.5), (end - 4, 9.5)], 3.4, rim)
         for side in (-1, 1):
-            cell.line(curve([(end - 4, 9.5), (end - 3, 9.5 + side * 6), (end - 10, 9.5 + side * 7)]), 2.6, amber, 1)
+            cell.line(curve([(end - 4, 9.5), (end - 3, 9.5 + side * 6), (end - 10, 9.5 + side * 7)]), 2.6, rim, 1)
+        cell.line([(end - 14, 9.5), (end - 5, 9.5)], 1.6, dark)
         pictures.append(cell.finished(0.8))
     save("fx-line", pictures)
     pictures = []
