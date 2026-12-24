@@ -62,7 +62,9 @@ end
 local function add(state, command) state.display[#state.display + 1] = command end
 local function sprite(state, resource, source, x, y, keyed) add(state, {"sprite", resource, source, x, y, keyed}) end
 local function image(state, resource, x, y) add(state, {"image", resource, x, y}) end
-local function text(state, value, x, y, color, background) add(state, {"text", value, x, y, color, background}) end
+local function text(state, value, x, y, color, background, align)
+    add(state, {"text", value, x, y, color, background, align})
+end
 local white, option_blue, label_box = 0xffffff, 0x9b9bff, 0x2f478f
 local human_label, computer_label = 0x4d79e6, 0xc87996
 local function blink_color(state)
@@ -155,8 +157,10 @@ local function selection(state, key)
         entrant = state.entrants[slot]
         local fighter = state.fighters[entrant.fighter]
         image(state, fighter and fighter.portrait or "pe/rface", offset_x + 25, offset_y + 53)
-        text(state, fighter and fighter.name or " Random", offset_x + 59, offset_y + 206,
-            state.stage == selection_steps.fighter and blink_color(state) or white)
+        local name = fighter and fighter.name or " Random"
+        local long = #name > 11 -- a mod's longer name is centered below the picture
+        text(state, name, offset_x + (long and 85 or 59), offset_y + 206,
+            state.stage == selection_steps.fighter and blink_color(state) or white, nil, long and "center" or nil)
         if state.stage == selection_steps.controller then
             if key == "r" or key == "l" then entrant.human = entrant.human < 1 and 1 or 0 end
             if key == "c" then
@@ -687,7 +691,7 @@ function screen.draw(state, context)
         local kind = command[1]
         if kind == "image" then context.image(command[2], command[3], command[4], false)
         elseif kind == "sprite" then context.sprite(command[2], command[3], command[4], command[5], command[6])
-        elseif kind == "text" then font.gdi(context, command[2], command[3], command[4], command[5], command[6])
+        elseif kind == "text" then font.gdi(context, command[2], command[3], command[4], command[5], command[6], command[7])
         elseif kind == "title" then
             if i18n.active() then
                 font.gdi(context, i18n.tr("2 on 2 Championship （淘汰賽）"), command[2], command[3], 0xffffff, nil, "center", 16)
