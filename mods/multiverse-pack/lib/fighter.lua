@@ -22,7 +22,8 @@ local special_frames = {0, 1, 2, 3, 5, 6, 7, 8, 110, 111}
 local standing_states = {[0] = true, true, true, true} -- standing, walking, running, attacking
 
 -- Moves a common frame, made for 79 x 79 cells, into this size.
-local function resize(frame, center, scale, power)
+-- longer: how far his blows reach, 1.3 is a third more
+local function resize(frame, center, scale, power, longer)
     local from_x, from_y = frame.center_x, frame.center_y
     local function place(point)
         local copy = data.copy(point)
@@ -39,10 +40,12 @@ local function resize(frame, center, scale, power)
         return copies, data.bounds(copies)
     end
     frame.bodies, frame.body_bounds = areas(frame.bodies)
-    frame.interactions, frame.interaction_bounds = areas(frame.interactions)
+    frame.interactions = areas(frame.interactions)
     for _, attack in ipairs(frame.interactions) do
-        if attack.kind == 0 then attack.injury = data.round(attack.injury * power) end
+        if attack.kind == 0 then attack.injury = data.round(attack.injury * power)
+            attack.width = data.round(attack.width * longer) end
     end
+    frame.interaction_bounds = data.bounds(frame.interactions)
     for _, field in ipairs({"bpoint", "cpoint", "wpoint"}) do
         local point = frame[field]
         if point.x ~= 0 or point.y ~= 0 then frame[field] = place(point) end
@@ -50,7 +53,7 @@ local function resize(frame, center, scale, power)
     frame.center_x, frame.center_y = center[1], center[2]
 end
 
-local function common_frame(index, original, center, scale, power)
+local function common_frame(index, original, center, scale, power, longer)
     local frame = data.copy(original)
     frame.picture = lean.common[index] or 0
     frame.hits = data.copy(original.hits)
@@ -63,7 +66,7 @@ local function common_frame(index, original, center, scale, power)
         frame.opoint = data.copy(frame.opoint)
         frame.opoint.kind = 0
     end
-    resize(frame, center, scale, power)
+    resize(frame, center, scale, power, longer)
     return frame
 end
 
@@ -77,18 +80,18 @@ local upward = {jump = true, dash = true, roll = true}
 local kit_methods = {}
 
 -- Adds frames for a move. Besides the fields of data.frame: `cell` (name in lib/lean.lua), `invisible` (no picture
--- and nothing can hit him), `unseen` (no picture).
+-- and nothing can hit him), `unseen` (no picture), `untouched` (nothing can hit him).
 function kit_methods:frames(list)
     local prepared = {}
     for index, fields in ipairs(list) do
         local frame = data.copy(fields)
-        frame.cell, frame.invisible, frame.unseen = nil, nil, nil
+        frame.cell, frame.invisible, frame.unseen, frame.untouched = nil, nil, nil, nil
         frame.state = fields.state or 3
         frame.center = self.center
         if fields.invisible then frame.picture = -1
         else
             frame.picture = fields.unseen and -1 or lean.cell(fields.cell)
-            frame.body = fields.body or {-14 * self.scale, -55 * self.scale, 28 * self.scale, 54 * self.scale}
+            frame.body = not fields.untouched and (fields.body or {-14 * self.scale, -55 * self.scale, 28 * self.scale, 54 * self.scale}) or nil
         end
         prepared[index] = frame
     end
@@ -173,7 +176,8 @@ function fighter.build(registry, common, config, options)
     result.frames = {}
     for index, frame in pairs(common.frames) do
         if index < data.first_own_frame then
-            result.frames[index] = common_frame(index, frame, center, size.scale, config.power or 1)
+            result.frames[index] = common_frame(index, frame, center, size.scale, config.power or 1,
+                config.melee_reach or 1)
         end
     end
     for index, frame in pairs(kit.own) do result.frames[index] = frame end

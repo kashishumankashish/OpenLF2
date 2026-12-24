@@ -11,6 +11,8 @@
 --   shock = {...}    a blast where it lands, see lib/blast.lua
 --   slash = {damage = ...}   Attack in the air: a cut with these settings that lasts all the way down
 --   (slash.dive = 9: how fast down it starts)
+--   dive = {forward = 12, down = 10, aim = 260, damage = ...}     at the top he shoots down at a slant, as `falling`;
+--                    towards the nearest enemy in front and up to `aim` away
 --   cells = {"crouch", "rise", "dash", "crouch"}     take-off, up, down, landing
 --   resist           as in lib/rush.lua
 --   trail = {file, w, h, rows}, trail_y = -30        a picture that goes with him, one cell up, the next down
@@ -55,6 +57,20 @@ function leap.build(kit, move)
     end
     local function rise(_, value) if value.vy > 0 then world.show(value, first + 2) end end
     local function fall(_, value) value.vy = value.vy + pull end
+    local dive = move.dive
+    local function swoop(match, value)
+        world.forget_hits(match, world.index(match, value))
+        local down = dive.down or 10
+        value.vx, value.vy = world.direction(value) * (dive.forward or 12) + 0.0, down + 0.0
+        local enemy = world.nearest_enemy(match, value, dive.aim or 260)
+        local ahead = enemy and (enemy.x - value.x) * world.direction(value) or 0
+        if ahead > 0 then
+            local steps = math.max(3, (math.sqrt(down * down - 2 * gravity * value.y) - down) / gravity)
+            value.vx = world.direction(value) * math.max(4, math.min(28, ahead / steps)) + 0.0
+            value.vz = math.max(-4, math.min(4, (enemy.z - value.z) / steps)) + 0.0
+        end
+        world.sound(match, value, dive.sound or "fx-throw")
+    end
     local function touch_down(match, value)
         value.vx, value.vz = 0.0, 0.0
         if shock then blast.at(match, value, shock, {y = 0}) end
@@ -63,7 +79,8 @@ function leap.build(kit, move)
     local list = {
         {cell = cells[1], wait = move.windup or 3, mp = move.mp, resist = move.resist},
         {cell = cells[2], wait = 90, event = take_off, tick = rise, hits_with = hits(kit, move.rising)},
-        {cell = cells[3], wait = 90, tick = fall, hits_with = hits(kit, move.falling)},
+        {cell = cells[3], wait = 90, tick = fall, event = dive and swoop or nil,
+            hits_with = hits(kit, dive or move.falling)},
         {cell = cells[4], wait = move.recover or 6, event = touch_down, resist = move.resist},
         {cell = cells[4], wait = 2, next = 999},
     }

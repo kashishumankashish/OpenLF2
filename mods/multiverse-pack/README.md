@@ -2,32 +2,11 @@
 
 One mod for the whole roster. Every fighter is one config file and one packed sprite sheet; the moves come from a shared
 library. Turn it on in the browser under **Mods**, or start with `--mod mods/multiverse-pack`. In the character picker the
-pack comes last. With no other mod on, press left from Random: once for Loam, 2 Clangor, 3 Sootwick, 4 Captain Hawser,
-5 Cockspur, 6 Blip.
+pack comes last. With no other mod on, press left from Random: once for Loam, 2 Clangor, 3 Wick, 4 Squeakbeard,
+5 Woolsey, 6 Quillon, 7 Bramley, 8 Tadbury, 9 Cockspur, 10 Blip. On a touch screen a grid of all faces opens instead: tap a
+face to mark it, tap it again (or **Choose**) to take it, swipe or press **Page** for more.
 
 ## The fighters so far
-
-**Sootwick** (`shadow-vigilante`), a chimney sweep who works at night.
-
-| Move | Keys | MP | What it does |
-| --- | --- | --- | --- |
-| Sweep Hook | Defend, forward, Attack | 35 | Boomerang. Flies through everyone, hits once each way |
-| Smoke Step | Defend, forward, Jump | 50 | Appears behind the nearest enemy and strikes |
-| Soot Cloud | Defend, down, Attack | 60 | Stays 4 seconds and keeps hurting whoever stands in it |
-| Clockwork Stove | Defend, up, Attack | 80 | Turret for 8 seconds. One hit from an enemy breaks it |
-
-**Captain Hawser** (`rubber-pirate`), an old captain with ship's ropes for sleeves.
-
-| Move | Keys | MP | What it does |
-| --- | --- | --- | --- |
-| Long Rope Punch | Defend, forward, Attack | 25 | Reaches 200 pixels |
-| Mooring Kick | Defend, forward, Jump | 40 | Reaches 160 pixels, knocks down |
-| All Hands | Defend, down, Attack | 90 | A crab fights at his side for 10 seconds |
-| Storm Swell | Defend, Jump, Attack | 50 | Giant form until the MP run out, or the same keys again |
-| Red health | Always | | The dark part of the health bar heals fast after 1.5 seconds without a hit |
-
-The giant takes half the damage, is not stopped by hits while he stands, walks or attacks, and has one longer, harder
-punch (Defend, forward, Attack).
 
 **Clangor** (`storm-god`), a silver church bell that walks and carries its own mallet. 650 HP, heavy hits, medium speed.
 
@@ -71,6 +50,66 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Wild Chomp | Defend, up, Attack | 30 | Short leaping bite that throws far |
 | Manic Pounce | Defend, up, Jump | 45 | Comes down on an enemy up to 420 pixels away |
 
+**Woolsey** (`portal-scientist`), an alpaca professor in a lab coat. Quirky up close, better at a distance.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Laser Pistol | Defend, forward, Attack | 10 | Two quick shots, cheap enough to keep firing |
+| Portal Blink | Defend, forward, Jump | 45 | Through a green portal, out behind the nearest enemy with a kick |
+| Helper Box | Defend, down, Attack | 80 | A blue jack-in-the-box fights at his side for 10 seconds or until it was hit 4 times |
+| Portal Drop | Defend, up, Attack | 60 | An anvil falls out of a portal above the nearest enemy |
+| Flask or Cannon | Defend, Jump, Attack | 0 or 200 | Below 80 percent MP he drinks and gets 200 MP; from 80 percent on he fires a wide green beam |
+
+**Tadbury** (`crystal-chemist`), a toad in a yellow hazard suit. Slow, with a good guard; owns the ground around him.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Volatile Crystal | Defend, forward, Attack | 60 | A short lob that blows up on touch and throws everyone near far away |
+| Barrel Roll | Defend, forward, Jump | 50 | A drum rolls down the lane and knocks everyone over |
+| Toxic Flask | Defend, down, Attack | 60 | A yellow cloud for 4.5 seconds that hurts and holds up whoever stands in it |
+| Frisbee Disc | Defend, up, Attack | 25 | A fast disc diagonally upwards |
+| Auto-Turret | Defend, Jump, Attack | 110 | Sweeps the lane with quick fire for 6 seconds. One hit from an enemy breaks it |
+
+**Quillon** (`notebook-strategist`), an owl with a ledger. 400 HP and weak punches, but hard to catch.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Shadow Slash | Defend, forward, Attack | 40 | A tall ink spirit claws over his shoulder, 140 pixels far |
+| Tactical Sidestep | Defend, forward, Jump | 15 | A quick dash in which nothing can hit him |
+| Apple Toss | Defend, down, Attack | 20 | Stuns for a moment, and gives 45 MP back if it hits |
+| Repel Aura | Defend, up, Attack | 40 | A wave of ink that throws everyone close away |
+| Final Entry | Defend, Jump, Attack | 200 | Writes for 2.5 seconds; any hit stops him. Then the nearest enemy clutches his chest and takes 180 damage that no guard stops. Below 35 percent health it is the end |
+
+**Bramley** (`monster-trainer`), a beaver ranger with a red cap. Quick, and every special is a creature out of a striped capsule.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Volt Dash | Defend, forward, Attack | 30 | A yellow eel shoots down the lane and stuns |
+| Shell Spin | Defend, forward, Jump | 45 | A blue shell skims the ground, hits several times and knocks down |
+| Flame Breath | Defend, down, Attack | 65 | An orange dragon flies ahead and breathes fire |
+| Vine Whip | Defend, up, Attack | 40 | Green vines shoot up and launch whoever is above them |
+| Giant Sky Drop | Defend, Jump, Attack | 160 | A sleeping walrus falls on the nearest enemy and everyone around him |
+
+**Wick** (`shadow-vigilante`), a lamplighter with a lamp for a head. Fast, crisp punches and the best guard of the pack.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Curved Boomerang | Defend, forward, Attack | 35 | A crescent flies a bow through everyone and back, hitting both ways |
+| Grapple Kick | Defend, forward, Jump | 40 | Throws a line and flies along it into a heavy kick |
+| Smoke Vanish | Defend, down, Attack | 45 | Gone for half a second, then behind the nearest enemy |
+| Shock Uppercut | Defend, up, Attack | 40 | Rising punch that stuns, or knocks down whoever is in the air |
+| Cape Swoop | Defend, up, Jump | 40 | High leap, then a diving kick aimed at the nearest enemy ahead |
+
+**Squeakbeard** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Stretch Pistol | Defend, forward, Attack | 30 | A punch halfway across the screen; he himself stays back |
+| Slingshot Rocket | Defend, forward, Jump | 50 | Launches his whole body down the lane |
+| Rapid Flurry | Defend, down, Attack | 45 | Many punches on the spot |
+| Stretch Axe | Defend, up, Attack | 40 | The leg shoots up, then slams down in front of him |
+| Giant Fist | Defend, Jump, Attack | 200 | A slow, huge punch that breaks every guard and clears the lane |
+
 ## Adding a fighter
 
 1. Draw four green-screen strips of four sprites each: see [SPRITES_GUIDE.md](SPRITES_GUIDE.md).
@@ -89,6 +128,7 @@ return {
     speed = {walk = 5, run = 10, jump = 16.5, dash = 10, dash_far = 16},
     regen = {per_second = 12, delay = 1.5},              -- optional: red health heals fast
     haste = 1.3,                                         -- optional: attacks play faster
+    melee_reach = 1.4,                                   -- optional: common attacks reach further
     erratic = 0.25,                                      -- optional: every jump is different
     moves = {
         {keys = "Fa", kind = "boomerang", name = "Boomerang", mp = 35, damage = 25},
@@ -120,11 +160,17 @@ Each file in `lib/` starts with a list of all its settings.
 | `blast` | Hits everyone around once | `damage`, `push`, `width`, `sprite` |
 | `strikes` | A blast on each of the nearest enemies | `limit`, `range`, and those of `blast` |
 | `buff` | Faster attacks and a hurting aura for a while | `seconds`, `haste`, `damage` |
+| `assist` | Something comes for one attack: runs, rolls or stands, once or several hits | `sprite`, `speed`, `seconds`, `box`, `once`, `grind`, `toss` |
+| `drop` | Something heavy falls on the nearest enemy | `sprite`, `height`, `gate`, `shock`, `toss` |
+| `channel` | Stands still, can be interrupted, then marks the nearest enemy for a delayed blow | `seconds`, `damage`, `finish_below`, `delay` |
+| `swing` | One attack in steps with a picture that goes with him | `sprite`, `steps`, `behind` |
+| `drink` | Gets MP back over a moment | `gain`, `gulps` |
+| `by_mp` | One of two other kinds, depending on his MP | `below`, `low`, `high` |
 | `transform` | Turns into one of his `forms` until the MP run out | `form`, `pillar` |
 
 - **Forms** have their own `size`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
   `steady` (hits do not interrupt him). Pack their sheet with `--fighter my-hero --form giant`.
-- **Helpers** that only come when called have `playable = false`, like `fighters/deckhand.lua`.
+- **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`.
 - **Own pictures** for what a move throws or places: `sprite = {file = "my-hook", w = 39, h = 39, rows = 4}` for
   `assets/my-hook.bmp`. The cells stand below each other with one empty pixel after each.
 - **A new kind** is a file in `lib/` and a line in `lib/moves.lua`.
@@ -136,7 +182,7 @@ Each file in `lib/` starts with a list of all its settings.
 - `lib/runtime.lua` runs the events and rules of a move once a frame; `physics.lua` calls it.
 - `package.manifest` uses folder patterns such as `fighters/*.lua`, so new files are found by themselves.
 
-The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py`. No original
+The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py` and `newcomers.py`. No original
 game assets are included.
 
 ## Limits

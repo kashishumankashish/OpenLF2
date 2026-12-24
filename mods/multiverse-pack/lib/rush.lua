@@ -14,6 +14,7 @@
 --   grind = 0.3      how much of the speed is left while an enemy is in reach, so that all hits land on him; nothing:
 --                    he goes straight through
 --   resist = 60      percent of the damage that gets through while hits do not stop him; nothing: hits stop him
+--   dodge = true     nothing can hit him on the way, and he hits nobody
 --   fly = 0          pixels above the ground
 --   bounce = 0       hops all the way, this fast
 --   trail = {file, w, h, rows}, trail_y = -28          a picture that goes with him, its cells in turn
@@ -72,9 +73,9 @@ function rush.build(kit, move)
         local hit = last or move
         list[#list + 1] = {cell = cell ~= "none" and cell or "crouch", unseen = cell == "none" or nil,
             wait = move.wait or 1, tick = drive, resist = move.resist, land = move.bounce and hop or nil,
-            hits_with = {{box = area(kit, move), damage = hit.damage or 12, push = hit.push or 3, lift = hit.lift or 0,
+            untouched = move.dodge, hits_with = not move.dodge and {{box = area(kit, move), damage = hit.damage or 12, push = hit.push or 3, lift = hit.lift or 0,
                 fall = hit.fall or (last and 70 or 5), guard = hit.guard or 12, depth = move.depth or 22,
-                rest = last and 20 or move.every or 8, effect = move.effect}}}
+                rest = last and 20 or move.every or 8, effect = move.effect}} or nil}
     end
     list[before + 1].event = function(match, value, memory)
         memory.line = nil

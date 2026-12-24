@@ -95,7 +95,8 @@ function registry.playable()
     for _, entry in ipairs(entries) do
         if entry.fighter and configs[entry.fighter].playable ~= false then
             list[#list + 1] = {id = entry.id, path = entry.path, name = configs[entry.fighter].name or entry.fighter,
-                portrait = data.asset(entry.fighter .. "-face", "bmp")}
+                portrait = data.asset(entry.fighter .. "-face", "bmp"),
+                small = data.asset(entry.fighter .. "-small", "bmp")}
         end
     end
     return list

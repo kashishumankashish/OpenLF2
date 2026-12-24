@@ -5,10 +5,12 @@
 --
 -- kind = "turret": stands still and shoots at the nearest enemy. One hit from an enemy breaks it.
 --   seconds = 8, every = 24 (frames between shots), range = 420, limit = 1
+--   aim = 5 (frames a shot takes, less one), sweep = 0 (swings its aim up and down the stage this fast)
 --   shot = {damage = 14, speed = 13, push = 2, fall = 16, sprite = {file, w, h, rows}}     see lib/bolt.lua
 --   sprite = {file, w, h, rows}      cells: waiting (two), shooting, broken
 -- kind = "ally": another fighter of the pack, played by the computer on the same team.
 --   fighter = name of its file in fighters/, seconds = 10, hp = 120, limit = 1
+--   hits             gone after being hit this many times
 local bolt = require("multiverse-pack/lib/bolt")
 local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
@@ -29,7 +31,7 @@ function summon.turret(kit, move)
     local shot = move.shot or {}
     local bolt_object = bolt.object(kit, move.name .. " shot", shot)
 
-    local sprite = move.sprite or {file = "fx-stove", w = 59, h = 59, rows = 4}
+    local sprite = move.sprite or {file = "fx-turret", w = 59, h = 59, rows = 4}
     local center, life = {math.floor(sprite.w / 2), sprite.h - 3}, math.floor((move.seconds or 8) * 30)
     local body = {-sprite.w * 0.3, -sprite.h * 0.75, sprite.w * 0.6, sprite.h * 0.75}
     local muzzle, speed = sprite.h * 0.45, shot.speed or 13
@@ -38,7 +40,8 @@ function summon.turret(kit, move)
         if not enemy then return end
         local steps = math.max(1, math.abs(enemy.x - value.x) / speed)
         world.spawn(match, value, bolt_object.id, {x = sprite.w * 0.4, y = -muzzle, vx = speed,
-            vz = math.max(-3, math.min(3, (enemy.z - value.z) / steps)),
+            vz = math.max(-3, math.min(3, (enemy.z - value.z) / steps))
+                + (move.sweep or 0) * math.sin(memory.age * 0.35),
             vy = math.max(-4, math.min(4, (enemy.y - 30 + muzzle) / steps))})
         world.sound(match, value, move.shot_sound or "fx-shot")
         memory.next_shot = memory.age + (move.every or 24)
@@ -56,7 +59,7 @@ function summon.turret(kit, move)
     end
     local frames = data.sequence(1, {{picture = 0, state = 3002, wait = 7, center = center, body = body},
         {picture = 1, state = 3002, wait = 7, center = center, body = body}}, 1)
-    frames[5] = data.frame({picture = 2, state = 3002, wait = 5, next = 1, center = center, body = body, event = fire})
+    frames[5] = data.frame({picture = 2, state = 3002, wait = move.aim or 5, next = 1, center = center, body = body, event = fire})
     for _, struck in ipairs({10, 20, 30, 40}) do
         frames[struck] = data.frame({picture = 3, state = 3004, wait = 14, next = 1000, center = center,
             event = function(match, value) smoke.at(match, value, "fx-hit") end})
@@ -85,7 +88,13 @@ end
 
 -- Runs for every fighter of the pack; only one that was summoned has an end.
 function summon.ally_tick(match, value, memory)
-    if not memory.leaves_at or value.hp <= 0 then return end
+    if not memory.leaves_at then return end
+    if memory.hits_left then
+        if value.hp < memory.last_hp then memory.hits_left = memory.hits_left - 1 end
+        memory.last_hp = value.hp
+        if memory.hits_left <= 0 or value.hp <= 0 then return dismiss(match, value) end
+    end
+    if value.hp <= 0 then return end
     local state = world.state(value)
     if memory.age < memory.leaves_at and world.alive(match, memory.caster) then
         -- The computer stops at 60 pixels, too far for short arms: go the rest of the way.
@@ -108,7 +117,9 @@ function summon.ally(kit, move)
         if not ally then return end
         ally.hp, ally.dark_hp, ally.max_hp = move.hp or 120, move.hp or 120, move.hp or 120
         ally.follow, ally.blink, ally.human = world.index(match, value), 20, false
-        world.memory(ally).leaves_at = math.floor((move.seconds or 10) * 30)
+        local remembered = world.memory(ally)
+        remembered.leaves_at = math.floor((move.seconds or 10) * 30)
+        remembered.hits_left, remembered.last_hp = move.hits, ally.hp
         kit.keep(match, memory, move.id, ally, move.limit or 1, function(old) world.memory(old).leaves_at = 0 end)
         smoke.at(match, ally, move.sound or "fx-puff")
     end)

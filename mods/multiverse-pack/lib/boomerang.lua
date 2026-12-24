@@ -5,6 +5,7 @@
 --   keys, mp, damage, name
 --   range = 260      how far it goes (pixels)
 --   speed = 15       pixels a frame
+--   curve = 0        flies a bow this many pixels wide, one side out, the other back
 --   push, fall, guard, depth     see data.attack
 --   cell = "cast", release = "punch"     the fighter's sprites
 --   sprite = {file, w, h, rows}          four cells below each other, turning
@@ -13,7 +14,7 @@ local world = require("multiverse-pack/lib/world")
 local boomerang = {}
 
 function boomerang.build(kit, move)
-    local sprite = move.sprite or {file = "fx-hook", w = 39, h = 39, rows = 4}
+    local sprite = move.sprite or {file = "fx-moon", w = 39, h = 39, rows = 4}
     local speed, range = move.speed or 15, move.range or 260
     local center = {math.floor(sprite.w / 2), math.floor(sprite.h / 2)}
 
@@ -26,6 +27,7 @@ function boomerang.build(kit, move)
         if memory.phase == "out" then
             local width = match.stage.width or 794
             value.vx = memory.away * speed * math.max(0.35, 1 - (memory.gone / range) ^ 4)
+            value.vz = (move.curve or 0) * math.pi / range * speed * math.cos(math.pi * math.min(1, memory.gone / range))
             if memory.gone >= range or value.x < 10 or value.x > width - 10 then
                 memory.phase = "back"
                 world.forget_hits(match, world.index(match, value))
@@ -41,6 +43,8 @@ function boomerang.build(kit, move)
             return world.remove(value)
         end
         value.vx, value.vy, value.vz = dx / steps, dy / steps, dz / steps
+        -- The bow on the way back: strongest at its far end.
+        if move.curve and math.abs(dx) > range * 0.4 then value.vz = value.vz - move.curve * 0.12 end
         value.facing = value.vx >= 0 and 0 or 1
     end
 

@@ -49,6 +49,7 @@
   </div>
   <fieldset id="mods" hidden>
     <legend>Mods</legend>
+    <button id="allfighters" type="button" hidden>Turn on all extra fighters</button>
     <div id="modlist"></div>
     <button id="restart" type="button" hidden>Restart to apply</button>
   </fieldset>
@@ -156,6 +157,7 @@
     const names = FS.analyzePath('/mods').exists ? FS.readdir('/mods').sort() : [];
     const available = names.filter(name => FS.analyzePath('/mods/' + name + '/package.manifest').exists);
     chosenMods = new Set(available.filter(name => chosenMods.has(name)));
+    const fighterBoxes = [];
     for (const name of available) {
       const manifest = FS.readFile('/mods/' + name + '/package.manifest', {encoding: 'utf8'});
       const label = document.createElement('label');
@@ -172,10 +174,16 @@
       text.textContent = name;
       // A manifest that starts with a comment describes itself.
       const about = manifest.match(/^#\s*(.+)/);
+      if (about && /^(New fighter|Fighter pack)/.test(about[1])) fighterBoxes.push(box);
       if (about) text.appendChild(document.createElement('small')).textContent = about[1];
       label.append(box, text);
       document.getElementById('modlist').append(label);
     }
+    const allFighters = document.getElementById('allfighters');
+    allFighters.hidden = fighterBoxes.length < 2;
+    allFighters.addEventListener('click', () => {
+      for (const box of fighterBoxes) if (!box.checked) box.click();
+    });
     document.getElementById('mods').hidden = !available.length;
   }
   var Module = {

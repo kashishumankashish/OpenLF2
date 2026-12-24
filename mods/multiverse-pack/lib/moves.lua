@@ -5,6 +5,7 @@
 -- A new kind only has to be added here.
 local summon = require("multiverse-pack/lib/summon")
 local blast = require("multiverse-pack/lib/blast")
+local drink = require("multiverse-pack/lib/drink")
 local rush = require("multiverse-pack/lib/rush")
 return {
     boomerang = require("multiverse-pack/lib/boomerang").build,
@@ -24,5 +25,11 @@ return {
     blast = blast.build,
     strikes = blast.strikes,
     lob = require("multiverse-pack/lib/lob").build,
+    assist = require("multiverse-pack/lib/assist").build,
+    drop = require("multiverse-pack/lib/drop").build,
+    channel = require("multiverse-pack/lib/channel").build,
+    swing = require("multiverse-pack/lib/swing").build,
+    drink = drink.build,
+    by_mp = drink.by_mp,
     buff = require("multiverse-pack/lib/buff").build,
 }

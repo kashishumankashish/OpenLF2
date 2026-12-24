@@ -60,15 +60,6 @@ class Sprite:
         """(forward, up) pairs in a frame whose up is the angle `up`."""
         self.draw.polygon([self.at(point(point(origin, up, y), up - 90, x)) for x, y in corners], fill=color)
 
-    def rope(self, a, b, width, light, dark):
-        """A limb with diagonal turns, like a ship's rope."""
-        self.limb(a, b, width, light)
-        length = math.dist(a, b)
-        angle = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
-        for step in range(int(length / 2.6) + 1):
-            p = point(a, angle, min(length, step * 2.6))
-            self.limb(point(p, angle + 60, -width * 0.42), point(p, angle + 60, width * 0.42), 0.9, dark)
-
     def finished(self):
         """With a dark outline, at the size it is saved in."""
         alpha = self.image.getchannel("A")
@@ -121,149 +112,6 @@ def body(unit, pose, build):
 def turned(sprite, pose):
     picture = sprite.finished()
     return picture.rotate(-pose["turn"], Image.Resampling.BICUBIC) if "turn" in pose else picture
-
-
-def sootwick(pose):
-    """A lanky chimney sweep: a bent stovepipe hat, brass goggles, a long plum tailcoat, a round brush on his back."""
-    plum, plum_dark, slate, slate_dark = (112, 72, 126), (76, 48, 90), (92, 100, 122), (62, 68, 86)
-    brass, ember, skin, brush = (222, 176, 78), (236, 104, 58), (226, 184, 150), (70, 58, 62)
-    s, j = body(6.4, pose, {"leg": 11, "arm": 8.5, "torso": 16})
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    # The brush: a rod across the back with a round head of bristles.
-    low, high = point(neck, up + 200, 17), point(neck, up + 38, 13)
-    s.limb(low, high, 1.6, brass)
-    for spoke in range(0, 360, 24):
-        s.limb(high, point(high, spoke, 5.6), 1.3, brush)
-    s.dot(high, 4, slate)
-
-    def arm(name, sleeve, glove):
-        shoulder, elbow, hand = j[name]
-        s.limb(shoulder, elbow, 4.6, sleeve, 4)
-        s.limb(elbow, hand, 4, sleeve, 5)
-        s.dot(hand, 4.4, glove)
-
-    def leg(name, trousers, boot):
-        knee, foot, angle = j[name]
-        s.limb(hip, knee, 6, trousers, 4.6)
-        s.limb(knee, foot, 4.4, trousers, 3.8)
-        s.limb(point(knee, angle, 7), foot, 5.2, boot)
-        s.limb(foot, point(foot, angle + 82, 4.4), 4.2, boot)
-
-    arm("far", plum_dark, brass)
-    leg("leg2", slate_dark, INK)
-    for swing, color in ((-34, plum_dark), (-14, plum)):       # two coat tails
-        s.shape(hip, up + 180 + lean * 0.4 + swing, [(-3.4, -2), (3.4, -2), (4.2, 13), (0, 17), (-4, 13)], color)
-    leg("leg", slate, INK)
-    s.shape(hip, up, [(-5, -2), (5, -2), (6.4, 15), (3, 18), (-4, 18), (-6.6, 14)], plum)
-    s.shape(hip, up, [(1, 0), (4.4, 0), (5.4, 13), (2, 16)], slate)
-    for button in (4, 8, 12):
-        s.dot(point(point(hip, up, button), up - 90, 3), 1.6, brass)
-    # A scarf that flies back.
-    for drop, reach in ((0, 13), (3, 10)):
-        s.limb(point(neck, up, 0.5), point(point(neck, up + 100, reach), 0, drop), 3, ember, 2)
-    tilt = j["head_up"]
-    skull = point(neck, tilt, 5.5)
-    s.dot(skull, 10.4, skin)
-    s.limb(point(neck, tilt - 90, -3.4), point(neck, tilt - 90, 4), 4.2, ember)
-    s.shape(skull, tilt, [(-5, 0.2), (5.6, 0.2), (5.6, 3.6), (-5, 3.6)], INK)
-    s.dot(point(point(skull, tilt, 2), tilt - 90, 3.6), 4, brass)
-    s.dot(point(point(skull, tilt, 2), tilt - 90, 4), 2.2, (180, 232, 240))
-    s.shape(skull, tilt, [(-7.6, 4), (8, 4), (8, 5.6), (-7.6, 5.6)], slate_dark)
-    s.shape(skull, tilt, [(-4.8, 5), (4.8, 5), (4.6, 11), (2.8, 17), (-5.8, 16), (-5, 10)], slate_dark)
-    s.shape(skull, tilt, [(-4.9, 6), (4.8, 6), (4.7, 8.4), (-5, 8.4)], ember)
-    arm("near", plum, brass)
-    return turned(s, pose)
-
-
-def hawser(pose, swollen=False):
-    """A stout old captain: a teal two-cornered hat, a mustard greatcoat, a white beard, ropes for sleeves. The storm
-    form is all chest and fists."""
-    mustard, mustard_dark, teal, coral = (226, 172, 66), (166, 118, 44), (44, 128, 142), (238, 112, 96)
-    cream, twine, skin, boot = (240, 226, 194), (176, 140, 96), (222, 160, 124), (92, 60, 50)
-    white, navy = (246, 246, 242), (52, 64, 104)
-    size = dict(leg=9.5, arm=9.5, torso=15) if not swollen else dict(leg=8, arm=12, torso=20, shoulder=5)
-    s, j = body(6.2 if not swollen else 5.6, pose, size)
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    wide = 1.75 if swollen else 1.0
-
-    def arm(name, light, fist):
-        shoulder, elbow, hand = j[name]
-        s.rope(shoulder, elbow, 5.4 * wide, light, twine)
-        s.rope(elbow, hand, 5 * wide, light, twine)
-        s.dot(hand, 6.6 * wide, fist)
-
-    def leg(name, trousers, shoe):
-        knee, foot, angle = j[name]
-        s.limb(hip, knee, 8 * (1.3 if swollen else 1), trousers, 7)
-        s.limb(knee, foot, 6.4, trousers, 6)
-        s.limb(point(knee, angle, 4), foot, 7.4 * (1.15 if swollen else 1), shoe)
-        s.limb(foot, point(foot, angle + 84, 4), 5.4, shoe)
-
-    arm("far", (214, 198, 164), (188, 130, 100))
-    leg("leg2", (38, 48, 80), (70, 46, 40))
-    s.shape(hip, up + 180 + lean * 0.5 - 16, [(-6 * wide, -4), (5, -4), (6, 9), (-8 * wide, 10)], mustard_dark)
-    leg("leg", navy, boot)
-    belly = point(point(hip, up, size["torso"] * 0.42), up - 90, 1.4)
-    chest = point(point(hip, up, size["torso"] * 0.82), up - 90, 0.6)
-    s.limb(point(hip, up, 1), chest, 17 * (1.25 if swollen else 1), mustard, 15 * wide)
-    s.dot(belly, 18 * (1.3 if swollen else 1), mustard)
-    s.shape(hip, up, [(3, -1), (8.4 * wide, 1), (8.6 * wide, size["torso"] * 0.9), (3, size["torso"])], navy)
-    s.limb(point(point(hip, up, 3), up - 90, -7.6 * wide), point(point(hip, up, 3), up - 90, 8.6 * wide), 3, boot)
-    s.dot(point(point(hip, up, 3), up - 90, 6 * wide), 4, cream)
-    for button in (0.45, 0.7):
-        s.dot(point(point(hip, up, size["torso"] * button), up - 90, 4.4 * wide), 1.8, cream)
-    tilt = j["head_up"]
-    skull = point(point(neck, tilt, 5 if not swollen else 3), tilt - 90, 1 if not swollen else 4)
-    s.dot(skull, 11, skin)
-    for along, across, w in ((-3, 3, 8), (-6, 3.4, 6.6), (-1, -2, 5), (-9, 3.6, 4)):       # the beard
-        s.dot(point(point(skull, tilt, along), tilt - 90, across), w, white)
-    s.dot(point(skull, tilt - 86, 5.8), 3, coral)
-    s.dot(point(point(skull, tilt, 1.8), tilt - 90, 3.4), 1.7, INK)
-    s.shape(skull, tilt, [(-10.6, 4.4), (-6, 2.8), (7, 2.8), (11, 5.4), (6, 7.6), (0.6, 12), (-5, 8.6)], teal)
-    s.limb(point(point(skull, tilt, 3.4), tilt - 90, -8), point(point(skull, tilt, 3.6), tilt - 90, 8.4), 1.4, cream)
-    s.limb(point(point(skull, tilt, 9), tilt - 90, -3), point(point(skull, tilt, 12), tilt - 90, -9), 3.4, coral, 1.6)
-    arm("near", cream, skin)
-    return turned(s, pose)
-
-
-def deckhand(pose):
-    """A crab in a sailor's cap. It has no standing legs to speak of, so the poses only tilt it and move its claws."""
-    shell, shell_dark, pale, white, blue = (232, 122, 74), (178, 78, 56), (250, 206, 150), (246, 246, 242), (58, 92, 168)
-    s = Sprite(8.2)
-    lean = max(-24, min(24, pose["lean"] * 0.6))
-    middle, up = (0, 0), 180 - lean
-    lift = pose["leg"][0] * 0.05
-    for side in (-1, 1):
-        for index in range(3):
-            root = point(point(middle, up, -3), up - 90, side * (3 + index * 3))
-            knee = (root[0] + side * (3 + index), root[1] + 1 + lift * (index % 2))
-            s.limb(root, knee, 2.4, shell_dark)
-            s.limb(knee, (knee[0] + side * 1.4, 10.5 - (lift if index % 2 else 0)), 1.8, shell_dark, 1.2)
-
-    def claw(angles, x, color):
-        root = point(point(middle, up, 1), up - 90, x)
-        elbow = point(root, angles[0], 6)
-        hand = point(elbow, angles[1], 6)
-        s.limb(root, elbow, 3, color)
-        s.limb(elbow, hand, 3, color)
-        s.dot(point(hand, angles[1], 2), 8, color)
-        s.shape(point(hand, angles[1], 2), angles[1], [(-1.2, 1), (1.2, 1), (0, 6)], (0, 0, 0, 0))
-        for side in (-1, 1):
-            s.limb(point(hand, angles[1] + side * 40, 3.4), point(hand, angles[1] + side * 16, 7.6), 2.6, color, 1.2)
-
-    claw(pose["far"], -6, shell_dark)
-    s.dot(middle, 24, shell, 15)
-    s.dot(point(middle, 0, 3), 17, pale, 7)
-    for x in (-3, 3.4):
-        eye = point(point(middle, up, 11), up - 90, x + 1)
-        s.limb(point(middle, up, 5), eye, 1.8, shell_dark)
-        s.dot(eye, 4.6, white)
-        s.dot((eye[0] + 0.9, eye[1]), 2, INK)
-    cap = point(middle, up, 14)
-    s.shape(cap, up, [(-6, -0.6), (7, -0.6), (6.4, 2), (-5.6, 2)], blue)
-    s.shape(cap, up, [(-5, 1.8), (6, 1.8), (7.6, 5), (-6.4, 5)], white)
-    claw(pose["near"], 7, shell)
-    return turned(s, pose)
 
 
 def hands(s, j, name, color, width, glove, size):
@@ -545,99 +393,12 @@ def clouds(width, height, blobs):
 
 
 def effects():
-    y, x = np.mgrid[0:39, 0:39]
-    hooks = []
-    for quarter in range(4):  # a sweep's hook: half a ring with a short handle and a brush of teeth
-        turn = quarter * math.pi / 2
-        u = (x - 19) * math.cos(turn) + (y - 19) * math.sin(turn)
-        v = -(x - 19) * math.sin(turn) + (y - 19) * math.cos(turn)
-        far, angle = np.hypot(u, v), np.arctan2(v, u)
-        cell = np.zeros((39, 39))
-        blade = (np.abs(far - 12.5) < 3.4 - np.abs(angle) * 0.8) & (np.abs(angle) < 2.3)
-        cell[blade], cell[blade & (far > 13.4)] = BRASS, SHINE
-        cell[(np.abs(u) < 11) & (np.abs(v - 0) < 1.7) & (u > -9)] = SLATE
-        cell[(np.abs(u + 7) < 3.4) & (np.abs(v) < 4.2)] = EMBER
-        hooks.append(outlined(cell))
-    cells("fx-hook", 39, 39, hooks)
     cells("fx-puff", 79, 79, [
         clouds(79, 79, [(39, 56, 11), (30, 62, 8), (49, 63, 8), (40, 45, 7)]),
         clouds(79, 79, [(39, 44, 17), (22, 58, 12), (57, 58, 13), (30, 32, 11), (50, 34, 10)]),
         clouds(79, 79, [(39, 36, 15), (16, 54, 11), (63, 52, 12), (26, 20, 10), (55, 22, 10), (40, 60, 9)]),
         clouds(79, 79, [(14, 46, 6), (66, 44, 6), (24, 14, 6), (58, 14, 6), (40, 30, 7)])])
     drift = [(26, 54, 17), (52, 44, 21), (82, 40, 23), (110, 46, 20), (134, 56, 16), (68, 60, 16), (98, 61, 15)]
-    cells("fx-cloud", 159, 79, [
-        clouds(159, 79, [(bx + 4 * math.sin(i * 2.1 + k * 2.1), by + 3 * math.cos(i * 1.7 + k * 2.1), r)
-                         for i, (bx, by, r) in enumerate(drift)]) for k in range(3)]
-          + [clouds(159, 79, [(bx, by - 6, r * 0.45) for bx, by, r in drift])])
-
-    y, x = np.mgrid[0:59, 0:59]
-
-    def stove(glow, puff=0):
-        cell = np.zeros((59, 59))
-        for leg in (17, 39):
-            cell[(np.abs(x - leg - (y - 50) * (0.25 if leg > 29 else -0.25)) < 2.4) & (y > 46) & (y < 57)] = SLATE_DARK
-        cell[((x - 28) / 17) ** 2 + ((y - 35) / 15) ** 2 < 1] = SLATE
-        cell[(((x - 28) / 17) ** 2 + ((y - 35) / 15) ** 2 < 1) & (x < 20)] = SLATE_DARK
-        cell[(np.abs(y - 31) < 5) & (x > 38) & (x < 55)] = SLATE_DARK                       # the barrel
-        cell[(np.abs(y - 31) < 6) & (x > 51) & (x < 56)] = BRASS
-        cell[(np.abs(x - 18) < 4) & (y > 6) & (y < 24)] = SLATE_DARK                       # the chimney
-        cell[(np.abs(x - 18) < 6) & (y > 4) & (y < 8)] = BRASS
-        cell[np.hypot(x - 30, y - 37) < 7.4], cell[np.hypot(x - 30, y - 37) < 5.4] = BRASS, glow
-        cell[(np.hypot(x - 30, y - 37) < 5.4) & (x % 4 == 0)] = DARK
-        for turn in range(6):                                                              # a wind-up key
-            cell[np.hypot(x - 9 - 3 * math.cos(turn), y - 36 - 4 * math.sin(turn)) < 1.6] = BRASS
-        cell = outlined(cell)
-        if puff:
-            cell[(np.abs(y - 31) < (59 - x) * 1.4) & (x > 55)] = GLOW
-        return cell
-
-    broken = np.where(np.random.default_rng(3).random((59, 59)) < 0.9, stove(DARK), CLEAR)
-    broken[:30] = CLEAR
-    cells("fx-stove", 59, 59, [stove(EMBER), stove(GLOW), stove(WHITE, 1), broken])
-    y, x = np.mgrid[0:19, 0:29]
-    embers = []
-    for phase in range(2):
-        cell = np.zeros((19, 29))
-        for part, color in ((1, EMBER), (0.68, GLOW), (0.36, WHITE)):
-            cell[(np.hypot(x - 20, y - 9) < 7 * part) | ((np.abs(y - 9 - math.sin(phase * 3) * 1.5) < (x - 2 - phase * 3) * 0.32 * part) & (x < 20))] = color
-        embers.append(cell)
-    burst = np.zeros((19, 29))
-    angle, far = np.arctan2(y - 9, x - 14), np.hypot(x - 14, y - 9)
-    burst[far < 6 + 3 * np.cos(angle * 6)], burst[far < 4] = EMBER, GLOW
-    cells("fx-ember", 29, 19, embers + [burst])
-
-    def limb(width, height, thick, fist):
-        pictures = []
-        y, x = np.mgrid[0:height, 0:width]
-        middle = height // 2
-        for third in (1, 2, 3):
-            end = width * third // 3
-            cell = np.zeros((height, width))
-            rope = (np.abs(y - middle) < thick) & (x < end - fist)
-            cell[rope] = ROPE
-            cell[rope & ((x + (y - middle)) % max(6, thick) < 2)] = TWINE
-            knuckles = np.hypot((x - end + fist + 1) / 1.1, y - middle) < fist * 0.98
-            cell[knuckles] = SKIN
-            pictures.append((cell, end))
-        return pictures
-
-    for name, width, height, thick, fist in (("fx-rope", 199, 19, 4, 8.4), ("fx-rope-giant", 259, 39, 9, 18.4)):
-        pictures = []
-        for cell, end in limb(width, height, thick, fist):
-            y, x = np.mgrid[0:height, 0:width]
-            for finger in (-0.45, 0, 0.45):
-                cell[(np.abs(y - height // 2 - finger * fist) < 0.8) & (x > end - fist * 0.9) & (cell == SKIN)] = TWINE
-            pictures.append(outlined(cell))
-        cells(name, width, height, pictures)
-    boots = []
-    for cell, end in limb(159, 19, 4, 8.4):
-        y, x = np.mgrid[0:19, 0:159]
-        cell[cell == SKIN] = CLEAR
-        cell[(x > end - 19) & (x < end - 9) & (np.abs(y - 9) < 6)] = BOOT
-        cell[(x > end - 10) & (x < end - 2) & (y > 0) & (y < 17)] = BOOT
-        cell[(x > end - 19) & (x < end - 16) & (np.abs(y - 9) < 6)] = TWINE
-        boots.append(outlined(cell))
-    cells("fx-boot", 159, 19, boots)
 
 
 def more_effects():
@@ -875,14 +636,18 @@ def sounds():
           + tone(t, 62, -20) * 0.25 * np.exp(-t * 6))
     write("fx-zap", 0.2, lambda t, h: np.sign(tone(t, 130, 260)) * h * 0.16 * np.exp(-t * 14))
     write("fx-slash", 0.18, lambda t, h: (h - low(h, 5) * 0.4) * 0.18 * np.sin(np.pi * t / t[-1]) ** 2)
+    write("fx-laser", 0.16, lambda t, h: np.sign(tone(t, 900, -2200)) * 0.12 * np.exp(-t * 20) + tone(t, 1300, -3000) * 0.2 * np.exp(-t * 16))
+    write("fx-portal", 0.4, lambda t, h: tone(t, 240, 500) * (0.6 + 0.4 * tone(t, 28, 0)) * 0.26 * np.sin(np.pi * t / t[-1]))
+    write("fx-clank", 0.4, lambda t, h: (tone(t, 523, 0) + tone(t, 1187, 0) * 0.7 + tone(t, 1741, 0) * 0.5) * 0.2 * np.exp(-t * 14)
+          + low(h, 6) * 0.2 * np.exp(-t * 40))
+    write("fx-beam", 0.8, lambda t, h: (np.sign(tone(t, 88, 30)) * 0.1 + tone(t, 176, 90) * 0.2 + low(h, 5) * 0.08) * np.minimum(1, t * 20)
+          * np.minimum(1, (t[-1] - t) * 6))
+    write("fx-gulp", 0.2, lambda t, h: tone(t, 170, 900) * 0.4 * np.sin(np.pi * t / t[-1]) ** 2)
+    write("fx-squeak", 0.26, lambda t, h: (tone(t, 760, 1500) + tone(t, 1520, 3000) * 0.4) * 0.2 * np.sin(np.pi * t / t[-1]) ** 0.7)
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    pack(write_strips("shadow-vigilante", sootwick), "--fighter", "shadow-vigilante")
-    pack(write_strips("rubber-pirate", hawser), "--fighter", "rubber-pirate")
-    pack(write_strips("rubber-pirate-giant", lambda pose: hawser(pose, True)), "--fighter", "rubber-pirate", "--form", "giant")
-    pack(write_strips("deckhand", deckhand), "--fighter", "deckhand")
     pack(write_strips("storm-god", clangor), "--fighter", "storm-god")
     pack(write_strips("chaos-merc", cockspur), "--fighter", "chaos-merc")
     pack(write_strips("titan-shifter", loam), "--fighter", "titan-shifter")
@@ -891,4 +656,8 @@ if __name__ == "__main__":
     effects()
     more_effects()
     sounds()
+    import newcomers
+    for name, draw in newcomers.FIGHTERS.items():
+        pack(write_strips(name, draw), "--fighter", name, *(["--size", "small"] if name == "jack-box" else []))
+    newcomers.effects()
     print("wrote", ", ".join(sorted(path.name for path in OUT.iterdir())))

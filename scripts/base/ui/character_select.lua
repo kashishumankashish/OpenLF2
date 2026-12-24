@@ -8,6 +8,7 @@ local menus = constants.character_menus
 local catalog = require("base/game/catalog")
 local background = require("base/game/background")
 local font = require("base/ui/font")
+local grid = require("base/ui/fighter_grid")
 local i18n = require("base/i18n/i18n")
 local sounds = require("base/game/sounds")
 local controls = require("base/ui/controls")
@@ -63,7 +64,7 @@ function selection.create(options)
     return {mode = mode, fighters = catalog.load(), backgrounds = catalog.backgrounds(),
         slots = slots, menu = menus.human_slots, last_menu = menus.human_slots, options = options,
         countdown = idle_countdown, computers = previous.computers or -100,
-        order = {}, cursor = 0, previous_random = false, blink = 0, display = {}}
+        order = {}, cursor = 0, previous_random = false, blink = 0, display = {}, grid = grid.create()}
 end
 
 local function pick_fighter(state)
@@ -248,6 +249,7 @@ local function slots_pass(state, held)
     for index = 0, 7 do
         local slot = state.slots[index]
         local keys = held[index] or ""
+        if state.tapped == index then keys, slot.latched = "c", false end
         local col, row = origin(index)
         if slot.phase < slot_phases.choosing_fighter then
             -- "Join?" blinks while the join screen runs; afterwards the empty slot shows dashes.
@@ -398,6 +400,7 @@ end
 
 local function computer_menu(state, previous_menu)
     local actions = computer_keys(state, previous_menu)
+    if state.tapped == "computer" then actions.confirm = true end
     for position = 1, state.computers do
         local index = state.order[position]
         local slot = state.slots[index]
@@ -614,7 +617,7 @@ function selection.reset_all(state)
     end
     state.countdown = idle_countdown
     state.menu, state.last_menu = menus.human_slots, menus.human_slots
-    state.display = {}
+    state.display, state.grid = {}, grid.create()
     return state
 end
 
@@ -642,6 +645,77 @@ function selection.match_options(state)
         fighters = state.fighters, backgrounds = state.backgrounds, slots = slots}
 end
 
+-- The slot whose fighter the grid picks: player 1's, or the computer's turn; and whether it is a computer's.
+local function grid_slot(state)
+    if state.menu == menus.human_slots then
+        for index = 0, 7 do
+            local wanted = state.grid.slot or 0
+            if index == wanted and state.slots[index].phase == slot_phases.choosing_fighter then return index, false end
+        end
+    elseif state.menu == menus.computer_slots then
+        local index = state.order[state.cursor + 1]
+        if index and state.slots[index].phase == computer_phase then return index, true end
+    end
+end
+
+local function grid_entries(state)
+    local entries = {{index = 0, name = i18n.tr("Random")}}
+    for index, fighter in ipairs(state.fighters) do
+        if catalog.selectable(fighter) then
+            entries[#entries + 1] = {index = index, name = fighter.name, picture = fighter.small}
+        end
+    end
+    return entries
+end
+
+-- Touch and mouse: the grid of fighters, and taps on a slot's own picture, which join, open the grid, or accept the
+-- team. Menus of a network game take keys only, since both sides have to see the same.
+local function pointer(state, input)
+    state.tapped = nil
+    if input.network then return grid.hide(state.grid) end
+    local taps = grid.released(state.grid, input)
+    local current, computer = grid_slot(state)
+    for _, tap in ipairs(taps) do
+        for index = 0, 7 do
+            local col, row = origin(index)
+            local area = {left = col + 147, top = row + 94, right = col + 267, bottom = row + 236}
+            if not state.grid.open and grid.within(area, tap.x, tap.y) and grid.within(area, tap.from_x, tap.from_y) then
+                local phase = state.slots[index].phase
+                if index == current then state.grid.wanted = true
+                elseif state.menu == menus.human_slots and phase == slot_phases.empty
+                       and state.countdown == idle_countdown and state.slots[0].phase == slot_phases.empty then
+                    state.tapped = 0 -- whichever empty picture it is, the player at the screen is player 1
+                elseif state.menu == menus.human_slots and index == 0 and phase == slot_phases.choosing_team then
+                    state.tapped = 0
+                elseif state.menu == menus.human_slots and phase == slot_phases.choosing_fighter then
+                    state.grid.slot, state.grid.wanted = index, true
+                end
+            end
+        end
+    end
+    if state.tapped then taps = {} end
+    current, computer = grid_slot(state)
+    if not current then
+        state.grid.wanted, state.grid.slot = nil, nil
+        return grid.hide(state.grid)
+    end
+    if not (input.touch_active or state.grid.wanted) then return grid.hide(state.grid) end
+    local was_open, slot = state.grid.open, state.slots[current]
+    grid.show(state.grid, grid_entries(state), slot.fighter,
+        computer and "Computer's fighter" or "Choose your fighter")
+    if not was_open then return end
+    local taken
+    slot.fighter, taken = grid.update(state.grid, taps, slot.fighter)
+    if taken then
+        state.tapped = computer and "computer" or current
+        -- The next computer gets a grid of its own.
+        if not computer then state.grid.wanted = nil end
+    end
+end
+
+-- The part of the screen that belongs to the grid, not to the on-screen gamepad, or nil.
+function selection.touch_area(state) return grid.area(state.grid) end
+
 function selection.update(state, held, context)
     state.display = {}
     state.held = held
@@ -650,6 +724,7 @@ function selection.update(state, held, context)
     local previous_menu = state.menu
     fill(state, 0, 0, constants.screen.width, constants.screen.height, 0)
     image(state, "pe/charmenu", 40, 33)
+    pointer(state, held)
     slots_pass(state, held)
     state.last_menu = state.menu
     if state.menu == menus.computer_count then computer_count_menu(state, previous_menu) end
@@ -675,6 +750,8 @@ function selection.draw(state, context)
             context.fill(command[2], command[3], command[4], command[5], command[6], command[6], command[6])
         end
     end
+    local current = grid_slot(state)
+    if current then grid.draw(state.grid, context, state.slots[current].fighter) end
 end
 -- Headless traces: menu, countdown and each slot's phase:fighter:team.
 function selection.describe(state)

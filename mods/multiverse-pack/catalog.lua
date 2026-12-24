@@ -31,7 +31,7 @@ return function(base)
             for index, entry in ipairs(extended.objects().list) do position[entry.id] = index - 1 end
             for _, fighter in ipairs(registry.playable()) do
                 fighters[#fighters + 1] = {id = fighter.id, record = position[fighter.id], path = fighter.path,
-                    name = fighter.name, hidden = false, portrait = fighter.portrait}
+                    name = fighter.name, hidden = false, portrait = fighter.portrait, small = fighter.small}
             end
         end
         return fighters

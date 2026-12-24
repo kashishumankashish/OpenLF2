@@ -35,7 +35,7 @@ return function(base)
             local header = assert(engine.read_resource(settings.fighter_path):match("<bmp_begin>(.-)<bmp_end>"))
             fighters[#fighters + 1] = {id = settings.fighter_id, record = record, path = settings.fighter_path,
                 name = (assert(header:match("name:%s*(%S+)")):gsub("_", " ")), hidden = false,
-                portrait = assert(header:match("head:%s*(%S+)"))}
+                portrait = assert(header:match("head:%s*(%S+)")), small = header:match("small:%s*(%S+)")}
             picked = true
         end
         return fighters

@@ -377,6 +377,23 @@ function flow.update(state, raw, context)
         gamepad_input = {touch_active = true, screen = input.screen,
             touches = input.button and {{id = 0, x = input.pointer_x, y = input.pointer_y}} or {}}
     end
+    -- A finger that comes down on the fighter grid belongs to it until it lets go, not to the gamepad.
+    local area = state.active == "characters" and state.characters
+        and require("base/ui/character_select").touch_area(state.characters)
+    local claimed, free = {}, {}
+    for _, touch in ipairs(gamepad_input.touches or {}) do
+        local known = state.touch_owner and state.touch_owner[touch.id]
+        if known == nil then
+            known = area ~= nil and area ~= false and touch.x >= area.left and touch.x < area.right
+                and touch.y >= area.top and touch.y < area.bottom
+        end
+        claimed[touch.id] = known
+        if not known then free[#free + 1] = touch end
+    end
+    state.touch_owner = claimed
+    if #free ~= #(gamepad_input.touches or {}) then
+        gamepad_input = {touch_active = gamepad_input.touch_active, screen = gamepad_input.screen, touches = free}
+    end
     -- Chord buttons are enabled by what player 1's fighter can do right now.
     local fighter = state.active == "match" and state.match and state.match.match and state.match.match.items[0] or nil
     local available = {}

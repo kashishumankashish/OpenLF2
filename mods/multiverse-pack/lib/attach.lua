@@ -7,7 +7,8 @@ local world = require("multiverse-pack/lib/world")
 local attach = {}
 
 -- cell_of: table, frame of the fighter -> cell of the sprite (0 is the first); it may be filled in later.
--- options: x (forward), y, from_left = true (the picture starts at x instead of being centred on it)
+-- options: x (forward), y, from_left = true (the picture starts at x instead of being centred on it), behind = true
+-- (drawn behind him)
 function attach.object(kit, name, title, sprite, move_id, cell_of, options)
     local center = {options.from_left and 0 or math.floor(sprite.w / 2), math.floor(sprite.h / 2)}
     local function follow(match, value, memory)
@@ -17,7 +18,7 @@ function attach.object(kit, name, title, sprite, move_id, cell_of, options)
         if not cell then return world.remove(value) end
         value.facing = caster.facing
         value.x, value.y, value.z = caster.x + world.direction(caster) * (options.x or 0),
-            caster.y + (options.y or 0), caster.z + 1
+            caster.y + (options.y or 0), caster.z + (options.behind and -1 or 1)
         if value.frame ~= cell + 1 then world.show(value, cell + 1) end
     end
     local pictures = {}

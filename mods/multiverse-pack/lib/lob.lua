@@ -5,6 +5,7 @@
 --   keys, mp, name, count = 3
 --   near = 4, far = 10       how fast the first and the last one fly forward
 --   up = 9, fuse = 26, between = 8     frames until the first goes off, and from one to the next
+--   contact = true   goes off when it touches the ground or an enemy, `fuse` at the latest
 --   sprite = {file, w, h, rows}        four cells, turning
 --   blast = {...}    what each does when it goes off, see lib/blast.lua
 local data = require("multiverse-pack/lib/data")
@@ -19,11 +20,17 @@ function lob.build(kit, move)
     local boom = blast.object(kit, "boom", move.blast)
     local function fly(match, value, memory)
         value.vy = value.vy + weight
+        local struck
+        if move.contact then
+            local enemy = world.nearest_enemy(match, value, 40)
+            struck = value.y + value.vy >= 0 or enemy and math.abs(enemy.x - value.x) < 24
+                and math.abs(enemy.z - value.z) < 16 and value.y > enemy.y - 80
+        end
         if value.y + value.vy >= 0 and value.vy > 0 then
             value.y, value.vy = 0.0, value.vy > 3 and -value.vy * 0.55 or 0.0
             value.vx = value.vx * 0.72
         end
-        if memory.age >= (memory.fuse or 0) then
+        if struck or memory.age >= (memory.fuse or 0) then
             blast.at(match, value, boom, {y = -value.y})
             world.remove(value)
         end
