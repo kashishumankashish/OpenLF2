@@ -1,5 +1,5 @@
 <bmp_begin>
-name: Oxbarrow_Boulder
+name: Gamma_Titan_Boulder
 file(0-5): mods/gamma-titan/boulder.bmp w: 59 h: 59 row: 1 col: 6
 weapon_hit_sound: mods/gamma-titan/quake.wav
 weapon_drop_sound: mods/gamma-titan/quake.wav

@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Clangor, a silver bell that came down from its tower in a thunderstorm. Tough and heavy-handed.
+-- Storm God, a silver bell that came down from its tower in a thunderstorm. Tough and heavy-handed.
 return {
-    name = "Clangor",
+    name = "Storm God",
     size = "standard",
     hp = 650,
     power = 1.35,

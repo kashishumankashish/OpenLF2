@@ -20,7 +20,7 @@ def along(p, up, height, forward=0.0):
     return point(point(p, up, height), up - 90, forward)
 
 
-def woolsey(pose):
+def portal_scientist(pose):
     """An alpaca professor: a tall woolly neck, a cloud of light blue curls, round glasses, a white coat with a pen in
     its pocket and a green bow tie."""
     coat, coat_dark, wool, wool_dark = (246, 246, 250), (196, 204, 220), (142, 208, 246), (92, 160, 214)
@@ -111,7 +111,7 @@ def jack(pose):
     return turned(s, pose)
 
 
-def tadbury(pose):
+def crystal_chemist(pose):
     """A stout toad in a yellow hazard suit: a round window in the hood, a hump of an air tank, orange gloves and a tray
     of blue crystals on the belt."""
     suit, suit_dark, skin, belly = (250, 210, 56), (206, 156, 34), (110, 168, 84), (206, 222, 150)
@@ -149,7 +149,7 @@ def tadbury(pose):
     return turned(s, pose)
 
 
-def quillon(pose):
+def notebook_strategist(pose):
     """An owl who runs a library: round head with two tufts, amber eyes, a tan blazer, a red tie, a fat ledger under one
     wing."""
     tan, tan_dark, red, feather, dark = (206, 168, 112), (160, 122, 76), (206, 48, 52), (132, 96, 72), (92, 66, 54)
@@ -187,7 +187,7 @@ def quillon(pose):
     return turned(s, pose)
 
 
-def bramley(pose):
+def monster_trainer(pose):
     """A beaver ranger: a red knitted cap with a bobble, a blue padded vest, a flat tail, big teeth, striped capsules on
     a shoulder belt."""
     fur, fur_dark, red, red_dark = (166, 110, 70), (120, 76, 50), (222, 50, 48), (160, 32, 40)
@@ -229,7 +229,7 @@ def bramley(pose):
     return turned(s, pose)
 
 
-def wick(pose):
+def shadow_vigilante(pose):
     """A lamplighter whose head is a street lamp: a black iron frame around yellow glass, a little roof with a knob, a
     long charcoal raincoat and a black scarf that flies behind."""
     coal, coal_dark, black, yellow = (78, 80, 94), (54, 54, 68), (34, 32, 42), (255, 212, 64)
@@ -267,7 +267,7 @@ def wick(pose):
     return turned(s, pose)
 
 
-def squeakbeard(pose):
+def rubber_pirate(pose):
     """A rubber duck captain: shiny yellow, a fat orange bill, a red coat with brass buttons, a blue two-cornered hat with
     an anchor pin, a beard of soap foam."""
     yellow, shade, shine, orange = (255, 212, 52), (222, 164, 34), (255, 244, 170), (246, 134, 44)
@@ -394,7 +394,7 @@ def effects():
             cell.line(points, min(rx, ry) * 0.22, lime, 1)
         cell.oval(x, y, rx * 0.22, ry * 0.22, mint)
 
-    # Professor Woolsey
+    # Portal Scientist
     bolts = []
     for shift in (0, 3):
         cell = Cell(39, 19)
@@ -451,7 +451,7 @@ def effects():
         pictures.append(cell.finished(0))
     save("fx-beam", pictures)
 
-    # Tadbury
+    # Crystal Chemist
     blue, azure, ice = (46, 146, 255), (24, 92, 206), (190, 234, 255)
     pictures = []
     for quarter in range(4):
@@ -549,7 +549,7 @@ def effects():
         pictures.append(cell.finished())
     save("fx-turret", pictures)
 
-    # Quillon
+    # Notebook Strategist
     shadow, violet, dusk = (38, 28, 58), (92, 66, 150), (150, 118, 214)
     pictures = []
     for phase in range(4):                                                           # the wave of ink around him
@@ -661,7 +661,7 @@ def effects():
         pictures.append(cell.finished(0))
     save("fx-blot", pictures)
 
-    # Bramley
+    # Monster Trainer
     red, cream = (222, 50, 48), (250, 244, 232)
     pictures = []
     for quarter in range(4):
@@ -775,7 +775,7 @@ def effects():
         pictures.append(cell.finished(1.2))
     save("fx-walrus", pictures)
 
-    # Wick
+    # Shadow Vigilante
     amber, lamp, night = (255, 212, 64), (255, 244, 176), (46, 44, 58)
     pictures = []
     for quarter in range(4):
@@ -818,7 +818,7 @@ def effects():
         pictures.append(cell.finished(0.8))
     save("fx-cape", pictures)
 
-    # Squeakbeard
+    # Rubber Pirate
     duck, shade, shine, bill = (255, 212, 52), (222, 164, 34), (255, 244, 170), (246, 134, 44)
     pictures = []
     for third in (1, 2, 3):
@@ -902,5 +902,5 @@ def effects():
     save("fx-fist", pictures)
 
 
-FIGHTERS = {"portal-scientist": woolsey, "jack-box": jack, "crystal-chemist": tadbury, "notebook-strategist": quillon,
-            "monster-trainer": bramley, "shadow-vigilante": wick, "rubber-pirate": squeakbeard}
+FIGHTERS = {"portal-scientist": portal_scientist, "jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
+            "monster-trainer": monster_trainer, "shadow-vigilante": shadow_vigilante, "rubber-pirate": rubber_pirate}

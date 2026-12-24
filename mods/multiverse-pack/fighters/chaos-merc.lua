@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Cockspur, a rooster who fights for whoever pays in corn. Heals fast, never stands still.
+-- Chaos Merc, a rooster who fights for whoever pays in corn. Heals fast, never stands still.
 return {
-    name = "Cockspur",
+    name = "Chaos Merc",
     size = "standard",
     haste = 1.35,
     speed = {walk = 5.4, run = 11.5, jump = 17, dash = 11, dash_far = 17},

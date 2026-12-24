@@ -97,7 +97,10 @@ local function previous_fighter(state, slot) slot.fighter = catalog.step(state.f
 local function draw_fighter(state, slot, col, row, color)
     local fighter = state.fighters[slot.fighter]
     image(state, fighter and fighter.portrait or "pe/rface", col + 147, row + 94)
-    slot_text(state, fighter and fighter.name or " Random", col, row, color, row + 241)
+    local name = fighter and fighter.name or " Random"
+    -- A mod's longer name is centered below the picture, or it would run out of the area to the right.
+    if #name > 11 and not i18n.active() then text(state, name, col + 207, row + 241, color, nil, "center")
+    else slot_text(state, name, col, row, color, row + 241) end
 end
 local function draw_team(state, slot, col, row, color)
     if slot.team == constants.teams.independent then slot_text(state, "Independent", col, row, color, row + 263, 167)

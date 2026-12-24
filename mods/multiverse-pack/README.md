@@ -1,14 +1,15 @@
 # Fighter pack
 
 One mod for the whole roster. Every fighter is one config file and one packed sprite sheet; the moves come from a shared
-library. Turn it on in the browser under **Mods**, or start with `--mod mods/multiverse-pack`. In the character picker the
-pack comes last. With no other mod on, press left from Random: once for Loam, 2 Clangor, 3 Wick, 4 Squeakbeard,
-5 Woolsey, 6 Quillon, 7 Bramley, 8 Tadbury, 9 Cockspur, 10 Blip. On a touch screen a grid of all faces opens instead: tap a
-face to mark it, tap it again (or **Choose**) to take it, swipe or press **Page** for more.
+library. Turn it on in the browser under **Mods**, or start with `--mod mods/multiverse-pack`. In the character picker
+the pack comes last. With no other mod on, press left from Random: once for Titan Shifter, 2 Storm God, 3 Shadow
+Vigilante, 4 Rubber Pirate, 5 Portal Scientist, 6 Notebook Strategist, 7 Monster Trainer, 8 Crystal Chemist, 9 Chaos
+Merc, 10 Alien Experiment. On a touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or
+**Choose**) to take it, swipe or press **Page** for more.
 
 ## The fighters so far
 
-**Clangor** (`storm-god`), a silver church bell that walks and carries its own mallet. 650 HP, heavy hits, medium speed.
+**Storm God** (`storm-god`), a silver church bell that walks and carries its own mallet. 650 HP, heavy hits, medium speed.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -18,7 +19,7 @@ face to mark it, tap it again (or **Choose**) to take it, swipe or press **Page*
 | Sky Lightning | Defend, up, Attack | 80 | Strikes up to three enemies nearby |
 | Storm Overdrive | Defend, Jump, Attack | 120 | 8 seconds of faster attacks and an aura that zaps whoever touches it |
 
-**Cockspur** (`chaos-merc`), a rooster for hire with a sabre. Quick attacks, and red health heals very fast.
+**Chaos Merc** (`chaos-merc`), a rooster for hire with a sabre. Quick attacks, and red health heals very fast.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -28,7 +29,7 @@ face to mark it, tap it again (or **Choose**) to take it, swipe or press **Page*
 | Rising Slash | Defend, up, Attack | 40 | Uppercut that launches high |
 | Grenade Toss | Defend, Jump, Attack | 75 | Three grenades that hop and go off one after the other |
 
-**Loam** (`titan-shifter`), a clay gardener with two sickles. The fastest on the ground after Blip, 450 HP.
+**Titan Shifter** (`titan-shifter`), a clay gardener with two sickles. The fastest on the ground after Alien Experiment, 450 HP.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -40,7 +41,7 @@ face to mark it, tap it again (or **Choose**) to take it, swipe or press **Page*
 The giant takes 40 percent of the damage, does not flinch and hits more than twice as hard. His own moves are **Roar**
 (Defend, up, Attack), a wave all around him, and **Kiln Charge** (Defend, forward, Jump).
 
-**Blip** (`alien-experiment`), a small blue blob with one eye. 420 HP, hard to hit, and no two of its jumps are the same.
+**Alien Experiment** (`alien-experiment`), a small blue blob with one eye. 420 HP, hard to hit, and no two of its jumps are the same.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -50,7 +51,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Wild Chomp | Defend, up, Attack | 30 | Short leaping bite that throws far |
 | Manic Pounce | Defend, up, Jump | 45 | Comes down on an enemy up to 420 pixels away |
 
-**Woolsey** (`portal-scientist`), an alpaca professor in a lab coat. Quirky up close, better at a distance.
+**Portal Scientist** (`portal-scientist`), an alpaca professor in a lab coat. Quirky up close, better at a distance.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -58,9 +59,9 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Portal Blink | Defend, forward, Jump | 45 | Through a green portal, out behind the nearest enemy with a kick |
 | Helper Box | Defend, down, Attack | 80 | A blue jack-in-the-box fights at his side for 10 seconds or until it was hit 4 times |
 | Portal Drop | Defend, up, Attack | 60 | An anvil falls out of a portal above the nearest enemy |
-| Flask or Cannon | Defend, Jump, Attack | 0 or 200 | Below 80 percent MP he drinks and gets 200 MP; from 80 percent on he fires a wide green beam |
+| Flask / Portal Cannon | Defend, Jump, Attack | 0 or 200 | Below 80 percent MP he drinks and gets 200 MP; from 80 percent on he fires a wide green beam |
 
-**Tadbury** (`crystal-chemist`), a toad in a yellow hazard suit. Slow, with a good guard; owns the ground around him.
+**Crystal Chemist** (`crystal-chemist`), a toad in a yellow hazard suit. Slow, with a good guard; owns the ground around him.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -70,7 +71,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Frisbee Disc | Defend, up, Attack | 25 | A fast disc diagonally upwards |
 | Auto-Turret | Defend, Jump, Attack | 110 | Sweeps the lane with quick fire for 6 seconds. One hit from an enemy breaks it |
 
-**Quillon** (`notebook-strategist`), an owl with a ledger. 400 HP and weak punches, but hard to catch.
+**Notebook Strategist** (`notebook-strategist`), an owl with a ledger. 400 HP and weak punches, but hard to catch.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -78,9 +79,9 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Tactical Sidestep | Defend, forward, Jump | 15 | A quick dash in which nothing can hit him |
 | Apple Toss | Defend, down, Attack | 20 | Stuns for a moment, and gives 45 MP back if it hits |
 | Repel Aura | Defend, up, Attack | 40 | A wave of ink that throws everyone close away |
-| Final Entry | Defend, Jump, Attack | 200 | Writes for 2.5 seconds; any hit stops him. Then the nearest enemy clutches his chest and takes 180 damage that no guard stops. Below 35 percent health it is the end |
+| Channeled Judgment | Defend, Jump, Attack | 200 | Writes for 2.5 seconds; any hit stops him. Then the nearest enemy clutches his chest and takes 180 damage that no guard stops. Below 35 percent health it is the end |
 
-**Bramley** (`monster-trainer`), a beaver ranger with a red cap. Quick, and every special is a creature out of a striped capsule.
+**Monster Trainer** (`monster-trainer`), a beaver ranger with a red cap. Quick, and every special is a creature out of a striped capsule.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -90,7 +91,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Vine Whip | Defend, up, Attack | 40 | Green vines shoot up and launch whoever is above them |
 | Giant Sky Drop | Defend, Jump, Attack | 160 | A sleeping walrus falls on the nearest enemy and everyone around him |
 
-**Wick** (`shadow-vigilante`), a lamplighter with a lamp for a head. Fast, crisp punches and the best guard of the pack.
+**Shadow Vigilante** (`shadow-vigilante`), a lamplighter with a lamp for a head. Fast, crisp punches and the best guard of the pack.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -100,7 +101,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Shock Uppercut | Defend, up, Attack | 40 | Rising punch that stuns, or knocks down whoever is in the air |
 | Cape Swoop | Defend, up, Jump | 40 | High leap, then a diving kick aimed at the nearest enemy ahead |
 
-**Squeakbeard** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
+**Rubber Pirate** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

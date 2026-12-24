@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Professor Woolsey, an alpaca in a lab coat who folds space between one cup of tea and the next. Keeps his distance.
+-- Portal Scientist, an alpaca in a lab coat who folds space between one cup of tea and the next. Keeps his distance.
 return {
-    name = "Woolsey",
+    name = "Portal Scientist",
     size = "standard",
     speed = {walk = 5, run = 10, jump = 16.3, dash = 10, dash_far = 16},
     moves = {
@@ -19,7 +19,7 @@ return {
             sprite = {file = "fx-anvil", w = 59, h = 49, rows = 1}, gate = {file = "fx-hole", w = 99, h = 39, rows = 4},
             shock = {damage = 70, push = 8, lift = -8, depth = 24, width = 74, sound = "fx-clank",
                 sprite = {file = "fx-dust", w = 119, h = 49, rows = 4}}},
-        {keys = "ja", kind = "by_mp", name = "Flask or Cannon", below = 0.8,
+        {keys = "ja", kind = "by_mp", name = "Flask / Portal Cannon", below = 0.8,
             low = {kind = "drink", name = "Fizzy Flask", gain = 200, gulps = 4},
             high = {kind = "reach", name = "Portal Cannon", mp = 200, damage = 22, push = 3, fall = 1, guard = 60, depth = 30,
                 hold = 9, every = 9, windup = 7, recover = 6, height = 34, start = 20, stretch = "cast", sound = "fx-beam",

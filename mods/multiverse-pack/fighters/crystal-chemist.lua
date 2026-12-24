@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Tadbury, a toad in a yellow hazmat suit who grows blue crystals that should not be dropped. Slow; the ground around
+-- Crystal Chemist, a toad in a yellow hazmat suit who grows blue crystals that should not be dropped. Slow; the ground around
 -- him is not a place to stand.
 return {
-    name = "Tadbury",
+    name = "Crystal Chemist",
     size = "standard",
     guard = 40,
     speed = {walk = 4.4, run = 8.8, jump = 15.6, dash = 9.5, dash_far = 14},

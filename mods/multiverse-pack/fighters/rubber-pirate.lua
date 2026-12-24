@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Squeakbeard, a rubber duck gone to sea. Everything on him stretches, and everything snaps back.
+-- Rubber Pirate, a rubber duck gone to sea. Everything on him stretches, and everything snaps back.
 return {
-    name = "Squeakbeard",
+    name = "Rubber Pirate",
     size = "standard",
     haste = 1.15,
     melee_reach = 1.45,

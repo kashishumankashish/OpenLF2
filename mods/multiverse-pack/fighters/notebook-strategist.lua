@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Quillon, an owl who keeps the ledgers of the night library. Frail, but what he writes down tends to happen.
+-- Notebook Strategist, an owl who keeps the ledgers of the night library. Frail, but what he writes down tends to happen.
 local ink = {file = "fx-ink", w = 219, h = 79, rows = 4}
 return {
-    name = "Quillon",
+    name = "Notebook Strategist",
     size = "standard",
     hp = 400,
     power = 0.7,
@@ -24,7 +24,7 @@ return {
                 sprite = {file = "fx-apple", w = 21, h = 21, rows = 3}}},
         {keys = "Ua", kind = "blast", name = "Repel Aura", mp = 40, windup = 2, recover = 7, damage = 28, push = 17, lift = -6,
             depth = 34, sound = "fx-boom", sprite = ink},
-        {keys = "ja", kind = "channel", name = "Final Entry", mp = 200, seconds = 2.5, range = 800, damage = 180, finish_below = 0.35,
+        {keys = "ja", kind = "channel", name = "Channeled Judgment", mp = 200, seconds = 2.5, range = 800, damage = 180, finish_below = 0.35,
             sprite = {file = "fx-quill", w = 39, h = 49, rows = 4}, aura = {file = "fx-pages", w = 99, h = 89, rows = 4},
             blow = {push = 4, lift = -8, sound = "fx-thunder", sprite = {file = "fx-blot", w = 99, h = 99, rows = 4}}},
     },

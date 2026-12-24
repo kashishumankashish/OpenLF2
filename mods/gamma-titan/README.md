@@ -1,4 +1,4 @@
-# Oxbarrow (gamma-titan)
+# Gamma Titan (gamma-titan)
 
 A huge, slow bruiser in 100 x 100 cells (record id 63). Turn the mod on in the browser under **Mods**, or start with
 `--mod mods/gamma-titan`. In the character picker he comes last: press left once from Random.

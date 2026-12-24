@@ -10,7 +10,7 @@ local i18n = require("base/i18n/i18n")
 local grid = {}
 
 local columns, rows = 6, 3
-local cell_width, cell_height = 100, 80
+local cell_width, cell_height = 100, 86
 local left, top, header, footer = 97, 4, 22, 46
 local width, height = columns * cell_width, header + rows * cell_height + footer
 local per_page = columns * rows
@@ -135,7 +135,12 @@ function grid.draw(state, context, fighter)
             context.fill(x + 29, y + 7, 42, 47, 0, 0, 0)
             if entry.picture then context.image(entry.picture, x + 30, y + 8, false)
             else font.gdi(context, "?", x + 50, y + 24, nil, nil, "center") end
-            font.gdi(context, entry.name, x + 50, y + 58, marked and 0xffffff or 0xc8d0f0, nil, "center")
+            local color = marked and 0xffffff or 0xc8d0f0
+            local first, rest = entry.name:match("^(%S+)%s+(.+)$")
+            if first and font.gdi_width(entry.name) > cell_width - 8 then -- a long name takes two lines
+                font.gdi(context, first, x + 50, y + 54, color, nil, "center")
+                font.gdi(context, rest, x + 50, y + 66, color, nil, "center")
+            else font.gdi(context, entry.name, x + 50, y + 60, color, nil, "center") end
         end
     end
     local y = top + header + rows * cell_height + 4

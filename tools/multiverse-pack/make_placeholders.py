@@ -135,7 +135,7 @@ def with_angles(joints, pose):
     return joints
 
 
-def clangor(pose):
+def storm_god(pose):
     """A walking church bell: silver, a red sash and tassel, two blue lamps for eyes under the rim of a cap, a ringer's
     mallet in its hand."""
     silver, shade, shine, red, red_dark = (196, 204, 218), (142, 152, 172), (236, 242, 250), (206, 48, 52), (146, 30, 42)
@@ -166,7 +166,7 @@ def clangor(pose):
     return turned(s, pose)
 
 
-def cockspur(pose):
+def chaos_merc(pose):
     """A rooster for hire: red feathers, a black waistcoat, a fan of black tail plumes, a sabre and a brass flintlock."""
     red, red_dark, black, black_soft = (212, 50, 44), (150, 30, 36), (40, 36, 46), (74, 68, 84)
     beak, white, steel, brass = (244, 178, 62), (248, 246, 240), (206, 212, 224), (214, 164, 70)
@@ -208,7 +208,7 @@ def cockspur(pose):
     return turned(s, pose)
 
 
-def loam(pose, baked=False):
+def titan_shifter(pose, baked=False):
     """A clay figure in a leaf cape with a sprout on its flowerpot head and two sickles. Baked by lightning it is a
     cracked, flesh-coloured hulk with a kiln in its belly, and the plant in the pot is all dark roots."""
     tan, tan_dark, green, green_dark = (206, 172, 124), (160, 126, 88), (98, 150, 74), (62, 104, 56)
@@ -285,7 +285,7 @@ def loam(pose, baked=False):
     return turned(s, pose)
 
 
-def blip(pose, arms=2):
+def alien_experiment(pose, arms=2):
     """A blue blob on two stubby feet: a pear-shaped body with a teal belly, one eye on a stalk, a curled striped tail and
     pincers. In the poses with both arms up it lets the second pair out."""
     blue, blue_dark, teal, white, pink = (46, 146, 255), (28, 94, 194), (74, 226, 212), (250, 250, 246), (255, 132, 190)
@@ -648,11 +648,11 @@ def sounds():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    pack(write_strips("storm-god", clangor), "--fighter", "storm-god")
-    pack(write_strips("chaos-merc", cockspur), "--fighter", "chaos-merc")
-    pack(write_strips("titan-shifter", loam), "--fighter", "titan-shifter")
-    pack(write_strips("titan-shifter-giant", lambda pose: loam(pose, True)), "--fighter", "titan-shifter", "--form", "giant")
-    pack(write_strips("alien-experiment", lambda pose: blip(pose, 4 if pose is POSES[15] else 2)), "--fighter", "alien-experiment")
+    pack(write_strips("storm-god", storm_god), "--fighter", "storm-god")
+    pack(write_strips("chaos-merc", chaos_merc), "--fighter", "chaos-merc")
+    pack(write_strips("titan-shifter", titan_shifter), "--fighter", "titan-shifter")
+    pack(write_strips("titan-shifter-giant", lambda pose: titan_shifter(pose, True)), "--fighter", "titan-shifter", "--form", "giant")
+    pack(write_strips("alien-experiment", lambda pose: alien_experiment(pose, 4 if pose is POSES[15] else 2)), "--fighter", "alien-experiment")
     effects()
     more_effects()
     sounds()

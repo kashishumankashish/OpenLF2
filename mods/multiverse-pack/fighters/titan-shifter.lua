@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Loam, a clay gardener with two sickles. Lightning bakes him into something much larger.
+-- Titan Shifter, a clay gardener with two sickles. Lightning bakes him into something much larger.
 return {
-    name = "Loam",
+    name = "Titan Shifter",
     size = "standard",
     haste = 1.2,
     hp = 450,

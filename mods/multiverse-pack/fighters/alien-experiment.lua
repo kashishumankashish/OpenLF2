@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Blip, a blue blob with one eye that got out of a laboratory. Small, quick, and never where you expect him.
+-- Alien Experiment, a blue blob with one eye that got out of a laboratory. Small, quick, and never where you expect him.
 return {
-    name = "Blip",
+    name = "Alien Experiment",
     size = "small",
     haste = 1.4,
     erratic = 0.25,
