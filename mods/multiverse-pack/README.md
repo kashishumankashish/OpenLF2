@@ -299,6 +299,8 @@ without the original game files.
 
 - Played by the computer, fighters choose their special moves by distance, MP and what the enemy is doing
   (`lib/tactics.lua`); they do not plan combos.
+- `sheet = "full"` gives a fighter 70 cells (`lib/full.lua`): name the cells 40 to 52 under `cells`, and copy
+  `layouts/hellfire-rider.json` to `layouts/my-hero.json` for the packers.
 - With 16 cells several common moves share a picture; the timing and hit areas are still their own.
 - Clouds also swallow shots that can be hit.
 - Adding a fighter changes the ids of the others, so recordings and network games need the same pack on both sides.

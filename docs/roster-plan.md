@@ -14,4 +14,5 @@ The roster is complete: 19 fighters of our own, all original characters, all in 
 | Hellfire Rider, Feral Claws, Star Sentinel | Long-reach bruiser, rushdown, defender |
 | Wand Duelist, Mystic Sorcerer, Chaos Mage | Spellcaster, control, area damage |
 
-A new fighter is a config file, a 16-cell sheet and shared moves.
+A new fighter is a config file, a 16-cell sheet and shared moves. Hellfire Rider is the first of them with 70 cells
+(`sheet = "full"`).

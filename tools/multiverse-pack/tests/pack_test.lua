@@ -345,6 +345,27 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
+test("Hellfire Rider's 70 cells: the config and the packers' layout agree, and every cell is shown somewhere", function()
+    local owner, settings = {}, config("hellfire-rider")
+    for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/hellfire-rider.json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
+        for cell in list:gmatch("%d+") do
+            assert(not owner[tonumber(cell)], cell .. " is in two groups")
+            owner[tonumber(cell)] = name
+        end
+    end
+    for cell = 0, 69 do assert(owner[cell], "no group has cell " .. cell) end
+    local _, me = begin("hellfire-rider", {})
+    local sheet = me.record.data.sheets[1]
+    assert(sheet.columns == 10 and sheet.rows == 7)
+    local shown = {}
+    for index, frame in pairs(me.record.data.frames) do
+        assert(frame.picture >= -1 and frame.picture < 70, index)
+        shown[frame.picture] = true
+    end
+    for cell = 0, 69 do assert(shown[cell], "nothing shows cell " .. cell) end
+    for name, cell in pairs(settings.cells) do assert(cell >= 40 and cell <= 52, name) end
+end)
+
 test("the two floating fighters glide in one picture", function()
     for _, name in ipairs({"mystic-sorcerer", "chaos-mage"}) do
         local _, me = begin(name, {})

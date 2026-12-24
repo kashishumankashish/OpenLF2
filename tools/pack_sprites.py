@@ -10,6 +10,9 @@ For a fighter of mods/multiverse-pack: four strips of four sprites, move.png, ac
     That writes his sheet and portraits, and a config to start from if fighters/my-hero.lua does not exist yet. Then he
     is playable. Another form of him, such as a giant: --fighter my-hero --form giant. LEAN below lists the 16 cells.
 
+A fighter of the pack with a file in mods/multiverse-pack/layouts/, such as hellfire-rider, has 70 cells instead: name the
+strips after the groups or cells in that file.
+
 For a fighter with his own layout (reads its sprites_layout.json, keeps the present picture of every cell you have no strip for):
 
     python3 tools/pack_sprites.py my-strips --mod mods/multiverse-pack/crafted/arc-striker
@@ -59,6 +62,7 @@ LEAN = {"columns": 4, "rows": 4, "measure": 0, "groups": [
      "anchor": ["feet", "body", "body", "feet"]},
 ]}
 PACK = Path("mods/multiverse-pack")
+LAYOUTS = "layouts"       # in there: <fighter>.json for a fighter of the pack with more than the 16 cells
 STARTER = """-- {name}
 return {{
     name = "{title}",
@@ -110,6 +114,9 @@ LAYOUT_POSES = {
     "web-shot": ("guard", "cast"), "web-zip-start": ("crouch",), "web-zip": ("dash",), "web-yank": ("cast",),
     "web-swing-start": ("crouch",), "web-swing": ("jump",), "rising-uppercut-start": ("crouch",),
     "rising-uppercut": ("rise",),
+    # Hellfire Rider
+    "sausage-lash": ("guard", "cast"), "trolley-start": ("crouch",), "trolley": ("crouch",),
+    "grease-fire": ("rise", "punch"), "lasso": ("rise", "power"), "pressure-cooker": ("guard", "power"),
 }
 # Kinds of moves whose effect stands on the ground; the others are measured from their middle.
 STANDING_EFFECTS = {"assist", "blast", "drop", "hazard", "leap", "strikes", "transform", "turret"}
@@ -581,6 +588,8 @@ def pack(args):
             sys.exit(f"--scale {text}: write it like run=1.15")
         factors[match[1].lower()] = float(match[2])
 
+    own_layout = args.fighter and args.pack / LAYOUTS / f"{args.fighter}{'-' + args.form if args.form else ''}.json"
+    own_layout = own_layout if own_layout and own_layout.is_file() else None
     strips, portrait = [], None
     for path in sorted((p for p in args.strips.iterdir() if p.suffix.lower() == ".png"), key=natural):
         name, _, count = path.stem.lower().replace(" ", "-").partition("@")
@@ -609,7 +618,7 @@ def pack(args):
             portrait = pixels
             continue
         gap = args.gap or max(1, round(height / 100))
-        lean = (args.fighter or args.lean) and not args.raw
+        lean = (args.fighter or args.lean) and not args.raw and not own_layout
         if lean and not count:
             # Four sprites are certain here, so a strip whose sprites touch can be cut without being told.
             quiet = len(notes)
@@ -632,9 +641,11 @@ def pack(args):
     layout, grid = {}, args.cell or preset_cell or GRID
     layout_path = args.layout or (args.mod / "sprites_layout.json" if args.mod else None)
     if args.fighter or args.lean:
-        layout = LEAN
+        layout = json.loads(own_layout.read_text(encoding="utf-8")) if own_layout else LEAN
+        if own_layout and tuple(layout["cell"]) != preset_cell:
+            sys.exit(f"{own_layout}: \"cell\" must be {list(preset_cell)} for a fighter of the size {args.size}")
         columns, rows = layout["columns"], layout["rows"]
-        placed = place_raw(strips, layout, columns * rows, LEAN_POSES) if args.raw else \
+        placed = place_raw(strips, layout, columns * rows, LAYOUT_POSES if own_layout else LEAN_POSES) if args.raw else \
             place_by_layout(strips, layout, columns * rows)
     elif layout_path:
         layout = json.loads(layout_path.read_text(encoding="utf-8"))

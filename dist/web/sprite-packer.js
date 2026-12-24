@@ -47,7 +47,10 @@ const spritePacker = (() => {
     'leap-start': ['crouch'], 'leap': ['rise', 'jump'], 'leap-landing': ['crouch'], 'ground-pound': ['power', 'crouch'],
     // Web Slinger
     'web-shot': ['guard', 'cast'], 'web-zip-start': ['crouch'], 'web-zip': ['dash'], 'web-yank': ['cast'],
-    'web-swing-start': ['crouch'], 'web-swing': ['jump'], 'rising-uppercut-start': ['crouch'], 'rising-uppercut': ['rise']
+    'web-swing-start': ['crouch'], 'web-swing': ['jump'], 'rising-uppercut-start': ['crouch'], 'rising-uppercut': ['rise'],
+    // Hellfire Rider
+    'sausage-lash': ['guard', 'cast'], 'trolley-start': ['crouch'], 'trolley': ['crouch'], 'grease-fire': ['rise', 'punch'],
+    'lasso': ['rise', 'power'], 'pressure-cooker': ['guard', 'power']
   };
   // Kinds of moves whose effect stands on the ground; the others are measured from their middle.
   const STANDING_EFFECTS = new Set(['assist', 'blast', 'drop', 'hazard', 'leap', 'strikes', 'transform', 'turret']);

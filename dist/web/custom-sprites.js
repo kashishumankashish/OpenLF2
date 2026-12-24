@@ -95,6 +95,8 @@ const customSprites = host => {
       const text = readText(fighter.config);
       target.size = spritePacker.configSize(text, fighter.form);
       if (!spritePacker.SIZES[target.size]) throw new Error(`${fighter.id} has the unknown size "${target.size}"`);
+      const layout = `${PACK}/layouts/${fighter.id}.json`; // only fighters with more than the 16 cells have one
+      if (exists(layout)) target.layout = JSON.parse(readText(layout));
       const effect = spritePacker.configEffect(text, fighter.form);
       if (effect) {
         const {cell, columns, rows, stands} = effect;

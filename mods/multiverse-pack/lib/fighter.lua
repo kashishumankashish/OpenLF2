@@ -2,11 +2,12 @@
 -- Copyright (c) 2026 OpenLF2 contributors
 
 -- Builds a fighter's record from its config: the common moves (walking, punches, falling, holding ...) of a fighter in
--- the player's own game files, shown with the 16 cells, and the special moves the config lists.
+-- the player's own game files, shown with the 16 cells (or the 70 of lib/full.lua), and the special moves the config lists.
 local block = require("multiverse-pack/lib/block")
 local data = require("multiverse-pack/lib/data")
 local erratic = require("multiverse-pack/lib/erratic")
 local float = require("multiverse-pack/lib/float")
+local full = require("multiverse-pack/lib/full")
 local haste = require("multiverse-pack/lib/haste")
 local lean = require("multiverse-pack/lib/lean")
 local moves = require("multiverse-pack/lib/moves")
@@ -56,9 +57,9 @@ local function resize(frame, center, scale, power, longer)
     frame.center_x, frame.center_y = center[1], center[2]
 end
 
-local function common_frame(index, original, center, scale, power, longer)
+local function common_frame(index, original, layout, center, scale, power, longer)
     local frame = data.copy(original)
-    frame.picture = lean.common[index] or 0
+    frame.picture = layout.common[index] or 0
     frame.hits = data.copy(original.hits)
     for _, field in ipairs(combo_fields) do frame.hits[field] = 0 end
     for _, field in ipairs({"a", "d", "j"}) do
@@ -82,7 +83,7 @@ local upward = {jump = true, dash = true, roll = true}
 -- What the move builders use.
 local kit_methods = {}
 
--- Adds frames for a move. Besides the fields of data.frame: `cell` (name in lib/lean.lua), `invisible` (no picture
+-- Adds frames for a move. Besides the fields of data.frame: `cell` (name in lib/lean.lua or lib/full.lua), `invisible` (no picture
 -- and nothing can hit him), `unseen` (no picture), `untouched` (nothing can hit him).
 function kit_methods:frames(list)
     local prepared = {}
@@ -93,7 +94,7 @@ function kit_methods:frames(list)
         frame.center = self.center
         if fields.invisible then frame.picture = -1
         else
-            frame.picture = fields.unseen and -1 or lean.cell(fields.cell)
+            frame.picture = fields.unseen and -1 or self.layout.cell(fields.cell)
             frame.body = not fields.untouched and (fields.body or {-17 * self.scale, -63 * self.scale, 34 * self.scale, 62 * self.scale}) or nil
         end
         prepared[index] = frame
@@ -135,8 +136,10 @@ end
 function fighter.build(registry, common, config, options)
     local size = assert(lean.sizes[config.size or "standard"],
         options.name .. ': size is "small", "standard" or "giant"')
+    assert(config.sheet == nil or config.sheet == "full", options.name .. ': sheet is "full" or left out')
+    local layout = config.sheet == "full" and full.layout(config.cells, options.name) or lean
     local center = {math.floor(size.cell / 2), size.cell}
-    local kit = {registry = registry, name = options.name, owner = options.owner, scale = size.scale,
+    local kit = {registry = registry, layout = layout, name = options.name, owner = options.owner, scale = size.scale,
         lift = size.scale * lean.lift, plans = {}, center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
     -- Copied, since modules of the game have no metatables.
     for name, method in pairs(kit_methods) do kit[name] = method end
@@ -144,8 +147,8 @@ function fighter.build(registry, common, config, options)
     local result = data.copy(common)
     result.name, result.head = options.title, data.asset(options.owner .. "-face", "bmp")
     result.small = data.asset(options.owner .. "-small", "bmp")
-    result.sheets = {data.sheet({file = options.sheet, w = size.cell, h = size.cell, columns = lean.columns,
-        rows = lean.rows})}
+    result.sheets = {data.sheet({file = options.sheet, w = size.cell, h = size.cell, columns = layout.columns,
+        rows = layout.rows})}
     result.max_hp, result.guard_limit = options.max_hp, config.guard
     result.movement = data.copy(common.movement)
     for name, value in pairs(config.speed or {}) do
@@ -182,11 +185,11 @@ function fighter.build(registry, common, config, options)
     result.frames = {}
     for index, frame in pairs(common.frames) do
         if index < data.first_own_frame then
-            result.frames[index] = common_frame(index, frame, center, size.scale, config.power or 1,
+            result.frames[index] = common_frame(index, frame, layout, center, size.scale, config.power or 1,
                 config.melee_reach or 1)
         end
     end
-    if config.float then float.frames(result.frames, config.float) end
+    if config.float then float.frames(result.frames, config.float, layout.cells.run) end
     for index, frame in pairs(kit.own) do result.frames[index] = frame end
     result.frames[data.removed_frame] = data.frame({state = 9998, next = data.removed_frame, picture = -1})
     for _, index in ipairs(special_frames) do

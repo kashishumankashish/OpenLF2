@@ -10,6 +10,7 @@ import math
 
 import numpy as np
 
+import full_poses
 from make_placeholders import INK, body, hands, legs, pack, point, turned, with_angles, write_strips
 from newcomers import SILVER, STEEL, WHITE, Cell, along, curve, save
 
@@ -706,7 +707,8 @@ FIGHTERS = {"hellfire-rider": hellfire_rider, "feral-claws": feral_claws, "star-
 
 def make():
     for name, draw in FIGHTERS.items():
-        pack(write_strips(name, draw), "--fighter", name)
+        write = full_poses.write_strips if name == "hellfire-rider" else write_strips
+        pack(write(name, draw), "--fighter", name)
     effects()
 
 
