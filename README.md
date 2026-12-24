@@ -22,6 +22,8 @@ with the original game.
 - An on-screen gamepad for touch devices
 - An options page: upscaling filter (including an xBRZ-style shader), fullscreen toggle,
   FPS counter, controller/phone rumble, and an "unlock hidden characters" switch
+- Special moves also work with the direction first: hold (or tap) a direction, then press Defend and
+  Attack or Jump quickly. The original order still works
 - Optional smooth motion: fighters, objects and backgrounds are drawn between the game's
   30 frames per second at the display's refresh rate (vsync, also above 60 fps; the browser's
   animation frames on the web). The game logic keeps its original frame rate

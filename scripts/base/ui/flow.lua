@@ -17,6 +17,7 @@ local unlock = require("base/game/unlock")
 local control = require("base/game/control")
 local user_options = require("base/game/options")
 local touch_gamepad = require("base/ui/touch_gamepad")
+local combo_assist = require("base/ui/combo_assist")
 local quit_dialog = require("base/ui/quit_dialog")
 local flow = {}
 local function screen_module(name)
@@ -393,6 +394,20 @@ function flow.update(state, raw, context)
     end
     for _, letter in ipairs({"u", "d", "l", "r", "c", "b", "f"}) do
         if touched:find(letter, 1, true) and not input[0]:find(letter, 1, true) then input[0] = input[0] .. letter end
+    end
+    -- Special moves with the direction pressed first, for the players at this machine. While a network frame waits
+    -- for the peer, its keys are already sent.
+    if mode ~= "match" then
+        state.combo_assist = nil
+    elseif not (state.session and state.session.pending) then
+        state.combo_assist = state.combo_assist or {}
+        local first = state.session and not state.session.host and 4 or 0
+        for slot = 0, 3 do
+            local player = state.combo_assist[slot] or combo_assist.create()
+            state.combo_assist[slot] = player
+            local item = state.match.match.items[first + slot]
+            input[slot] = combo_assist.update(player, input[slot], function(hit, now) return control.has_move(item, hit, now) end)
+        end
     end
     local local_keys = input.keys
     if state.session then

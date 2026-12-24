@@ -105,6 +105,13 @@ function control.chord_available(value, chord)
     end
     return chord == "daj" and value.twin == fusion_merged
 end
+-- Whether `value`'s fighter has the move named by a frame's hit field ("Fa", "Uj", "ja" ...) from its current frame
+-- or from its defend stance (`now`: only from its current frame).
+function control.has_move(value, hit, now)
+    if not value or not value.human or value.weapon == record_kinds.heavy_item then return false end
+    if value.record.frame(value.frame).hits[hit] ~= 0 then return true end
+    return not now and value.record.frame(character_frames.defend).hits[hit] ~= 0
+end
 local completed_sequence = constants.combo_states.complete
 local function recognize(match, value, index)
     local spec = sequences[index]
