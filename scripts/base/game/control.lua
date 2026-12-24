@@ -112,6 +112,25 @@ function control.has_move(value, hit, now)
     if value.record.frame(value.frame).hits[hit] ~= 0 then return true end
     return not now and value.record.frame(character_frames.defend).hits[hit] ~= 0
 end
+-- Whether a special move that has just started left other sequences half done. Starting it clears the key presses, so
+-- the sequences after it in the list never see the last keys, and would swallow the next Defend. Without that they all
+-- wait together: every one for its second key, or for the last key both sequences of one direction or Defend, Jump.
+function control.has_leftover(value)
+    if not value or not value.human then return false end
+    local states = value.sequences
+    local waiting, seconds = 0, 0
+    for index = combo_right_attack, combo_jump_attack do
+        if states[index] == constants.combo_states.complete then return false end
+        if states[index] == sequence_defend_pressed then waiting = waiting + 1 end
+        if states[index] == sequence_second_pressed then seconds = seconds + 1 end
+    end
+    if waiting > 0 then return waiting < combo_jump_attack end
+    if seconds == 0 or states[combo_jump_attack] == sequence_second_pressed then return false end
+    for index = combo_right_attack, constants.combo_indices.down_attack do
+        if states[index] ~= states[index + 4] then return true end
+    end
+    return false
+end
 local completed_sequence = constants.combo_states.complete
 local function recognize(match, value, index)
     local spec = sequences[index]

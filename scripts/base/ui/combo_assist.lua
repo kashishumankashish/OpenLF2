@@ -5,6 +5,9 @@
 -- then a direction, then Attack or Jump; here a direction that is already held (or was just let
 -- go) counts when Defend and Attack or Jump follow quickly, together or one after the other.
 --
+-- It also clears what a special move leaves behind: other half-done sequences, which would swallow the next
+-- Defend (see control.has_leftover).
+--
 -- It only rewrites a local player's held letters into the original order, before a recording or a
 -- network peer sees them, so replays and other OpenLF2 versions play them like any other keys.
 local combo_assist = {}
@@ -70,10 +73,7 @@ local function find_move(state, held, can)
     end
 end
 
--- raw: the letters a player holds this frame ("udlrcbf" subset). can(hit, now): whether the fighter
--- has the move named by a frame's hit field ("Fa", "Uj", "ja" ...); with `now`, whether its current
--- frame starts it. Returns the letters to play.
-function combo_assist.update(state, raw, can)
+local function play(state, raw, can)
     state.frame = state.frame + 1
     local held = {}
     for _, letter in ipairs(letters) do
@@ -111,6 +111,36 @@ function combo_assist.update(state, raw, can)
         if move.left == 0 then state.move = nil end
     end
     return result
+end
+
+-- raw: the letters a player holds this frame ("udlrcbf" subset). can(hit, now): whether the fighter
+-- has the move named by a frame's hit field ("Fa", "Uj", "ja" ...); with `now`, whether its current
+-- frame starts it. leftover: whether such a half-done sequence is waiting. Returns the letters to play.
+function combo_assist.update(state, raw, can, leftover)
+    local played = play(state, raw, can)
+    if leftover and not state.clear then
+        -- Two different directions, one read each, end every sequence: the first ends all but its own, the second those.
+        -- They do nothing else during the move that has just started.
+        local clear = {left = step_frames}
+        for _, letter in ipairs({"d", "u", "l", "r"}) do
+            if #clear < 2 and not played:find(letter, 1, true) and not (state.played or ""):find(letter, 1, true) then
+                clear[#clear + 1] = letter
+            end
+        end
+        if #clear == 2 then state.clear = clear end
+    end
+    state.played = played
+    local clear = state.clear
+    if clear then
+        if not played:find(clear[1], 1, true) then played = played .. clear[1] end
+        clear.left = clear.left - 1
+        if clear.left == 0 then
+            table.remove(clear, 1)
+            clear.left = step_frames
+            if #clear == 0 then state.clear = nil end
+        end
+    end
+    return played
 end
 
 return combo_assist

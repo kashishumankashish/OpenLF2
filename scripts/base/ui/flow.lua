@@ -406,7 +406,8 @@ function flow.update(state, raw, context)
             local player = state.combo_assist[slot] or combo_assist.create()
             state.combo_assist[slot] = player
             local item = state.match.match.items[first + slot]
-            input[slot] = combo_assist.update(player, input[slot], function(hit, now) return control.has_move(item, hit, now) end)
+            input[slot] = combo_assist.update(player, input[slot], function(hit, now) return control.has_move(item, hit, now) end,
+                control.has_leftover(item))
         end
     end
     local local_keys = input.keys
