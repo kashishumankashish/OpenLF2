@@ -21,7 +21,7 @@ return {
                 sprite = {file = "fx-dust", w = 119, h = 49, rows = 4}}},
         {keys = "ja", kind = "by_mp", name = "Flask or Cannon", below = 0.8,
             low = {kind = "drink", name = "Fizzy Flask", gain = 200, gulps = 4},
-            high = {kind = "reach", name = "Portal Cannon", mp = 200, damage = 32, push = 3, fall = 1, guard = 60, depth = 30,
+            high = {kind = "reach", name = "Portal Cannon", mp = 200, damage = 22, push = 3, fall = 1, guard = 60, depth = 30,
                 hold = 9, every = 9, windup = 7, recover = 6, height = 34, start = 20, stretch = "cast", sound = "fx-beam",
                 limb = {file = "fx-beam", w = 379, h = 69, rows = 3}}},
     },
