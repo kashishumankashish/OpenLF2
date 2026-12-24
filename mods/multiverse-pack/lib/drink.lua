@@ -4,6 +4,7 @@
 -- Drink: stands still for a moment and gets MP back, a gulp at a time.
 --   keys, name, gain = 200, gulps = 5, wait = 4 (frames of each gulp, less one)
 --   cell = "guard", sound = "fx-gulp"
+--   cells = {...}    shown in turn while he gulps, instead of `cell`
 --
 -- kind = "by_mp": one of two moves, depending on how much MP he has.
 --   keys, name, below = 0.8          share of the full 500
@@ -13,9 +14,10 @@ local drink = {}
 local full = 500
 
 function drink.build(kit, move)
-    local gulps, frames = move.gulps or 5, {{cell = move.cell or "guard", wait = 3, mp = move.mp}}
-    for _ = 1, gulps do
-        frames[#frames + 1] = {cell = move.cell or "guard", wait = move.wait or 4, event = function(match, value)
+    local cells = move.cells or {move.cell or "guard"}
+    local gulps, frames = move.gulps or 5, {{cell = cells[1], wait = 3, mp = move.mp}}
+    for gulp = 1, gulps do
+        frames[#frames + 1] = {cell = cells[gulp % #cells + 1], wait = move.wait or 4, event = function(match, value)
             value.mp = math.max(value.mp, math.min(full, value.mp + math.floor((move.gain or 200) / gulps)))
             world.sound(match, value, move.sound or "fx-gulp")
         end}

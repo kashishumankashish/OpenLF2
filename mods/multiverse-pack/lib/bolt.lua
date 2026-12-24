@@ -15,6 +15,7 @@
 -- kind = "burst": several, one after the other.
 --   keys, mp, name, shots = 3, between = 2 (frames), spread = 0 (up and down the stage)
 --   shot = {the settings above}, height = 34, cells = {"cast", "punch"}
+--   cell, release    before the first shot and after the last one, if not the first of `cells`
 local data = require("multiverse-pack/lib/data")
 local grip = require("multiverse-pack/lib/grip")
 local world = require("multiverse-pack/lib/world")
@@ -69,7 +70,7 @@ function bolt.build(kit, move)
     local shot = move.shot or {}
     local object = bolt.object(kit, move.name, shot)
     local cells, spread = move.cells or {"cast", "punch"}, move.spread or 0
-    local frames = {{cell = cells[1], wait = move.windup or 2, mp = move.mp}}
+    local frames = {{cell = move.cell or cells[1], wait = move.windup or 2, mp = move.mp}}
     for number = 1, move.shots or 3 do
         frames[#frames + 1] = {cell = cells[(number - 1) % #cells + 1], wait = move.between or 2,
             event = function(match, value)
@@ -78,7 +79,7 @@ function bolt.build(kit, move)
                 world.sound(match, value, move.sound or "fx-shot")
             end}
     end
-    frames[#frames + 1] = {cell = cells[1], wait = move.recover or 3}
+    frames[#frames + 1] = {cell = move.release or cells[1], wait = move.recover or 3}
     return kit:frames(frames)
 end
 

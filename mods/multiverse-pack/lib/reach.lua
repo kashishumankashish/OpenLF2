@@ -6,7 +6,9 @@
 --   height = 36      how high above the ground
 --   limb = {file, w, h, rows}     three cells below each other: a third, two thirds, full length, starting at the left
 --                                 edge. The full width is the reach.
---   cell = "guard", stretch = "punch"
+--   cell = "guard", stretch = "punch", release = the same as cell: while it comes back
+--   muzzle = {x, y}  pixels in front of him and above the ground where the limb is drawn, if not at start and height;
+--                    the area that hurts does not move
 --   hold = 1         beats it stays at full length; every = 25: frames until it can hit the same enemy again
 --   effect           see data.attack
 --   step = 0         speed of a small step forward at the start
@@ -23,7 +25,8 @@ function reach.build(kit, move)
     lengths[#lengths + 1], lengths[#lengths + 2] = 2, 1
     -- The limb belongs to the fighter: it follows him, and goes when he leaves the move, for example when he is hit.
     local shown = {}
-    local held = {x = start, y = -height, from_left = true}
+    local muzzle = move.muzzle
+    local held = {x = muzzle and muzzle[1] * kit.scale or start, y = muzzle and -muzzle[2] * kit.scale or -height, from_left = true}
     local object = attach.object(kit, "limb", move.name, limb, move.id, shown, held)
 
     local frames = {{cell = move.cell or "guard", wait = move.windup or 3, mp = move.mp}}
@@ -43,7 +46,7 @@ function reach.build(kit, move)
         end
         frames[#frames + 1] = frame
     end
-    frames[#frames + 1] = {cell = move.cell or "guard", wait = move.recover or 4}
+    frames[#frames + 1] = {cell = move.release or move.cell or "guard", wait = move.recover or 4}
     local first = kit:frames(frames)
     for index, length in ipairs(lengths) do shown[first + index] = length - 1 end
     return first

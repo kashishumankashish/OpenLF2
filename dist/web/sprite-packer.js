@@ -50,7 +50,10 @@ const spritePacker = (() => {
     'web-swing-start': ['crouch'], 'web-swing': ['jump'], 'rising-uppercut-start': ['crouch'], 'rising-uppercut': ['rise'],
     // Hellfire Rider
     'sausage-lash': ['guard', 'cast'], 'trolley-start': ['crouch'], 'trolley': ['crouch'], 'grease-fire': ['rise', 'punch'],
-    'lasso': ['rise', 'power'], 'pressure-cooker': ['guard', 'power']
+    'lasso': ['rise', 'power'], 'pressure-cooker': ['guard', 'power'],
+    // Portal Scientist
+    'laser-pistol': ['guard', 'cast'], 'portal-blink': ['crouch', 'dash'], 'helper-box': ['crouch', 'cast'],
+    'portal-drop': ['rise', 'cast'], 'flask': ['cast'], 'portal-cannon': ['guard', 'cast']
   };
   // Kinds of moves whose effect stands on the ground; the others are measured from their middle.
   const STANDING_EFFECTS = new Set(['assist', 'blast', 'drop', 'hazard', 'leap', 'strikes', 'transform', 'turret']);

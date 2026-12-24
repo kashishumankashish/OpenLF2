@@ -20,48 +20,6 @@ def along(p, up, height, forward=0.0):
     return point(point(p, up, height), up - 90, forward)
 
 
-def portal_scientist(pose):
-    """An alpaca professor: a tall woolly neck, a cloud of light blue curls, round glasses, a white coat with a pen in
-    its pocket and a green bow tie."""
-    coat, coat_dark, wool, wool_dark = (246, 246, 250), (196, 204, 220), (142, 208, 246), (92, 160, 214)
-    face, face_dark, green, trousers = (240, 224, 200), (206, 180, 150), (72, 214, 120), (92, 84, 112)
-    s, j = body(6.0, pose, {"leg": 10.5, "arm": 8.8, "torso": 15})
-    with_angles(j, pose)
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    hands(s, j, "far", coat_dark, 4.8, face_dark, 4.6)
-    legs(s, j, "leg2", (66, 60, 84), 4.8, INK)
-    for swing, color in ((-26, coat_dark), (-8, coat)):
-        s.shape(hip, up + 180 + lean * 0.4 + swing, [(-4, -2), (4, -2), (5.4, 11), (-5, 11)], color)
-    legs(s, j, "leg", trousers, 5, (60, 52, 60))
-    s.shape(hip, up, [(-5.4, -2), (5.4, -2), (6.4, 14), (3.4, 17), (-4.4, 17), (-6.6, 13)], coat)
-    s.shape(hip, up, [(2, 1), (5, 1), (5.8, 13), (3, 16)], (112, 122, 160))
-    s.limb(along(hip, up, 9, -3), along(hip, up, 11.6, -3), 1.2, green)
-    tilt = j["head_up"]
-    top = point(neck, tilt, 9)
-    s.limb(neck, top, 6.4, wool, 5.6)
-    for height, side in ((1, -2.6), (3.4, 2.4), (5.8, -2.4)):
-        s.dot(along(neck, tilt, height, side), 3.8, wool_dark if side < 0 else wool)
-    s.limb(along(neck, tilt, 0.4, 1), along(neck, tilt, 1.6, 5), 2.6, green)
-    s.dot(along(neck, tilt, 1, 3), 2, (34, 130, 70))
-    skull = point(top, tilt, 2.4)
-    for side in (-4.2, -1.6):                                                        # ears
-        s.limb(along(skull, tilt, 4, side), along(skull, tilt, 10, side - 2.4), 2.6, face_dark if side < -2 else face, 1)
-    s.dot(skull, 9.6, face)
-    s.limb(along(skull, tilt, -1, 2), along(skull, tilt, -1.8, 7), 5.4, face, 4.4)   # the muzzle
-    s.dot(along(skull, tilt, -0.6, 9), 1.8, face_dark)
-    for height, side, size in ((5.4, -4, 5), (7.4, -0.6, 6), (5.8, 3.2, 4.8), (2.6, -5.2, 4.6), (9.4, 1.4, 4), (8.8, -3.8, 4.2)):
-        s.dot(along(skull, tilt, height, side), size, wool)
-    for height, side in ((6, -3), (8.2, 0.4), (3, -4.6)):
-        s.dot(along(skull, tilt, height, side), 2, wool_dark)
-    s.dot(along(skull, tilt, 1.4, 3.2), 5, INK)
-    s.dot(along(skull, tilt, 1.4, 3.2), 3.8, (206, 250, 226))
-    s.dot(along(skull, tilt, 1.4, 4), 1.6, INK)
-    hand, angle = hands(s, j, "near", coat, 5.2, face, 4.8)
-    s.limb(point(hand, angle, -1), point(hand, angle, 5), 3, STEEL, 2)               # the little ray lamp
-    s.dot(point(hand, angle, 6), 2.8, green)
-    return turned(s, pose)
-
-
 def jack(pose):
     """A wind-up box on two feet: a blue crate with a crank, a spring neck, a round wooden head in a knitted cap, boxing
     gloves on springs."""
@@ -902,5 +860,6 @@ def effects():
     save("fx-fist", pictures)
 
 
-FIGHTERS = {"portal-scientist": portal_scientist, "jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
+# Portal Scientist is not here: he has art of his own, which a stand-in must not replace.
+FIGHTERS = {"jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
             "monster-trainer": monster_trainer, "shadow-vigilante": shadow_vigilante, "rubber-pirate": rubber_pirate}

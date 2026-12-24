@@ -23,7 +23,7 @@ and keeps them in that browser only.
 - **Touching sprites:** put their number in the name, `03_attacks@2.png`.
 - **A few strips are enough.** What has no strip keeps its present picture.
 - **Loops:** most fighters have 16 cells: one for standing (the first sprite) and two for walking. Arc Striker, Gamma
-  Titan, Web Slinger and Hellfire Rider show four of each.
+  Titan, Web Slinger, Hellfire Rider and Portal Scientist show four of each.
 - **Single cells:** `cells_30-33.png` or `cell_40.png` fills just those. Hellfire Rider has a [guide](hellfire-rider/README.md)
   with a strip and a prompt for each of his 70 cells.
 

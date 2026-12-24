@@ -53,7 +53,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Wild Chomp | Defend, up, Attack | 30 | Short leaping bite that throws far |
 | Manic Pounce | Defend, up, Jump | 45 | Comes down on an enemy up to 420 pixels away |
 
-**Portal Scientist** (`portal-scientist`), an alpaca professor in a lab coat. Quirky up close, better at a distance.
+**Portal Scientist** (`portal-scientist`), a scientist in a white lab coat, with a laser pistol and a hand cannon. Quirky up close, better at a distance.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

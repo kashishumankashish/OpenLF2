@@ -345,16 +345,17 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-test("Hellfire Rider's 70 cells: the config and the packers' layout agree, and every cell is shown somewhere", function()
-    local owner, settings = {}, config("hellfire-rider")
-    for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/hellfire-rider.json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist"}) do
+test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
+    local owner, settings = {}, config(fighter)
+    for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/" .. fighter .. ".json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
         for cell in list:gmatch("%d+") do
             assert(not owner[tonumber(cell)], cell .. " is in two groups")
             owner[tonumber(cell)] = name
         end
     end
     for cell = 0, 69 do assert(owner[cell], "no group has cell " .. cell) end
-    local _, me = begin("hellfire-rider", {})
+    local _, me = begin(fighter, {})
     local sheet = me.record.data.sheets[1]
     assert(sheet.columns == 10 and sheet.rows == 7)
     local shown = {}
@@ -364,6 +365,19 @@ test("Hellfire Rider's 70 cells: the config and the packers' layout agree, and e
     end
     for cell = 0, 69 do assert(shown[cell], "nothing shows cell " .. cell) end
     for name, cell in pairs(settings.cells) do assert(cell >= 40 and cell <= 52, name) end
+end)
+end
+
+test("Portal Scientist's shots leave the muzzles, and his specials show their own cells", function()
+    local shown = {}
+    local function look(_, _, me) shown[me.record.frame(me.frame).picture] = true end
+    for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "ja"}) do special("portal-scientist", keys, {200}, 60, look) end
+    local state, me = begin("portal-scientist", {})
+    me.mp = 100
+    use(state, "ja")
+    run(state, 60, function() look(nil, nil, me) end)
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
+    assert(me.mp >= 300, me.mp)
 end)
 
 test("the two floating fighters glide in one picture", function()
