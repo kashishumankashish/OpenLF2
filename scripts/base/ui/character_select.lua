@@ -668,7 +668,8 @@ local function grid_entries(state)
     return entries
 end
 
--- Touch and mouse: the grid of fighters, and taps on a slot, which join, open the grid, or accept the team. Menus of a network game take keys only, since both sides have to see the same.
+-- Touch and mouse: the grid of fighters, and taps on a slot, which join, open the grid, or accept the team.
+-- Menus of a network game take keys only, since both sides have to see the same.
 local function pointer(state, input)
     state.tapped = nil
     if input.network then return grid.hide(state.grid) end

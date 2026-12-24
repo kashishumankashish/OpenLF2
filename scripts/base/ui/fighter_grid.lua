@@ -3,7 +3,8 @@
 
 -- OpenLF2 extension: every fighter as a face in a paged grid, for picking one by touch in the character menu. A tap
 -- marks a fighter, a second tap on him or the Choose button takes him, a swipe or the arrows turn the page.
--- It opens by itself while the menu is used by touch, and with a mouse by a click on a slot. Keys and the on-screen gamepad keep working as before.
+-- It opens by itself while the menu is used by touch, and with a mouse by a click on a slot.
+-- Keys and the on-screen gamepad keep working as before.
 local font = require("base/ui/font")
 local i18n = require("base/i18n/i18n")
 local grid = {}
