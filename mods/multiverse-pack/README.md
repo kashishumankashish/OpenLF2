@@ -1,13 +1,14 @@
 # Fighter pack
 
-One mod for the whole roster. Every fighter is one config file and one packed sprite sheet; the moves come from a shared
-library. Turn it on in the browser under **Mods**, or start with `--mod mods/multiverse-pack`. In the character picker
-the pack comes last. With no other mod on, press left from Random: once for Titan Shifter, 2 Storm God, 3 Shadow
-Vigilante, 4 Rubber Pirate, 5 Portal Scientist, 6 Notebook Strategist, 7 Monster Trainer, 8 Crystal Chemist, 9 Chaos
-Merc, 10 Alien Experiment. On a touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or
+One mod for the whole roster of 13. Most fighters are one config file and one packed sprite sheet, with moves from a
+shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
+with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
+from Random: once for Web Slinger, 2 Titan Shifter, 3 Storm God, 4 Shadow Vigilante, 5 Rubber Pirate, 6 Portal
+Scientist, 7 Notebook Strategist, 8 Monster Trainer, 9 Gamma Titan, 10 Crystal Chemist, 11 Chaos Merc, 12 Arc Striker,
+13 Alien Experiment. On a touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or
 **Choose**) to take it, swipe or press **Page** for more.
 
-## The fighters so far
+## The fighters
 
 **Storm God** (`storm-god`), a silver church bell that walks and carries its own mallet. 650 HP, heavy hits, medium speed.
 
