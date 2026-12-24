@@ -1086,6 +1086,9 @@ Result<void> run(const Configuration& config) {
     std::string typed;
     GamepadButtons gamepad;
     std::vector<PadState> pads; // the same, per controller
+    // Fingers no script frame has seen yet: a quick tap can be over before the next one. Ids only grow.
+    std::vector<TouchPoint> new_touches;
+    int last_touch_id = 0;
     const auto save_window = [&] {
         const auto placement = platform->window_placement();
         if (!placement) return;
@@ -1131,6 +1134,13 @@ Result<void> run(const Configuration& config) {
             pads[index].left = pads[index].left || input.pads[index].left;
             pads[index].right = pads[index].right || input.pads[index].right;
             pads[index].buttons |= input.pads[index].buttons;
+        }
+        for (const auto& touch : input.touches) {
+            if (touch.id <= last_touch_id) continue;
+            const auto known = std::find_if(new_touches.begin(), new_touches.end(),
+                                            [&](const TouchPoint& other) { return other.id == touch.id; });
+            if (known != new_touches.end()) *known = touch;
+            else if (new_touches.size() < 16) new_touches.push_back(touch);
         }
         if (input.quit) break;
         // Drain a queued frame immediately when returning to current-frame
@@ -1221,13 +1231,22 @@ Result<void> run(const Configuration& config) {
         }
         // Then " h" for a touch-driven UI (an on-screen gamepad): '1' or '0' for whether the
         // pointer above last moved by touch, then each held finger as its id, x and y, comma
-        // separated (not accumulated across polls, like the pointer above: a finger lifted
-        // between two script frames never reaches a script frame as held).
-        if (input.touch_active || !input.touches.empty()) {
+        // separated. A finger that came and went since the last script frame is held for this one.
+        auto touches = input.touches;
+        for (const auto& touch : new_touches) {
+            const bool listed = std::any_of(touches.begin(), touches.end(),
+                                            [&](const TouchPoint& other) { return other.id == touch.id; });
+            if (!listed) touches.push_back(touch);
+        }
+        if (input.touch_active || !touches.empty()) {
             held += input.touch_active ? " h1" : " h0";
-            for (const auto& touch : input.touches) {
+            for (const auto& touch : touches) {
                 held += ',' + std::to_string(touch.id) + ':' + std::to_string(touch.x) + ':' + std::to_string(touch.y);
             }
+        }
+        if (!draining) {
+            for (const auto& touch : touches) last_touch_id = std::max(last_touch_id, touch.id);
+            new_touches.clear();
         }
         // Then " e" and the window edges in viewport coordinates (left,top,right,bottom), beyond the
         // viewport when the picture is letterboxed.

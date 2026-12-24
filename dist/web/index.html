@@ -22,6 +22,9 @@
     @media (max-width: 480px) { body { padding: 1rem; } }
     /* !important: SDL 3.4 writes an inline size onto the canvas (even 1px x 1px) when pixel ratio != 1, which would otherwise win. */
     canvas { display: block; width: 100% !important; max-width: 794px !important; height: auto !important; aspect-ratio: 794 / 550; background: #000; }
+    /* A thumb held on the controls must not select text, flash or open the browser's long-press menu. */
+    #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    #stage canvas { touch-action: none; outline: none; }
     /* The wrapper goes fullscreen, not the canvas: the canvas just fills it, so SDL sees an ordinary canvas that changes size. */
     #stage:fullscreen { background: #000; width: 100vw; height: 100vh; height: 100dvh; display: flex; }
     #stage:-webkit-full-screen { background: #000; width: 100vw; height: 100vh; height: 100dvh; display: flex; }
@@ -60,6 +63,7 @@
     log.scrollTop = log.scrollHeight;
   }
   const canvas = document.getElementById('canvas');
+  const touchScreen = matchMedia('(pointer: coarse)').matches;
   const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
   const fullscreen = document.getElementById('fullscreen');
   function update() {
@@ -67,14 +71,46 @@
     chooseButton.disabled = started || downloading;
     fullscreen.disabled = !document.fullscreenEnabled;
   }
+  const stage = document.getElementById('stage');
+  async function enterFullscreen() {
+    try {
+      await (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage, {navigationUI: 'hide'});
+      // Only phones and tablets can lock the rotation; elsewhere this rejects.
+      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+    } catch (error) {
+      message('Fullscreen: ' + error);
+    }
+  }
   fullscreen.addEventListener('click', () => {
     if (fullscreenElement()) {
       (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     } else {
-      const stage = document.getElementById('stage');
-      (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
+      enterFullscreen();
     }
   });
+  // On a touch screen the first tap on the running game only opens fullscreen, where the on-screen controls have
+  // room. It happens once: whoever leaves fullscreen stays out until they press the button.
+  let fullscreenTap = true;
+  let swallowed = null;
+  for (const name of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave']) {
+    stage.addEventListener(name, event => {
+      if (event.pointerType !== 'touch') return;
+      if (name === 'pointerdown' && fullscreenTap && started) {
+        fullscreenTap = false;
+        if (document.fullscreenEnabled && !fullscreenElement()) swallowed = event.pointerId;
+      }
+      if (event.pointerId !== swallowed) return;
+      event.stopImmediatePropagation();
+      if (name === 'pointerup') enterFullscreen();
+      if (name === 'pointercancel' || name === 'pointerleave') swallowed = null;
+    }, true);
+  }
+  // Stops long-press selection and the imitation mouse events after a tap. The very first touch is left alone,
+  // because browsers only allow sound after a completed one.
+  stage.addEventListener('touchstart', event => {
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive && event.cancelable) event.preventDefault();
+  }, {passive: false});
+  stage.addEventListener('contextmenu', event => event.preventDefault());
   const cachedInstaller = installerStore.load().catch(error => {
     message('Browser installer storage unavailable: ' + error);
     return null;
@@ -136,7 +172,7 @@
       }
       Module.FS.mkdir('/data');
       Module.FS.writeFile('/data/LF2_v2.0a.exe', bytes);
-      status.textContent = saved ? 'Running OpenLF2' :
+      status.textContent = saved ? 'Running OpenLF2' + (touchScreen && document.fullscreenEnabled ? '. Tap the game for fullscreen.' : '') :
         'Running OpenLF2. Browser storage is unavailable; select the installer again next visit.';
       Module.callMain(['--config-dir', '/data']);
       Module.canvas.focus({preventScroll: true});

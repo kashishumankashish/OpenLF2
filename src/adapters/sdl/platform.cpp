@@ -183,6 +183,9 @@ public:
         // The rear touchpad has no screen position, and SDL's synthetic mouse
         // motion from touch fights focus navigation on Vita menus.
         SDL_SetHint(SDL_HINT_VITA_ENABLE_BACK_TOUCH, "0");
+#endif
+#if defined(__vita__) || defined(__EMSCRIPTEN__)
+        // Fingers are read from their own events; without this SDL also moves and presses its mouse with them.
         SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #endif
 #ifdef __ANDROID__
@@ -390,6 +393,7 @@ public:
     }
     InputSnapshot poll() override {
         InputSnapshot input;
+        first_new_touch_ = next_touch_id_;
         SDL_Event event{};
         int typed_keys = 0; // key-downs of this poll that the text events below repeat
         bool back_to_original = false;
@@ -530,7 +534,7 @@ public:
         previous_pads_ = input.pads;
         input.touch_active = pointer_from_touch_;
         input.screen = screen_extent();
-        input.touches.reserve(touches_.size());
+        input.touches.reserve(input.touches.size() + touches_.size());
         for (const auto& [finger, point] : touches_) input.touches.push_back(point);
         window_placement();
         return input;
@@ -1107,7 +1111,11 @@ private:
         const bool inside = converted && x >= 0.0f && y >= 0.0f && x < static_cast<float>(viewport_.width)
             && y < static_cast<float>(viewport_.height);
         if (type == SDL_EVENT_FINGER_UP || type == SDL_EVENT_FINGER_CANCELED || !converted) {
-            touches_.erase(finger.fingerID);
+            if (const auto entry = touches_.find(finger.fingerID); entry != touches_.end()) {
+                // A tap that began and ended within this poll is reported once; it would otherwise never be seen.
+                if (entry->second.id >= first_new_touch_) input.touches.push_back(entry->second);
+                touches_.erase(entry);
+            }
         } else {
             auto entry = touches_.find(finger.fingerID);
             const int id = entry != touches_.end() ? entry->second.id : next_touch_id_++;
@@ -1264,6 +1272,7 @@ private:
     // assigns instead, stable while that finger stays down.
     std::map<SDL_FingerID, TouchPoint> touches_;
     int next_touch_id_ = 1;
+    int first_new_touch_ = 1; // fingers with this id or a later one went down during the current poll
     // The previous poll's controller state, to tell a fresh press from one already held (see
     // gamepad_pressed/pads_pressed).
     GamepadButtons previous_gamepad_;

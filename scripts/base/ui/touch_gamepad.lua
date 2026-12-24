@@ -64,6 +64,37 @@ local disabled_fill = {34, 34, 38}
 -- window. Each step holds two frames since input is only re-read every other frame.
 local run_pulse_steps = {false, false, true, true, false, false, true, true}
 
+-- A match reads its keys every other frame, so each press and each release lasts at least that long;
+-- a shorter one could fall between two reads. `presses` marks letters pressed anew this frame.
+local steady_frames = 2
+local letter_order = {"u", "d", "l", "r", "c", "b", "f"}
+local opposite = {l = "r", r = "l", u = "d", d = "u"}
+local function steady(state, held, presses)
+    local letters = {}
+    for _, letter in ipairs(letter_order) do
+        local key = state.keys[letter]
+        if not key then
+            key = {on = false, frames = steady_frames, queued = false, raw = false}
+            state.keys[letter] = key
+        end
+        local wanted = held[letter] == true
+        if wanted and (presses[letter] or not key.raw) then key.queued = true end
+        key.raw = wanted
+        local settled = key.frames >= steady_frames
+        if key.on then
+            -- Turning around releases the old direction at once.
+            if (settled and (key.queued or not wanted)) or (not wanted and held[opposite[letter]]) then
+                key.on, key.frames = false, 0
+            end
+        elseif key.queued and settled then
+            key.on, key.frames, key.queued = true, 0, false
+        end
+        key.frames = key.frames + 1
+        if key.on then letters[#letters + 1] = letter end
+    end
+    return table.concat(letters)
+end
+
 local default_screen = {left = 0, top = 0, right = constants.screen.width, bottom = constants.screen.height}
 
 -- Rebuilds the stick and buttons when the window's edges moved (resize, fullscreen).
@@ -90,7 +121,8 @@ local function fit(state, screen)
 end
 
 function gamepad.create(layout, digipad)
-    local state = {layout = layout, digipad = digipad == true, held = {}, available = {}, visible = false, run_pulse_step = 0}
+    local state = {layout = layout, digipad = digipad == true, held = {}, available = {}, visible = false, run_pulse_step = 0,
+        keys = {}, known = {}}
     fit(state, default_screen)
     return state
 end
@@ -129,22 +161,25 @@ function gamepad.update(state, input, mode)
     local screen = state.screen
     state.visible = input.touch_active == true
     if not state.visible then
-        state.finger, state.held = nil, {}
+        state.finger, state.held, state.keys, state.known = nil, {}, {}, {}
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         return "", false, false
     end
     local touches = input.touches or {}
-    local pressed = {}
+    local pressed, newly = {}, {}
     for _, touch in ipairs(touches) do
         local target = target_at(state, touch, mode)
-        if target then pressed[target] = true end
+        if target then
+            pressed[target] = true
+            if not state.known[touch.id] then newly[target] = true end
+        end
     end
     local pause_held = pressed[state.pause] == true
     local fast_held = pressed[state.fast] == true
     state.pause_held, state.fast_held, state.mode = pause_held, fast_held, mode
     if mode == "pause" then
-        state.finger, state.held = nil, {}
+        state.finger, state.held, state.keys, state.known = nil, {}, {}, {}
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         state.run_armed, state.run_pulse = nil, nil
@@ -154,11 +189,13 @@ function gamepad.update(state, input, mode)
     for _, touch in ipairs(touches) do by_id[touch.id] = touch end
 
     local owner = state.finger and by_id[state.finger]
+    local new_owner = false
     if not owner then
         state.finger = nil
         for _, touch in ipairs(touches) do
             if inside_zone(stick.zone, touch.x, touch.y) then
                 state.finger, owner = touch.id, touch
+                new_owner = not state.known[touch.id]
                 break
             end
         end
@@ -177,11 +214,16 @@ function gamepad.update(state, input, mode)
         else
             state.knob_x, state.knob_y = state.base_x, state.base_y
         end
-        if distance >= stick.deadzone then
-            if dx / distance > stick.threshold then held.r = true end
-            if dx / distance < -stick.threshold then held.l = true end
-            if dy / distance > stick.threshold then held.d = true end
-            if dy / distance < -stick.threshold then held.u = true end
+        -- A held direction lets go a little later than it engages, so a resting thumb's jitter does not
+        -- release and press it again (which would count as a double tap and run).
+        local before = new_owner and {} or state.held
+        local steering = before.l or before.r or before.u or before.d
+        if distance > 0 and distance >= stick.deadzone * (steering and 0.7 or 1) then
+            local function engaged(letter, share)
+                return share > stick.threshold * (before[letter] and 0.75 or 1) or nil
+            end
+            held.r, held.l = engaged("r", dx / distance), engaged("l", -dx / distance)
+            held.d, held.u = engaged("d", dy / distance), engaged("u", -dy / distance)
         end
         -- Crossing run_distance arms a run pulse for l/r; returning past run_rearm_distance
         -- re-arms it (short of the edge, to avoid jitter).
@@ -198,6 +240,10 @@ function gamepad.update(state, input, mode)
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         state.run_armed, state.run_pulse = nil, nil
     end
+    local presses = {}
+    if new_owner then
+        for _, letter in ipairs({"u", "d", "l", "r"}) do presses[letter] = held[letter] end
+    end
     if state.run_pulse then
         held[state.run_armed] = state.run_pulse[state.run_pulse_step]
         state.run_pulse_step = state.run_pulse_step + 1
@@ -209,15 +255,15 @@ function gamepad.update(state, input, mode)
     for _, button in ipairs(buttons) do
         if pressed[button] and (not button.letters or state.available[button.action]) then
             held[button.action] = true
-            for _, letter in ipairs(button.letters or {}) do held[letter] = true end
+            for _, letter in ipairs(button.letters or {button.action}) do
+                held[letter] = true
+                if newly[button] then presses[letter] = true end
+            end
         end
     end
-    state.held = held
-    local letters = {}
-    for _, letter in ipairs({"u", "d", "l", "r", "c", "b", "f"}) do
-        if held[letter] then letters[#letters + 1] = letter end
-    end
-    return table.concat(letters), pause_held, fast_held
+    state.held, state.known = held, {}
+    for _, touch in ipairs(touches) do state.known[touch.id] = true end
+    return steady(state, held, presses), pause_held, fast_held
 end
 
 -- A circle approximated by horizontal strips (no rounded primitive exists),

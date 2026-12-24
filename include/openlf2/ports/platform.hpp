@@ -171,7 +171,7 @@ struct InputSnapshot {
     std::vector<PadState> pads;
     // The window's edges in viewport coordinates; all zero when there is no window.
     ScreenExtent screen;
-    // Every finger held down this poll, in viewport coordinates (letterbox bars included, so
+    // Every finger held down this poll, or down and up again within it, in viewport coordinates (letterbox bars included, so
     // coordinates can be negative or past the viewport size).
     std::vector<TouchPoint> touches;
     // True from the first touch until the mouse/keyboard is used again; drives touch-only UI.
