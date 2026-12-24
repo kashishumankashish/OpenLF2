@@ -85,6 +85,7 @@ Mods are packages under `mods/`, declared with a `package.manifest` (id, version
 API version, dependencies) that can add a module, extend a base module with a decorator,
 replace it outright, or mount extra asset files. See
 [`mods/example-character`](mods/example-character/README.md) for a new fighter,
+[`mods/web-slinger`](mods/web-slinger/README.md) for one with its own moves and projectile,
 [`mods/custom-fighter-demo`](mods/custom-fighter-demo/README.md) for changing an existing one, and
 the [contribution guide](CONTRIBUTING.md) for how to propose engine changes. Load one with `--mod PATH`;
 the web build includes everything in `mods/` and lists it under **Mods** on the page.

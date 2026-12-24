@@ -1,0 +1,71 @@
+<bmp_begin>
+name: Web_Slinger_Thread
+file(0-3): mods/web-slinger/thread_shot.bmp w: 39 h: 39 row: 4 col: 1
+file(4-6): mods/web-slinger/thread_line.bmp w: 199 h: 9 row: 1 col: 3
+file(7-8): mods/web-slinger/thread_rope.bmp w: 79 h: 79 row: 2 col: 1
+weapon_hit_sound: mods/web-slinger/shot.wav
+weapon_drop_sound: mods/web-slinger/shot.wav
+weapon_broken_sound: mods/web-slinger/shot.wav
+<bmp_end>
+
+<frame> 0 shot
+   pic: 0 state: 3000 wait: 1 next: 1 centerx: 19 centery: 19 hit_a: 14 hit_d: 40
+   itr: kind: 0 x: 12 y: 6 w: 26 h: 26 fall: 41 vrest: 10 bdefend: 16 injury: 20 itr_end:
+   bdy: kind: 0 x: 14 y: 8 w: 22 h: 22 bdy_end:
+<frame_end>
+<frame> 1 shot
+   pic: 1 state: 3000 wait: 1 next: 0 centerx: 19 centery: 19 hit_a: 14 hit_d: 40
+   itr: kind: 0 x: 12 y: 6 w: 26 h: 26 fall: 41 vrest: 10 bdefend: 16 injury: 20 itr_end:
+   bdy: kind: 0 x: 14 y: 8 w: 22 h: 22 bdy_end:
+<frame_end>
+<frame> 10 snare
+   pic: 2 state: 3001 wait: 4 next: 11 centerx: 19 centery: 19
+<frame_end>
+<frame> 11 snare
+   pic: 3 state: 3001 wait: 4 next: 12 centerx: 19 centery: 19
+<frame_end>
+<frame> 12 snare
+   pic: 2 state: 3001 wait: 4 next: 13 centerx: 19 centery: 19
+<frame_end>
+<frame> 13 snare
+   pic: 3 state: 3001 wait: 4 next: 1000 centerx: 19 centery: 19
+<frame_end>
+<frame> 20 cut
+   pic: 3 state: 3002 wait: 2 next: 1000 centerx: 19 centery: 19
+<frame_end>
+<frame> 30 turned
+   pic: 1 state: 3003 wait: 2 next: 1000 centerx: 19 centery: 19
+<frame_end>
+<frame> 40 spent
+   pic: 1 state: 3004 wait: 1 next: 1000 centerx: 19 centery: 19
+<frame_end>
+
+<frame> 50 zip_line
+   pic: 4 state: 3005 wait: 1 next: 51 centerx: 69 centery: 4
+<frame_end>
+<frame> 51 zip_line
+   pic: 5 state: 3005 wait: 2 next: 52 centerx: 134 centery: 4
+<frame_end>
+<frame> 52 zip_line
+   pic: 6 state: 3005 wait: 3 next: 1000 centerx: 198 centery: 4
+<frame_end>
+
+<frame> 60 yank_line
+   pic: 5 state: 3005 wait: 0 next: 61 centerx: 0 centery: 4
+<frame_end>
+<frame> 61 yank_line
+   pic: 6 state: 3005 wait: 4 next: 62 centerx: 0 centery: 4
+<frame_end>
+<frame> 62 yank_line
+   pic: 5 state: 3005 wait: 1 next: 63 centerx: 0 centery: 4
+<frame_end>
+<frame> 63 yank_line
+   pic: 4 state: 3005 wait: 1 next: 1000 centerx: 0 centery: 4
+<frame_end>
+
+<frame> 70 swing_rope
+   pic: 7 state: 3005 wait: 5 next: 71 centerx: 0 centery: 78
+<frame_end>
+<frame> 71 swing_rope
+   pic: 8 state: 3005 wait: 4 next: 1000 centerx: 0 centery: 78
+<frame_end>
