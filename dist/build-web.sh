@@ -44,12 +44,17 @@ fi
 # Favicons are rendered from the project's SVG here, on the host, and handed to the container.
 python3 "$repo_root/tools/icons/make_icons.py" "$build_dir/icons"
 
-docker build --quiet --platform linux/amd64 -f "$repo_root/dist/web/Dockerfile" \
-    -t openlf2-web:local "$repo_root/dist/web"
-docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
-    -v "$repo_root:/workspace" -w /workspace \
-    openlf2-web:local \
-    bash dist/web/build-inside.sh
+if [[ "${OPENLF2_WEB_NO_DOCKER:-}" == 1 ]]; then
+    # The caller already provides the toolchain and /workspace (dist/vercel-build.sh).
+    bash "$repo_root/dist/web/build-inside.sh"
+else
+    docker build --quiet --platform linux/amd64 -f "$repo_root/dist/web/Dockerfile" \
+        -t openlf2-web:local "$repo_root/dist/web"
+    docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
+        -v "$repo_root:/workspace" -w /workspace \
+        openlf2-web:local \
+        bash dist/web/build-inside.sh
+fi
 
 # The page's icon: the project's SVG itself, plus the raster fallbacks rendered from it.
 cp "$repo_root/dist/io.github.openlf2.OpenLF2.svg" "$build_dir/native/icon.svg"

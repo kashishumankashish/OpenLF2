@@ -64,3 +64,12 @@ there is no file picker). Startup steps appear as notifications and in
 The PS5 build renders with SDL2's software renderer and has no translated text (SDL3_ttf is
 unavailable) and no rumble; network games are untested. Choosing Quit leaves the title
 idle; close it from the PS button menu.
+
+## Private Vercel deployment
+
+`vercel.json` runs `dist/vercel-build.sh`, which builds the web bundle without Docker and publishes `build/web/site`.
+With the repository connected to a Vercel project, each push to `main` is a production deployment and each push to
+another branch is a preview.
+
+Access is a project setting, not part of this repository: keep **Settings → Deployment Protection → Vercel
+Authentication** on **All Deployments**. The LF2 installer is never deployed; the page asks for it in the browser.
