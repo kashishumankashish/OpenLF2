@@ -2,9 +2,11 @@
 -- Copyright (c) 2026 OpenLF2 contributors
 
 -- Once a frame, before an object moves, its own rules run, and after it those for landing (lib/runtime.lua).
+local crafted = require("multiverse-pack/lib/crafted")
 local runtime = require("multiverse-pack/lib/runtime")
 
 return function(base)
+    base = crafted.rules(base)
     local extended = {}
     for key, value in pairs(base) do extended[key] = value end
     function extended.step(match, value)

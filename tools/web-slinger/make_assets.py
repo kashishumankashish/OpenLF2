@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Draws the placeholder art and sounds of mods/web-slinger. Needs Pillow and numpy.
+"""Draws the placeholder art and sounds of mods/multiverse-pack/crafted/web-slinger. Needs Pillow and numpy.
 
 Everything is drawn from the poses below; no picture or sound of the original game is used.
 Run it again after changing a pose:  python3 tools/web-slinger/make_assets.py
@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parents[2] / "mods/web-slinger/assets"
+OUT = Path(__file__).resolve().parents[2] / "mods/multiverse-pack/crafted/web-slinger/assets"
 CELL, PITCH, COLUMNS, ROWS, SCALE = 79, 80, 10, 7, 8
 # Index 0 is pure black, which the game draws as transparent. Nothing else may be pure black.
 PALETTE = [(0, 0, 0), (20, 26, 34), (28, 132, 128), (18, 88, 92), (62, 70, 92), (44, 50, 68),

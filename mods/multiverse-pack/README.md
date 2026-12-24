@@ -111,6 +111,39 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Stretch Axe | Defend, up, Attack | 40 | The leg shoots up, then slams down in front of him |
 | Giant Fist | Defend, Jump, Attack | 200 | A slow, huge punch that breaks every guard and clears the lane |
 
+**Arc Striker** (`arc-striker`), armored, with jet boots. His guard breaks at 75 points of blocking instead of 31.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Arc Bolt | Defend, forward, Attack | 15 | Fast cyan shot, light damage |
+| Thruster Dash | Defend, forward, Jump | 50 | Rocket strike forward with a strong knockback |
+| Micro-Missiles | Defend, down, Attack | 75 | Three small missiles that follow the nearest enemy |
+| Ground Slam | Defend, up, Attack | 60 | Shockwave about 100 pixels to both sides |
+| Jet Boost | Defend, up, Jump | 30 | High leap. Attack kicks out of it |
+| Long Beam | Defend, Jump, Attack | 200 | Charges, then hits everyone on a line of about 600 pixels, up to three times |
+| Hover | Hold Jump while coming down | 1 a frame | Sinks slowly after a jump or Jet Boost |
+
+**Gamma Titan** (`gamma-titan`), a huge, slow bruiser. 700 HP, his blows hit 30% harder and reach further, and hits do not stop
+him while he winds up a special or charges.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Shockwave Clap | Defend, forward, Attack | 60 | Wide wave, about 250 pixels far and deep. Hits everyone in it |
+| Shoulder Charge | Defend, forward, Jump | 60 | Runs about 400 pixels through whoever is there |
+| Boulder Throw | Defend, down, Attack | 75 | Tears a stone out of the ground. It falls after about 330 pixels |
+| Leap Slam | Defend, up, Jump | 70 | High leap, lands about 235 pixels ahead and hits both sides |
+| Ground Pound | Defend, up, Attack | 90 | Hits both sides, hardest right next to him, and throws them up |
+
+**Web Slinger** (`web-slinger`), fast and acrobatic.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Web Shot | Defend, forward, Attack | 30 | Fast shot. Light damage; holds a standing target dizzy for about a second |
+| Web Zip | Defend, forward, Jump | 40 | Flying kick along a white line. Knocks down |
+| Web Yank | Defend, down, Attack | 35 | Line attack at up to about 220 pixels. Pulls the target in while it is stunned |
+| Web Swing | Defend, up, Jump | 30 | High leap up and forward. Attack kicks out of it |
+| Rising Uppercut | Defend, up, Attack | 45 | Launches the target. Good against jumpers |
+
 ## Adding a fighter
 
 1. Draw four green-screen strips of four sprites each: see [SPRITES_GUIDE.md](SPRITES_GUIDE.md).
@@ -179,6 +212,8 @@ Each file in `lib/` starts with a list of all its settings.
 ## How it is built
 
 - `registry.lua` reads every config and gives out the record ids: fighters from 64, forms and objects from 400.
+- `crafted/` has the three that came before the shared moves: Arc Striker, Gamma Titan and Web Slinger. Each has a data
+  file, art and rules of his own, and `lib/crafted.lua` turns them into fighters.
 - `lib/fighter.lua` takes the common moves from Davis in the player's own game files, resizes them and adds the specials.
 - `lib/tactics.lua` says when the computer uses each kind of move; `ai.lua` adds that to the game's own computer player.
 - `lib/runtime.lua` runs the events and rules of a move once a frame; `physics.lua` calls it.

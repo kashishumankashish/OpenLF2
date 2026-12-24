@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Draws the placeholder art and sounds of mods/arc-striker. Needs Pillow and numpy.
+"""Draws the placeholder art and sounds of mods/multiverse-pack/crafted/arc-striker. Needs Pillow and numpy.
 
 Everything is drawn from the poses below; no picture or sound of the original game is used.
 It overwrites assets/, also a sheet of your own:  python3 tools/arc-striker/make_assets.py
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pack_sprites import numbered  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / "mods/arc-striker/assets"
+OUT = Path(__file__).resolve().parents[2] / "mods/multiverse-pack/crafted/arc-striker/assets"
 CELL, PITCH, COLUMNS, ROWS, SCALE = 79, 80, 10, 8, 8
 # Index 0 is pure black, which the game draws as transparent. Nothing else may be pure black.
 PALETTE = [(0, 0, 0), (24, 20, 36), (104, 78, 168), (66, 50, 112), (226, 220, 204), (160, 152, 146),

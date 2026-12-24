@@ -1,4 +1,4 @@
-# Fighter pack: ten fighters, Storm God, Chaos Merc, Titan Shifter, Alien Experiment, Portal Scientist, Crystal Chemist, Notebook Strategist, Monster Trainer, Shadow Vigilante and Rubber Pirate.
+# All 13 extra fighters: Alien Experiment, Arc Striker, Chaos Merc, Crystal Chemist, Gamma Titan, Monster Trainer, Notebook Strategist, Portal Scientist, Rubber Pirate, Shadow Vigilante, Storm God, Titan Shifter and Web Slinger.
 id=multiverse-pack
 version=1
 api=1
@@ -9,6 +9,19 @@ module=fighters/*|fighters/*.lua
 module=registry|registry.lua
 asset=mods/multiverse-pack/*.bmp|assets/*.bmp
 asset=mods/multiverse-pack/*.wav|assets/*.wav
+# Fighters with a data file of their own.
+module=crafted/arc-striker/*|crafted/arc-striker/*.lua
+asset=mods/multiverse-pack/arc-striker/*.txt|crafted/arc-striker/data/*.txt
+asset=mods/multiverse-pack/arc-striker/*.bmp|crafted/arc-striker/assets/*.bmp
+asset=mods/multiverse-pack/arc-striker/*.wav|crafted/arc-striker/assets/*.wav
+module=crafted/gamma-titan/*|crafted/gamma-titan/*.lua
+asset=mods/multiverse-pack/gamma-titan/*.txt|crafted/gamma-titan/data/*.txt
+asset=mods/multiverse-pack/gamma-titan/*.bmp|crafted/gamma-titan/assets/*.bmp
+asset=mods/multiverse-pack/gamma-titan/*.wav|crafted/gamma-titan/assets/*.wav
+module=crafted/web-slinger/*|crafted/web-slinger/*.lua
+asset=mods/multiverse-pack/web-slinger/*.txt|crafted/web-slinger/data/*.txt
+asset=mods/multiverse-pack/web-slinger/*.bmp|crafted/web-slinger/assets/*.bmp
+asset=mods/multiverse-pack/web-slinger/*.wav|crafted/web-slinger/assets/*.wav
 extend=base/game/catalog|catalog.lua
 extend=base/game/object_data|object_data.lua
 extend=base/game/physics|physics.lua

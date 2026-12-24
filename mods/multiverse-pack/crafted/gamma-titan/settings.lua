@@ -7,11 +7,11 @@ return {
     fighter_id = 63,
     effects_id = 264,
     boulder_id = 265,
-    fighter_path = "mods/gamma-titan/fighter.txt",
-    effects_path = "mods/gamma-titan/effects.txt",
-    boulder_path = "mods/gamma-titan/boulder.txt",
+    fighter_path = "mods/multiverse-pack/gamma-titan/fighter.txt",
+    effects_path = "mods/multiverse-pack/gamma-titan/effects.txt",
+    boulder_path = "mods/multiverse-pack/gamma-titan/boulder.txt",
     -- The common moves (walking, punches, falling, holding ...) come from this fighter in the player's own
-    -- game files: 11 is Davis. Frames from `first_own_frame` on are only this mod's.
+    -- game files: 11 is Davis. Frames from `first_own_frame` on are only his own.
     base_fighter_id = 11,
     first_own_frame = 235,
     -- The common moves are made for 79 x 79 cells. Here is where his feet are in the larger ones, how much larger
@@ -31,4 +31,16 @@ return {
     -- The leap: its frames in the air, the frame when he lands, and the extra pull downwards.
     leap = {first = 271, last = 273, land = 274, pull = 0.6},
     boulder_weight = 0.5,
+    has_rules = true, -- rules.lua
+    -- What he puts into a match.
+    objects = {{id = 264, path = "mods/multiverse-pack/gamma-titan/effects.txt"}, {id = 265, path = "mods/multiverse-pack/gamma-titan/boulder.txt"}},
+    -- When the computer uses each special: how far away and how far up or down the stage the enemy is (pixels);
+    -- grounded: only against someone on the ground; around: also behind him. See lib/tactics.lua.
+    plans = {
+        {keys = "Fa", mp = 60, near = 30, far = 230, depth = 30, grounded = true},
+        {keys = "Fj", mp = 60, near = 60, far = 380, depth = 18, grounded = true},
+        {keys = "Da", mp = 75, near = 150, far = 320, depth = 14, grounded = true},
+        {keys = "Uj", mp = 70, near = 140, far = 290, depth = 30, grounded = true},
+        {keys = "Ua", mp = 90, near = 0, far = 100, depth = 26, weight = 2, around = true, grounded = true},
+    },
 }

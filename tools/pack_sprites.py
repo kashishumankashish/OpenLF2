@@ -10,9 +10,9 @@ For a fighter of mods/multiverse-pack: four strips of four sprites, move.png, ac
     That writes his sheet and portraits, and a config to start from if fighters/my-hero.lua does not exist yet. Then he
     is playable. Another form of him, such as a giant: --fighter my-hero --form giant. LEAN below lists the 16 cells.
 
-For any other mod (reads its sprites_layout.json, keeps the present picture of every cell you have no strip for):
+For a fighter with his own layout (reads its sprites_layout.json, keeps the present picture of every cell you have no strip for):
 
-    python3 tools/pack_sprites.py my-strips --mod mods/arc-striker
+    python3 tools/pack_sprites.py my-strips --mod mods/multiverse-pack/crafted/arc-striker
 
 For anything else (all sprites one after the other, in file-name order):
 

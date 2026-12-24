@@ -4,6 +4,7 @@
 -- The roster. Every file in fighters/ is a fighter: its config names a size, speeds and moves, and its pictures are
 -- assets/<name>.bmp, <name>-face.bmp and <name>-small.bmp (tools/pack_sprites.py --fighter <name> makes all three).
 local lean = require("multiverse-pack/lib/lean")
+local crafted = require("multiverse-pack/lib/crafted")
 local data = require("multiverse-pack/lib/data")
 local registry = {}
 
@@ -29,6 +30,12 @@ for position, name in ipairs(require("multiverse-pack/fighters/index")) do
     assert(type(config) == "table", "multiverse-pack: fighters/" .. name .. ".lua must return a table")
     configs[name], names[#names + 1] = config, name
     add(first_fighter_id + position - 1, 0, folder .. name).fighter = name
+end
+
+for _, name in ipairs(crafted.names) do
+    local setting = crafted.settings(name)
+    add(setting.fighter_id, 0, folder .. name).crafted = name
+    for _, object in ipairs(setting.objects) do add(object.id, 3, object.path) end
 end
 
 function registry.fighter_id(name)
@@ -84,12 +91,13 @@ function registry.build(base_catalog, base_data)
             end
         end
     end
+    for _, name in ipairs(crafted.names) do built[folder .. name] = crafted.build(name, base_catalog, base_data) end
 end
 
 function registry.entries() return entries end
 function registry.data(path) return built[path] end
 
--- What the character picker shows: everyone whose config does not say playable = false.
+-- What the character picker shows, by name: everyone whose config does not say playable = false.
 function registry.playable()
     local list = {}
     for _, entry in ipairs(entries) do
@@ -97,8 +105,13 @@ function registry.playable()
             list[#list + 1] = {id = entry.id, path = entry.path, name = configs[entry.fighter].name or entry.fighter,
                 portrait = data.asset(entry.fighter .. "-face", "bmp"),
                 small = data.asset(entry.fighter .. "-small", "bmp")}
+        elseif entry.crafted then
+            local record = built[entry.path]
+            list[#list + 1] = {id = entry.id, path = entry.path, name = record.name, portrait = record.head,
+                small = record.small}
         end
     end
+    table.sort(list, function(a, b) return a.name < b.name end)
     return list
 end
 

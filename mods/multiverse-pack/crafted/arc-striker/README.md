@@ -1,7 +1,6 @@
 # Arc Striker
 
-An armored fighter with a strong guard and jet boots (record id 62). Turn the mod on in the browser under **Mods**, or
-start with `--mod mods/arc-striker`. In the character picker he comes last: press left once from Random.
+An armored fighter with a strong guard and jet boots (record id 62). He is part of the [fighter pack](../../README.md), which has everything about turning it on.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -18,19 +17,17 @@ through every guard still do.
 
 ## How it is built
 
-- `catalog.lua` adds the fighter and two objects (ids 262 and 263) to the game's list, and the fighter to the picker.
-- `object_data.lua` builds the fighter: walking, punches, falling and holding come from Davis in the player's own game
-  files, shown with this mod's sprites. None of his specials are kept.
-- `hover.lua` is the slow fall. Its speed and cost, the guard, the ids and the keys of each move are in `settings.lua`.
+- `../../lib/crafted.lua` builds the fighter: walking, punches, falling and holding come from Davis in the player's own game
+  files, shown with his own sprites. None of his specials are kept.
+- `rules.lua` is the slow fall. Its speed and cost, the guard, the ids and the keys of each move are in `settings.lua`.
 - `data/fighter.txt` holds the speeds and the specials, `data/effects.txt` the bolt, beam and flames,
   `data/missile.txt` the missile. `sprites.lua` maps common moves to cells.
 - [SPRITES_GUIDE.md](SPRITES_GUIDE.md) explains how to put in your own art with `tools/pack_sprites.py`.
 
-All pictures and sounds here were made for this mod by `tools/arc-striker/make_assets.py`. No original game assets are
+All pictures and sounds here were made for him by `tools/arc-striker/make_assets.py`. No original game assets are
 included.
 
 ## Limits
 
-- Played by the computer, he fights with the common moves only.
 - The common moves' hit areas are Davis's, so a very differently shaped sprite will not match them exactly.
-- Recordings and network games need the same version of this mod on both sides.
+- Recordings and network games need the same version of the pack on both sides.

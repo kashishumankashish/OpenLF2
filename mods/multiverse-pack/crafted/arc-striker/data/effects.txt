@@ -1,12 +1,12 @@
 <bmp_begin>
 name: Arc_Striker_Effects
-file(0-3): mods/arc-striker/arc_bolt.bmp w: 59 h: 39 row: 1 col: 4
-file(4-6): mods/arc-striker/arc_shockwave.bmp w: 199 h: 59 row: 1 col: 3
-file(7-10): mods/arc-striker/arc_beam.bmp w: 599 h: 59 row: 1 col: 4
-file(11-15): mods/arc-striker/arc_exhaust.bmp w: 79 h: 39 row: 1 col: 5
-weapon_hit_sound: mods/arc-striker/bolt.wav
-weapon_drop_sound: mods/arc-striker/bolt.wav
-weapon_broken_sound: mods/arc-striker/bolt.wav
+file(0-3): mods/multiverse-pack/arc-striker/arc_bolt.bmp w: 59 h: 39 row: 1 col: 4
+file(4-6): mods/multiverse-pack/arc-striker/arc_shockwave.bmp w: 199 h: 59 row: 1 col: 3
+file(7-10): mods/multiverse-pack/arc-striker/arc_beam.bmp w: 599 h: 59 row: 1 col: 4
+file(11-15): mods/multiverse-pack/arc-striker/arc_exhaust.bmp w: 79 h: 39 row: 1 col: 5
+weapon_hit_sound: mods/multiverse-pack/arc-striker/bolt.wav
+weapon_drop_sound: mods/multiverse-pack/arc-striker/bolt.wav
+weapon_broken_sound: mods/multiverse-pack/arc-striker/bolt.wav
 <bmp_end>
 
 <frame> 0 bolt

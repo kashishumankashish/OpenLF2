@@ -1,7 +1,6 @@
 # Gamma Titan (gamma-titan)
 
-A huge, slow bruiser in 100 x 100 cells (record id 63). Turn the mod on in the browser under **Mods**, or start with
-`--mod mods/gamma-titan`. In the character picker he comes last: press left once from Random.
+A huge, slow bruiser in 100 x 100 cells (record id 63). He is part of the [fighter pack](../../README.md), which has everything about turning it on.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -18,18 +17,17 @@ A huge, slow bruiser in 100 x 100 cells (record id 63). Turn the mod on in the b
 
 ## How it is built
 
-- `object_data.lua` takes the common moves from Davis in the player's own game files and moves their hit areas into the
+- `../../lib/crafted.lua` takes the common moves from Davis in the player's own game files and moves their hit areas into the
   larger cells (`body_scale` in `settings.lua`). None of his specials are kept.
-- `weight.lua` makes the boulder fall and turns the end of the leap into the slam.
+- `rules.lua` makes the boulder fall and turns the end of the leap into the slam.
 - `data/fighter.txt` holds the speeds and the specials, `data/effects.txt` the shockwaves, `data/boulder.txt` the stone.
-- Two fields of a fighter's record that any mod can set: `max_hp`, and `resist` on a frame (see `object_data.lua`).
+- Two fields of a fighter's record that any mod can set: `max_hp`, and `resist` on a frame (see `../../lib/crafted.lua`).
 - [SPRITES_GUIDE.md](SPRITES_GUIDE.md) explains how to put in your own art with `tools/pack_sprites.py`.
 
-All pictures and sounds here were made for this mod by `tools/gamma-titan/make_assets.py`. No original game assets are
+All pictures and sounds here were made for him by `tools/gamma-titan/make_assets.py`. No original game assets are
 included.
 
 ## Limits
 
-- Played by the computer, he fights with the common moves only.
 - Picked up or thrown by someone, his larger body may overlap theirs a little.
-- Recordings and network games need the same version of this mod on both sides.
+- Recordings and network games need the same version of the pack on both sides.

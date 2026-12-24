@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Draws the placeholder art and sounds of mods/gamma-titan (Gamma Titan). Needs Pillow and numpy.
+"""Draws the placeholder art and sounds of mods/multiverse-pack/crafted/gamma-titan (Gamma Titan). Needs Pillow and numpy.
 
 Everything is drawn from the poses below; no picture or sound of the original game is used.
 It overwrites assets/, also a sheet of your own:  python3 tools/gamma-titan/make_assets.py
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pack_sprites import numbered  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / "mods/gamma-titan/assets"
+OUT = Path(__file__).resolve().parents[2] / "mods/multiverse-pack/crafted/gamma-titan/assets"
 CELL, PITCH, COLUMNS, ROWS, SCALE = 99, 100, 10, 8, 6
 SPARE = 20   # drawn left and right of a cell, to slide long poses back into it
 SIZE = 1.13  # everything in figure() is this much larger than its numbers

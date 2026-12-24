@@ -2,7 +2,7 @@
 -- Copyright (c) 2026 OpenLF2 contributors
 
 -- Weight: the boulder flies in an arc and breaks on the ground, and the leap ends in a slam where he lands.
-local settings = require("gamma-titan/settings")
+local settings = require("multiverse-pack/crafted/gamma-titan/settings")
 local constants = require("base/game/constants")
 local leap = settings.leap
 

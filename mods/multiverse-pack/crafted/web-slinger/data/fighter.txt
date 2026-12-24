@@ -1,8 +1,8 @@
 <bmp_begin>
 name: Web_Slinger
-head: mods/web-slinger/portrait.bmp
-small: mods/web-slinger/small.bmp
-file(0-69): mods/web-slinger/fighter.bmp w: 79 h: 79 row: 10 col: 7
+head: mods/multiverse-pack/web-slinger/portrait.bmp
+small: mods/multiverse-pack/web-slinger/small.bmp
+file(0-69): mods/multiverse-pack/web-slinger/fighter.bmp w: 79 h: 79 row: 10 col: 7
 walking_speed 6.0
 walking_speedz 3.0
 running_speed 12.0
@@ -20,7 +20,7 @@ rowing_distance 6.0
 
 <frame> 240 web_shot
    pic: 40 state: 3 wait: 1 next: 241 centerx: 39 centery: 79 mp: 30
-   sound: mods/web-slinger/shot.wav
+   sound: mods/multiverse-pack/web-slinger/shot.wav
    bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 241 web_shot
@@ -36,7 +36,7 @@ rowing_distance 6.0
 
 <frame> 250 web_zip
    pic: 42 state: 3 wait: 2 next: 251 centerx: 39 centery: 79 mp: 40
-   sound: mods/web-slinger/whoosh.wav
+   sound: mods/multiverse-pack/web-slinger/whoosh.wav
    bdy: kind: 0 x: 24 y: 28 w: 32 h: 50 bdy_end:
 <frame_end>
 <frame> 251 web_zip
@@ -62,7 +62,7 @@ rowing_distance 6.0
 
 <frame> 260 web_yank
    pic: 40 state: 3 wait: 2 next: 261 centerx: 39 centery: 79 mp: 35
-   sound: mods/web-slinger/shot.wav
+   sound: mods/multiverse-pack/web-slinger/shot.wav
    bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 261 web_yank
@@ -86,7 +86,7 @@ rowing_distance 6.0
 
 <frame> 270 web_swing
    pic: 47 state: 3 wait: 1 next: 271 centerx: 39 centery: 79 mp: 30
-   sound: mods/web-slinger/whoosh.wav
+   sound: mods/multiverse-pack/web-slinger/whoosh.wav
    bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 271 web_swing
@@ -106,7 +106,7 @@ rowing_distance 6.0
 
 <frame> 280 rising_uppercut
    pic: 50 state: 3 wait: 1 next: 281 centerx: 39 centery: 79 mp: 45
-   sound: mods/web-slinger/whoosh.wav
+   sound: mods/multiverse-pack/web-slinger/whoosh.wav
    bdy: kind: 0 x: 24 y: 28 w: 32 h: 50 bdy_end:
 <frame_end>
 <frame> 281 rising_uppercut

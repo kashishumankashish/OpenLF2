@@ -2,7 +2,7 @@
 -- Copyright (c) 2026 OpenLF2 contributors
 
 -- The jet boots: holding Jump on the way down from a jump or a Jet Boost slows the fall and costs MP.
-local settings = require("arc-striker/settings")
+local settings = require("multiverse-pack/crafted/arc-striker/settings")
 local constants = require("base/game/constants")
 local hover = settings.hover
 
