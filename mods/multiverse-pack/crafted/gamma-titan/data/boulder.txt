@@ -1,9 +1,9 @@
 <bmp_begin>
 name: Gamma_Titan_Boulder
-file(0-5): mods/multiverse-pack/gamma/boulder.bmp w: 59 h: 59 row: 1 col: 6
-weapon_hit_sound: mods/multiverse-pack/gamma/quake.wav
-weapon_drop_sound: mods/multiverse-pack/gamma/quake.wav
-weapon_broken_sound: mods/multiverse-pack/gamma/quake.wav
+file(0-5): mods/multiverse-pack/g/boulder.bmp w: 59 h: 59 row: 1 col: 6
+weapon_hit_sound: mods/multiverse-pack/g/quake.wav
+weapon_drop_sound: mods/multiverse-pack/g/quake.wav
+weapon_broken_sound: mods/multiverse-pack/g/quake.wav
 <bmp_end>
 
 <frame> 0 boulder

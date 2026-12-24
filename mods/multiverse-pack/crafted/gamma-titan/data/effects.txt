@@ -1,10 +1,10 @@
 <bmp_begin>
 name: Gamma_Titan_Effects
-file(0-3): mods/multiverse-pack/gamma/clap.bmp w: 79 h: 99 row: 1 col: 4
-file(4-7): mods/multiverse-pack/gamma/quake.bmp w: 279 h: 69 row: 1 col: 4
-weapon_hit_sound: mods/multiverse-pack/gamma/clap.wav
-weapon_drop_sound: mods/multiverse-pack/gamma/clap.wav
-weapon_broken_sound: mods/multiverse-pack/gamma/clap.wav
+file(0-3): mods/multiverse-pack/g/clap.bmp w: 79 h: 99 row: 1 col: 4
+file(4-7): mods/multiverse-pack/g/quake.bmp w: 279 h: 69 row: 1 col: 4
+weapon_hit_sound: mods/multiverse-pack/g/clap.wav
+weapon_drop_sound: mods/multiverse-pack/g/clap.wav
+weapon_broken_sound: mods/multiverse-pack/g/clap.wav
 <bmp_end>
 
 <frame> 0 clap_wave

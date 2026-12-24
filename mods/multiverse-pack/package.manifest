@@ -9,19 +9,20 @@ module=fighters/*|fighters/*.lua
 module=registry|registry.lua
 asset=mods/multiverse-pack/*.bmp|assets/*.bmp
 asset=mods/multiverse-pack/*.wav|assets/*.wav
-# Fighters with a data file of their own. The short names keep within the 39 characters a data file allows for a word.
+# Fighters with a data file of their own. The one-letter folders keep the paths within the 35
+# characters a data file allows for them.
 module=crafted/arc-striker/*|crafted/arc-striker/*.lua
-asset=mods/multiverse-pack/arc/*.txt|crafted/arc-striker/data/*.txt
-asset=mods/multiverse-pack/arc/*.bmp|crafted/arc-striker/assets/*.bmp
-asset=mods/multiverse-pack/arc/*.wav|crafted/arc-striker/assets/*.wav
+asset=mods/multiverse-pack/a/*.txt|crafted/arc-striker/data/*.txt
+asset=mods/multiverse-pack/a/*.bmp|crafted/arc-striker/assets/*.bmp
+asset=mods/multiverse-pack/a/*.wav|crafted/arc-striker/assets/*.wav
 module=crafted/gamma-titan/*|crafted/gamma-titan/*.lua
-asset=mods/multiverse-pack/gamma/*.txt|crafted/gamma-titan/data/*.txt
-asset=mods/multiverse-pack/gamma/*.bmp|crafted/gamma-titan/assets/*.bmp
-asset=mods/multiverse-pack/gamma/*.wav|crafted/gamma-titan/assets/*.wav
+asset=mods/multiverse-pack/g/*.txt|crafted/gamma-titan/data/*.txt
+asset=mods/multiverse-pack/g/*.bmp|crafted/gamma-titan/assets/*.bmp
+asset=mods/multiverse-pack/g/*.wav|crafted/gamma-titan/assets/*.wav
 module=crafted/web-slinger/*|crafted/web-slinger/*.lua
-asset=mods/multiverse-pack/web/*.txt|crafted/web-slinger/data/*.txt
-asset=mods/multiverse-pack/web/*.bmp|crafted/web-slinger/assets/*.bmp
-asset=mods/multiverse-pack/web/*.wav|crafted/web-slinger/assets/*.wav
+asset=mods/multiverse-pack/w/*.txt|crafted/web-slinger/data/*.txt
+asset=mods/multiverse-pack/w/*.bmp|crafted/web-slinger/assets/*.bmp
+asset=mods/multiverse-pack/w/*.wav|crafted/web-slinger/assets/*.wav
 extend=base/game/catalog|catalog.lua
 extend=base/game/object_data|object_data.lua
 extend=base/game/physics|physics.lua

@@ -1,11 +1,11 @@
 <bmp_begin>
 name: Web_Slinger_Thread
-file(0-3): mods/multiverse-pack/web/shot.bmp w: 39 h: 39 row: 4 col: 1
-file(4-6): mods/multiverse-pack/web/line.bmp w: 199 h: 9 row: 1 col: 3
-file(7-8): mods/multiverse-pack/web/rope.bmp w: 79 h: 79 row: 2 col: 1
-weapon_hit_sound: mods/multiverse-pack/web/shot.wav
-weapon_drop_sound: mods/multiverse-pack/web/shot.wav
-weapon_broken_sound: mods/multiverse-pack/web/shot.wav
+file(0-3): mods/multiverse-pack/w/shot.bmp w: 39 h: 39 row: 4 col: 1
+file(4-6): mods/multiverse-pack/w/line.bmp w: 199 h: 9 row: 1 col: 3
+file(7-8): mods/multiverse-pack/w/rope.bmp w: 79 h: 79 row: 2 col: 1
+weapon_hit_sound: mods/multiverse-pack/w/shot.wav
+weapon_drop_sound: mods/multiverse-pack/w/shot.wav
+weapon_broken_sound: mods/multiverse-pack/w/shot.wav
 <bmp_end>
 
 <frame> 0 shot

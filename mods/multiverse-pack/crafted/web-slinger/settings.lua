@@ -6,8 +6,8 @@ return {
     -- data/fighter.txt names the second one.
     fighter_id = 61,
     thread_id = 261,
-    fighter_path = "mods/multiverse-pack/web/fighter.txt",
-    thread_path = "mods/multiverse-pack/web/thread.txt",
+    fighter_path = "mods/multiverse-pack/w/fighter.txt",
+    thread_path = "mods/multiverse-pack/w/thread.txt",
     -- The common moves (walking, punches, falling, holding ...) come from this fighter in the player's own
     -- game files: 11 is Davis. Frames from `first_own_frame` on are only his own.
     base_fighter_id = 11,
@@ -17,7 +17,7 @@ return {
     special_frames = {0, 1, 2, 3, 5, 6, 7, 8, 110, 111},
     specials = {Fa = 240, Fj = 250, Da = 260, Uj = 270, Ua = 280},
     -- What he puts into a match.
-    objects = {{id = 261, path = "mods/multiverse-pack/web/thread.txt"}},
+    objects = {{id = 261, path = "mods/multiverse-pack/w/thread.txt"}},
     -- When the computer uses each special: how far away and how far up or down the stage the enemy is (pixels);
     -- grounded: only against someone on the ground; around: also behind him. See lib/tactics.lua.
     plans = {

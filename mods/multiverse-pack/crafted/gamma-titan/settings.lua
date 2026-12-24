@@ -7,9 +7,9 @@ return {
     fighter_id = 63,
     effects_id = 264,
     boulder_id = 265,
-    fighter_path = "mods/multiverse-pack/gamma/fighter.txt",
-    effects_path = "mods/multiverse-pack/gamma/effects.txt",
-    boulder_path = "mods/multiverse-pack/gamma/boulder.txt",
+    fighter_path = "mods/multiverse-pack/g/fighter.txt",
+    effects_path = "mods/multiverse-pack/g/effects.txt",
+    boulder_path = "mods/multiverse-pack/g/boulder.txt",
     -- The common moves (walking, punches, falling, holding ...) come from this fighter in the player's own
     -- game files: 11 is Davis. Frames from `first_own_frame` on are only his own.
     base_fighter_id = 11,
@@ -33,7 +33,7 @@ return {
     boulder_weight = 0.5,
     has_rules = true, -- rules.lua
     -- What he puts into a match.
-    objects = {{id = 264, path = "mods/multiverse-pack/gamma/effects.txt"}, {id = 265, path = "mods/multiverse-pack/gamma/boulder.txt"}},
+    objects = {{id = 264, path = "mods/multiverse-pack/g/effects.txt"}, {id = 265, path = "mods/multiverse-pack/g/boulder.txt"}},
     -- When the computer uses each special: how far away and how far up or down the stage the enemy is (pixels);
     -- grounded: only against someone on the ground; around: also behind him. See lib/tactics.lua.
     plans = {

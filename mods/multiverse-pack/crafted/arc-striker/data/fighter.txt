@@ -1,8 +1,8 @@
 <bmp_begin>
 name: Arc_Striker
-head: mods/multiverse-pack/arc/portrait.bmp
-small: mods/multiverse-pack/arc/small.bmp
-file(0-79): mods/multiverse-pack/arc/fighter.bmp w: 79 h: 79 row: 10 col: 8
+head: mods/multiverse-pack/a/portrait.bmp
+small: mods/multiverse-pack/a/small.bmp
+file(0-79): mods/multiverse-pack/a/fighter.bmp w: 79 h: 79 row: 10 col: 8
 walking_speed 5.0
 walking_speedz 2.5
 running_speed 11.0
@@ -19,7 +19,7 @@ rowing_distance 5.0
 
 <frame> 235 hover
    pic: 73 state: 4 wait: 1 next: 236 centerx: 39 centery: 79
-   sound: mods/multiverse-pack/arc/jet.wav
+   sound: mods/multiverse-pack/a/jet.wav
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
 <frame> 236 hover
@@ -30,7 +30,7 @@ rowing_distance 5.0
 
 <frame> 240 arc_bolt
    pic: 40 state: 3 wait: 1 next: 241 centerx: 39 centery: 79 mp: 15
-   sound: mods/multiverse-pack/arc/bolt.wav
+   sound: mods/multiverse-pack/a/bolt.wav
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
 <frame> 241 arc_bolt
@@ -46,7 +46,7 @@ rowing_distance 5.0
 
 <frame> 250 thruster_dash
    pic: 42 state: 3 wait: 3 next: 251 centerx: 39 centery: 79 mp: 50
-   sound: mods/multiverse-pack/arc/jet.wav
+   sound: mods/multiverse-pack/a/jet.wav
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
 <frame> 251 thruster_dash
@@ -81,7 +81,7 @@ rowing_distance 5.0
 <frame_end>
 <frame> 261 micro_missiles
    pic: 46 state: 3 wait: 2 next: 262 centerx: 39 centery: 79
-   sound: mods/multiverse-pack/arc/missile.wav
+   sound: mods/multiverse-pack/a/missile.wav
    opoint: kind: 1 x: 22 y: 32 action: 0 dvx: 6 dvy: 0 oid: 263 facing: 30 opoint_end:
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
@@ -97,7 +97,7 @@ rowing_distance 5.0
 <frame_end>
 <frame> 271 ground_slam
    pic: 48 state: 3 wait: 0 next: 272 centerx: 39 centery: 79
-   sound: mods/multiverse-pack/arc/slam.wav
+   sound: mods/multiverse-pack/a/slam.wav
    opoint: kind: 1 x: 39 y: 78 action: 70 dvx: 0 dvy: 0 oid: 262 facing: 0 opoint_end:
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
@@ -119,7 +119,7 @@ rowing_distance 5.0
 
 <frame> 280 jet_boost
    pic: 50 state: 3 wait: 2 next: 281 centerx: 39 centery: 79 mp: 30
-   sound: mods/multiverse-pack/arc/jet.wav
+   sound: mods/multiverse-pack/a/jet.wav
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
 <frame> 281 jet_boost
@@ -139,7 +139,7 @@ rowing_distance 5.0
 
 <frame> 290 long_beam
    pic: 70 state: 3 wait: 9 next: 291 centerx: 39 centery: 79 mp: 200
-   sound: mods/multiverse-pack/arc/beam.wav
+   sound: mods/multiverse-pack/a/beam.wav
    bdy: kind: 0 x: 25 y: 24 w: 28 h: 54 bdy_end:
 <frame_end>
 <frame> 291 long_beam
