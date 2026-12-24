@@ -101,13 +101,13 @@ rowing_distance 4.0
    bdy: kind: 0 x: 30 y: 32 w: 38 h: 66 bdy_end:
 <frame_end>
 <frame> 274 leap_slam
-   pic: 52 state: 3 wait: 1 next: 275 centerx: 49 centery: 99
+   pic: 52 state: 3 wait: 0 next: 275 centerx: 49 centery: 99
    sound: mods/gamma-titan/quake.wav
-   opoint: kind: 1 x: 49 y: 98 action: 20 dvx: 0 dvy: 0 oid: 264 facing: 0 opoint_end:
    bdy: kind: 0 x: 30 y: 32 w: 38 h: 66 bdy_end:
 <frame_end>
 <frame> 275 leap_slam
    pic: 52 state: 3 wait: 3 next: 276 centerx: 49 centery: 99
+   opoint: kind: 1 x: 49 y: 98 action: 20 dvx: 0 dvy: 0 oid: 264 facing: 0 opoint_end:
    itr: kind: 0 x: -51 y: 40 w: 200 h: 60 dvx: -12 dvy: -11 effect: 23 fall: 70 vrest: 30 bdefend: 60 injury: 80 zwidth: 45 itr_end:
    bdy: kind: 0 x: 30 y: 32 w: 38 h: 66 bdy_end:
 <frame_end>
