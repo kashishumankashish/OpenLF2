@@ -147,11 +147,11 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
-| Sharp Note | Defend, forward, Attack | 25 | A fast red bolt of light that knocks back; whoever it hits drops what he holds |
-| Trombone Slide | Defend, forward, Jump | 45 | Rushes along the lane on a stream of golden light and knocks everyone aside |
-| Long Rest | Defend, down, Attack | 45 | A slow blue light that stuns for a second; stars circle over whoever it hits |
-| Wall of Sound | Defend, up, Attack | 45 | A shield of light opens, pushes everyone near away and bursts shots; nothing can hurt him meanwhile |
-| Brass Stampede | Defend, Jump, Attack | 190 | A great horned beast of silver light charges through the whole lane |
+| Red Bolt | Defend, forward, Attack | 25 | A fast red bolt of light that knocks back; whoever it hits drops what he holds |
+| Golden Rush | Defend, forward, Jump | 45 | Rushes along the lane on a stream of golden light and knocks everyone aside |
+| Stun Orb | Defend, down, Attack | 45 | A slow blue light that stuns for a second; stars circle over whoever it hits |
+| Light Shield | Defend, up, Attack | 45 | A shield of light opens, pushes everyone near away and bursts shots; nothing can hurt him meanwhile |
+| Silver Stampede | Defend, Jump, Attack | 190 | A great horned beast of silver light charges through the whole lane |
 
 **Doctor Strange** (`mystic-sorcerer`), a jellyfish with a compass on its brow. Glides instead of running, and decides where the others stand.
 

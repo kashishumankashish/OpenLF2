@@ -60,7 +60,7 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `storm-god` | Hammer Throw |
 | `titan-shifter-giant` | Roar |
 | `titan-shifter` | the lightning of Giant Shift |
-| `wand-duelist` | Sharp Note |
+| `wand-duelist` | Red Bolt |
 | `web-slinger` | Web Shot |
 
 `jack-box` is Rick Sanchez's helper and `titan-shifter-giant` is what Eren Yeager turns into. A folder with a new

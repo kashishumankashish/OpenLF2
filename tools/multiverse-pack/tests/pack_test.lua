@@ -242,7 +242,7 @@ local function shots_get_through(name, keys, wait)
     run(state, 40)
     return lost(me)
 end
-test("Door to Door, Wall of Sound and Bubble Burst stop shots", function()
+test("Door to Door, Light Shield and Bubble Burst stop shots", function()
     assert(shots_get_through("star-sentinel", nil, 8) > 0)
     assert(shots_get_through("star-sentinel", "Fj", 8) == 0)
     assert(shots_get_through("wand-duelist", nil, 12) > 0)
@@ -268,7 +268,7 @@ test("House Warming goes from the rush into the leap", function()
     assert(count == 2, count) assert(lost(enemy) > 100, lost(enemy))
 end)
 
-test("Sharp Note makes the enemy drop what he holds", function()
+test("Red Bolt makes the enemy drop what he holds", function()
     local state, me, enemy = begin("wand-duelist", {200})
     local item = objects.create(state, registry.fighter_id("jack-box"), 1, 0, 2, 900, 0, 480, 0.0, 0.0, 0.0, 0)
     enemy.weapon, enemy.held_item = 1, item
@@ -291,7 +291,7 @@ local function held_for(name, keys, away)
     end)
     return count, high, enemy
 end
-test("Long Rest stuns for about a second, Kelp Bands for about one and a half", function()
+test("Stun Orb stuns for about a second, Kelp Bands for about one and a half", function()
     local rest = held_for("wand-duelist", "Da", 200)
     local kelp = held_for("mystic-sorcerer", "Da", 200)
     assert(rest >= 28 and rest <= 36, rest) assert(kelp >= 40 and kelp <= 48, kelp)
@@ -310,7 +310,7 @@ test("Puppet Drop lifts and slams", function()
     assert(high < -80, high) assert(lost(enemy) >= 60, lost(enemy))
 end)
 
-test("Brass Stampede throws everyone in the lane", function()
+test("Silver Stampede throws everyone in the lane", function()
     local _, _, first, second = special("wand-duelist", "ja", {200, 500}, 90)
     assert(lost(first) >= 80 and lost(second) >= 80)
 end)
@@ -473,7 +473,7 @@ test("the giant's change and specials show his own cells, and the keys that made
     assert(not me.record.data.pack.form, "he is still a giant")
 end)
 
-test("Harry Potter's specials show their own cells, and his notes leave the tip of his wand", function()
+test("Harry Potter's specials show their own cells, and his bolts leave the tip of his wand", function()
     local shown = {}
     for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "ja"}) do
         special("wand-duelist", keys, {}, 90, function(_, _, me) shown[me.record.frame(me.frame).picture] = true end)
