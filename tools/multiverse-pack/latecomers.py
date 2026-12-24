@@ -12,8 +12,9 @@ import numpy as np
 
 import full_poses
 import hellfire_effects
+import wand_effects
 from make_placeholders import INK, body, hands, legs, pack, point, turned, with_angles, write_strips
-from newcomers import SILVER, STEEL, WHITE, Cell, along, curve, save
+from newcomers import WHITE, Cell, along, curve, save
 
 
 # ---- Fighters ----------------------------------------------------------------------------------------------------
@@ -369,80 +370,7 @@ def effects():
         pictures.append(cell.finished(0.9))
     save("fx-housewarming", pictures)
 
-    # Harry Potter: sound you can see
-    violet, violet_light, gold, gold_dark, lime = (142, 82, 204), (206, 164, 250), (246, 198, 78), (190, 134, 44), (188, 236, 84)
-
-    def note(cell, x, y, size, color, tails=1):
-        cell.oval(x, y, size, size * 0.76, color)
-        cell.line([(x + size * 0.8, y), (x + size * 0.8, y - size * 3)], size * 0.44, color)
-        for tail in range(tails):
-            cell.line([(x + size * 0.8, y - size * (3 - tail * 0.8)), (x + size * 2.1, y - size * (2.2 - tail * 0.8))], size * 0.6, color, size * 0.24)
-
-    for name, color, light, tails in (("fx-sharpnote", violet, violet_light, 2), ("fx-longrest", gold, WHITE, 0)):
-        pictures = []
-        for phase in range(2):
-            cell = Cell(49, 39)
-            cell.line([(2 + phase * 3, 24), (22, 24)], 1, light, 7)
-            note(cell, 28, 28, 7.4, color, tails)
-            cell.oval(26, 26, 2.4, 1.8, light)
-            pictures.append(cell.finished(0.9))
-        cell = Cell(49, 39)
-        star(cell, 24, 20, 19, 9, 8, color); star(cell, 24, 20, 11, 5, 8, light, 0.3)
-        save(name, pictures + [cell.finished(0.8)])
-    pictures = []
-    for phase in range(3):                                                           # a trombone to ride on
-        cell, out = Cell(159, 59), phase * 7
-        cell.line([(18, 26), (118 + out, 26)], 5, gold); cell.line([(40, 40), (118 + out, 40)], 5, gold)
-        cell.line(curve([(118 + out, 26), (128 + out, 33), (118 + out, 40)]), 5, gold)
-        cell.line(curve([(40, 40), (28, 46), (18, 40), (18, 26)]), 5, gold_dark)
-        cell.poly([(18, 21), (18, 31), (2, 42), (2, 10)], gold); cell.oval(3, 26, 3, 16, gold_dark)
-        for bar in (58, 92 + out):
-            cell.line([(bar, 26), (bar, 40)], 3, gold_dark)
-        cell.line([(22, 24.6), (112 + out, 24.6)], 1.2, (255, 242, 190))
-        note(cell, 14 + phase * 5, 56 - phase * 2, 3.6, violet)
-        pictures.append(cell.finished(1))
-    save("fx-trombone", pictures)
-    pictures = []
-    for phase in range(4):                                                           # rings of staves around him
-        cell = Cell(139, 119)
-        for line in range(5):
-            wide, high = 40 + line * 6 + phase * 2, 36 + line * 5 + phase * 2
-            ring = [(69 + math.cos(a / 24 * math.tau) * wide, 62 + math.sin(a / 24 * math.tau) * high) for a in range(25)]
-            cell.line(ring, 1.8, violet_light if line % 2 else violet)
-        for mark in range(6):
-            angle = mark * 1.047 + phase * 0.5
-            note(cell, 69 + math.cos(angle) * 54, 64 + math.sin(angle) * 47, 4.6, gold if mark % 2 else lime)
-        pictures.append(cell.finished(0.6))
-    save("fx-soundwall", pictures)
-    pictures = []
-    for phase in range(3):                                                           # who is held stands in a bar of rest
-        cell = Cell(69, 29)
-        for k in range(3):
-            angle = phase * 0.7 + k * 2.094
-            note(cell, 32 + math.cos(angle) * 23, 19 + math.sin(angle) * 6, 3.8, gold if k else violet, 1)
-        pictures.append(cell.finished(0.8))
-    save("fx-dizzynotes", pictures)
-    pictures = []
-    for phase in range(4):                                                           # an elephant made of a brass band
-        cell, step = Cell(219, 149), math.sin(phase * math.pi / 2) * 9
-        for foot, swing in ((62, step), (88, -step), (134, step), (156, -step)):
-            cell.line([(foot, 92), (foot + swing, 138)], 21, gold_dark if swing < 0 else gold, 17)
-            cell.line([(foot + swing - 8, 140), (foot + swing + 8, 140)], 7, violet)
-        cell.line(curve([(42, 70), (28, 84), (30, 104)]), 5, gold_dark, 2)
-        cell.oval(104, 70, 66, 42, gold)
-        cell.oval(104, 82, 52, 26, gold_dark); cell.oval(104, 74, 54, 28, gold)
-        for valve in (82, 102, 122):
-            cell.line([(valve, 32), (valve, 20 + (phase + valve) % 3 * 3)], 6, SILVER); cell.oval(valve, 18 + (phase + valve) % 3 * 3, 6, 3.4, WHITE)
-        cell.poly([(66, 40), (142, 40), (136, 84), (72, 84)], violet); cell.line([(66, 44), (142, 44)], 4, violet_light)
-        cell.oval(160, 58, 26, 27, gold)
-        cell.oval(146, 60, 17, 24, gold_dark); cell.oval(146, 60, 12, 18, violet_light)
-        cell.line(curve([(178, 62), (194, 78), (192, 98), (204, 98)]), 14, gold, 10)
-        cell.poly([(198, 92), (198, 106), (216, 116), (216, 82)], gold); cell.oval(215, 99, 3, 17, gold_dark)
-        cell.oval(170, 50, 3.4, 4, INK); cell.oval(171, 48.6, 1.2, 1.4, WHITE)
-        cell.line([(176, 74), (194, 70)], 5, WHITE, 2)
-        cell.line([(70, 52), (92, 38)], 3, (255, 242, 190))
-        pictures.append(cell.finished(1.2))
-    save("fx-brass-elephant", pictures)
+    wand_effects.effects()                                                           # Harry Potter: light
 
     # Doctor Strange: sea water, foam and kelp
     aqua, deep, foam, coral, kelp = (80, 208, 212), (30, 122, 156), (236, 254, 252), (250, 150, 186), (72, 150, 96)

@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Harry Potter, in a black robe with a red and gold tie. Keeps everyone at the length of a wand, or of a trombone.
+-- Harry Potter, in a black robe with a red and gold tie. Keeps everyone at the length of a wand. The pictures of his spells are
+-- drawn by tools/multiverse-pack/wand_effects.py; the moves keep the names they had.
 return {
     name = "Harry Potter",
     size = "standard",
