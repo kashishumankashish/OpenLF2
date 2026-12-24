@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of the six fighters that came last, and of what they throw, call and open. Used by
-make_placeholders.py. All of it is original."""
+"""Placeholder art of Jack in the Box, Heisenberg, Light and Luffy, and of what they, Rick Sanchez, Batman and Ash Ketchum
+throw, call and open. Used by make_placeholders.py. All of it is original."""
 import math
 
 import numpy as np
@@ -142,48 +142,6 @@ def notebook_strategist(pose):
     hand, angle = hands(s, j, "near", tan, 4.8, feather, 4.4)
     s.limb(hand, point(hand, angle + 40, 9), 1, shirt)                               # the quill
     s.limb(point(hand, angle + 40, 4), point(hand, angle + 40, 10), 2.8, shirt, 1)
-    return turned(s, pose)
-
-
-def monster_trainer(pose):
-    """A beaver ranger: a red knitted cap with a bobble, a blue padded vest, a flat tail, big teeth, striped capsules on
-    a shoulder belt."""
-    fur, fur_dark, red, red_dark = (166, 110, 70), (120, 76, 50), (222, 50, 48), (160, 32, 40)
-    blue, blue_dark, cream, boot = (58, 118, 210), (38, 80, 154), (240, 214, 176), (76, 62, 60)
-    s, j = body(6.2, pose, {"leg": 9.4, "arm": 8.4, "torso": 14.5, "shoulder": 3.4})
-    with_angles(j, pose)
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    root = along(hip, up, 1, -4)                                                     # the tail
-    tip = point(root, up + 112, 14)
-    s.limb(root, point(root, up + 112, 5), 4, fur_dark, 8)
-    s.limb(point(root, up + 112, 6), tip, 9, (92, 62, 48), 7.4)
-    for step in (6, 9, 12):
-        s.limb(point(point(root, up + 112, step), up + 22, -3), point(point(root, up + 112, step), up + 22, 3), 0.8, fur_dark)
-    hands(s, j, "far", fur_dark, 5, fur_dark, 5.6)
-    legs(s, j, "leg2", (120, 108, 82), 6, boot)
-    legs(s, j, "leg", (152, 138, 104), 6.2, boot)
-    s.shape(hip, up, [(-6, -2), (6, -2), (7.4, 6), (6.6, 14), (3, 17), (-4, 17), (-7, 13), (-7, 4)], blue)
-    s.shape(hip, up, [(1.6, -2), (6, -2), (7.4, 6), (6.4, 14), (3.4, 15.6)], cream)
-    for height in (3, 7, 11):
-        s.limb(along(hip, up, height, -6.8), along(hip, up, height, 1.4), 1, blue_dark)
-    s.limb(along(hip, up, 15.6, -4.4), along(hip, up, 1, 6), 2.2, boot)
-    for part in (0.35, 0.6, 0.85):
-        spot = along(hip, up, 15.6 - 14.6 * part, -4.4 + 10.4 * part)
-        s.dot(spot, 2.8, red, 3.8)
-        s.dot((spot[0], spot[1] + 0.8), 2, WHITE)
-    tilt = j["head_up"]
-    skull = along(neck, tilt, 5, 0.6)
-    s.dot(along(skull, tilt, 2.4, -5.4), 4, fur_dark)
-    s.dot(skull, 12.4, fur, 11.6)
-    s.dot(along(skull, tilt, -2, 4), 7.6, cream, 5.8)
-    s.shape(skull, tilt, [(3.4, -3.6), (6.6, -3.6), (6.4, -7), (3.8, -7)], WHITE)
-    s.limb(along(skull, tilt, -3.8, 5), along(skull, tilt, -6.8, 5.1), 0.6, STEEL)
-    s.dot(along(skull, tilt, -0.2, 7), 3, INK, 2.2)
-    s.dot(along(skull, tilt, 1.6, 3), 2.2, INK)
-    s.shape(skull, tilt, [(-7, 2.6), (6.6, 3.4), (5.6, 8), (1, 11.4), (-4.4, 10), (-7, 6)], red)
-    s.limb(along(skull, tilt, 3.4, -6.4), along(skull, tilt, 4, 6.2), 3, red_dark)
-    s.dot(along(skull, tilt, 12, -2), 5, WHITE)
-    hands(s, j, "near", fur, 5.4, fur, 6)
     return turned(s, pose)
 
 
@@ -814,6 +772,6 @@ def effects():
     save("fx-fist", pictures)
 
 
-# Rick Sanchez and Batman are not here: they have art of their own, which a stand-in must not replace.
+# Rick Sanchez, Batman and Ash Ketchum are not here: they have art of their own, which a stand-in must not replace.
 FIGHTERS = {"jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
-            "monster-trainer": monster_trainer, "rubber-pirate": rubber_pirate}
+            "rubber-pirate": rubber_pirate}

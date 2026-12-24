@@ -345,7 +345,7 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist", "monster-trainer"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
     local form = fighter:match("^titan%-shifter%-(.+)$")
     local owner, settings = {}, form and config("titan-shifter").forms[form] or config(fighter)
@@ -493,6 +493,32 @@ test("Harry Potter's specials show their own cells, and his notes leave the tip 
         assert(first and first[1] >= wand[1] and first[1] <= wand[1] + wand[4], keys .. " " .. tostring(first and first[1]))
         assert(first[2] == wand[2] and first[3] == wand[3], first[2] .. " " .. first[3])
     end
+end)
+
+test("Ash Ketchum's specials show their own cells, and his capsules leave his hand and open where they always did", function()
+    local shown = {}
+    -- keys = {hand x, hand y, the cell he throws in, how far he throws, how high it opens, what comes out}
+    for keys, want in pairs({Fa = {36, 41, 42, 54, 0, "-assist"}, Fj = {40, 25, 44, 54, 0, "-assist"}, Da = {34, 48, 45, 64, 0, "-assist"},
+        Ua = {22, 8, 47, 69, 0, "-assist"}, ja = {14, 78, 50, 54, 150, "-drop"}}) do
+        local first, last, came
+        special("monster-trainer", keys, {}, 90, function(_, state, me)
+            shown[me.record.frame(me.frame).picture] = true
+            for index = 0, 399 do
+                local value = state.items[index]
+                local entry = value and catalog.objects().by_id[value.record.id]
+                if entry and entry.path:find("-toss", 1, true) then
+                    last = {value.x - me.x, me.y - value.y, me.record.frame(me.frame).picture}
+                    first = first or last
+                elseif entry and entry.path:find(want[6], 1, true) then came = came or value.x - me.x end
+            end
+        end)
+        -- It may have flown for one frame when it is first seen.
+        assert(first and math.abs(first[1] - want[1]) <= 8 and math.abs(first[2] - want[2]) <= 16 and first[3] == want[3],
+            keys .. " " .. table.concat(first or {}, " "))
+        assert(math.abs(last[1] - want[4]) <= 8 and math.abs(last[2] - want[5]) <= 16, keys .. " " .. table.concat(last, " "))
+        assert(came and came >= want[4] - 1 and came <= want[4] + 18, keys .. " " .. tostring(came))
+    end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
 end)
 
 test("the two floating fighters glide in one picture", function()

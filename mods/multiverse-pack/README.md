@@ -83,7 +83,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Repel Aura | Defend, up, Attack | 40 | A wave of ink that throws everyone close away |
 | Channeled Judgment | Defend, Jump, Attack | 200 | Writes for 2.5 seconds; any hit stops him. Then the nearest enemy clutches his chest and takes 180 damage that no guard stops. Below 35 percent health it is the end |
 
-**Ash Ketchum** (`monster-trainer`), a beaver ranger with a red cap. Quick, and every special is a creature out of a striped capsule.
+**Ash Ketchum** (`monster-trainer`), in a red and white cap, a blue vest and green gloves. Quick, and every special is a creature out of a capsule.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

@@ -12,6 +12,8 @@
 --   gate = {file, w, h, rows}        a picture where it comes out, its cells in turn
 --   shock = {...}    what the landing does, see lib/blast.lua
 --   toss = {...}     called by a thrown thing, see lib/toss.lua
+--   cell = "crouch", release = "rise"    the fighter's sprites
+--   cells = {five of them} in place of cell and release: two before he calls it, one as he does, two after that
 local blast = require("multiverse-pack/lib/blast")
 local data = require("multiverse-pack/lib/data")
 local smoke = require("multiverse-pack/lib/smoke")
@@ -70,11 +72,20 @@ function drop.build(kit, move)
         world.sound(match, value, move.sound or "fx-throw")
     end
     local thrown = move.toss and toss.object(kit, "toss", move.toss, call)
+    local function release(match, value)
+        if thrown then toss.throw(match, value, thrown, move.toss) else call(match, value) end
+    end
+    local cells = move.cells
+    if cells then -- the same time, in five pictures; a frame stays for its wait and one more
+        return kit:frames({
+            {cell = cells[1], wait = 1, mp = move.mp}, {cell = cells[2], wait = 1},
+            {cell = cells[3], wait = 3, event = release}, {cell = cells[4], wait = 2},
+            {cell = cells[5], wait = move.recover or 4},
+        })
+    end
     return kit:frames({
         {cell = move.cell or "crouch", wait = 3, mp = move.mp},
-        {cell = move.release or "rise", wait = 6, event = function(match, value)
-            if thrown then toss.throw(match, value, thrown, move.toss) else call(match, value) end
-        end},
+        {cell = move.release or "rise", wait = 6, event = release},
         {cell = move.release or "rise", wait = move.recover or 4},
     })
 end
