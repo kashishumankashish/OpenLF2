@@ -400,9 +400,10 @@ if(OPENLF2_DEPENDENCY_PROVIDER STREQUAL "web")
         # openlf2_adapter_settings's EM_JS glue needs these explicitly.
         "-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$lengthBytesUTF8,$stringToUTF8,$UTF8ToString"
         -sEXPORTED_RUNTIME_METHODS=FS,callMain
-        "--preload-file" "${PROJECT_SOURCE_DIR}/scripts@/scripts"
+        # SHELL: keeps both flags; CMake otherwise removes the second one as a duplicate.
+        "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/scripts@/scripts\""
         # Offered under "Mods" on the page, which passes the chosen ones as --mod.
-        "--preload-file" "${PROJECT_SOURCE_DIR}/mods@/mods")
+        "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/mods@/mods\"")
     configure_file("${PROJECT_SOURCE_DIR}/dist/web/index.html" "${CMAKE_CURRENT_BINARY_DIR}/index.html" COPYONLY)
 elseif(OPENLF2_DEPENDENCY_PROVIDER STREQUAL "switch")
     target_link_libraries(openlf2 PRIVATE PkgConfig::OPENLF2_EGL)
