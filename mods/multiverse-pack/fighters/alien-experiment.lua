@@ -22,8 +22,8 @@ return {
             cells = {"crouch", "rise", "jump", "crouch"},
             rising = {damage = 45, push = 15, lift = -10, reach = 46, height = 84}},
         {keys = "Uj", kind = "leap", name = "Manic Pounce", mp = 45, up = 21, forward = 9, pull = 1.2, aim = 420, wobble = 0.15,
-            cells = {"crouch", "jump", "dash", "crouch"}, falling = {damage = 35, push = 3, lift = -6, reach = 34, back = 24},
-            shock = {damage = 25, push = 9, lift = -7, depth = 24, sound = "fx-boom",
+            cells = {"crouch", "jump", "dash", "crouch"},
+            shock = {damage = 55, push = 9, lift = -7, depth = 24, sound = "fx-boom",
                 sprite = {file = "fx-splat", w = 119, h = 39, rows = 4}}},
     },
 }
