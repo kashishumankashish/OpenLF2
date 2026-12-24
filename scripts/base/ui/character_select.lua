@@ -668,27 +668,25 @@ local function grid_entries(state)
     return entries
 end
 
--- Touch and mouse: the grid of fighters, and taps on a slot's own picture, which join, open the grid, or accept the
--- team. Menus of a network game take keys only, since both sides have to see the same.
+-- Touch and mouse: the grid of fighters, and taps on a slot, which join, open the grid, or accept the team. Menus of a network game take keys only, since both sides have to see the same.
 local function pointer(state, input)
     state.tapped = nil
     if input.network then return grid.hide(state.grid) end
     local taps = grid.released(state.grid, input)
     local current, computer = grid_slot(state)
-    for _, tap in ipairs(taps) do
+    for _, tap in ipairs(state.grid.open and {} or taps) do
         for index = 0, 7 do
             local col, row = origin(index)
-            local area = {left = col + 147, top = row + 94, right = col + 267, bottom = row + 236}
-            if not state.grid.open and grid.within(area, tap.x, tap.y) and grid.within(area, tap.from_x, tap.from_y) then
-                local phase = state.slots[index].phase
-                if index == current then state.grid.wanted = true
-                elseif state.menu == menus.human_slots and phase == slot_phases.empty
-                       and state.countdown == idle_countdown and state.slots[0].phase == slot_phases.empty then
-                    state.tapped = 0 -- whichever empty picture it is, the player at the screen is player 1
-                elseif state.menu == menus.human_slots and index == 0 and phase == slot_phases.choosing_team then
+            local area = {left = col + 137, top = row + 84, right = col + 277, bottom = row + 288}
+            if grid.within(area, tap.x, tap.y) and grid.within(area, tap.from_x, tap.from_y) then
+                local phase, first = state.slots[index].phase, state.slots[0].phase
+                if current and (index == current or phase == slot_phases.empty or computer) then state.grid.wanted = true
+                elseif state.menu ~= menus.human_slots then break
+                elseif phase == slot_phases.choosing_fighter then state.grid.slot, state.grid.wanted = index, true
+                -- An empty slot stands for player 1, who is the one at the screen.
+                elseif (index == 0 or phase == slot_phases.empty) and (first == slot_phases.choosing_team
+                       or first == slot_phases.empty and state.countdown == idle_countdown) then
                     state.tapped = 0
-                elseif state.menu == menus.human_slots and phase == slot_phases.choosing_fighter then
-                    state.grid.slot, state.grid.wanted = index, true
                 end
             end
         end
