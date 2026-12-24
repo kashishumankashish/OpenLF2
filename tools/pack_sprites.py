@@ -3,7 +3,14 @@
 # Copyright (c) 2026 OpenLF2 contributors
 """Turns a folder of green-screen PNG strips into a fighter sheet. Needs Pillow and numpy.
 
-For a mod (reads its sprites_layout.json, keeps the present picture of every cell you have no strip for):
+For a fighter of mods/multiverse-pack: four strips of four sprites, move.png, action.png, hurt.png and special.png:
+
+    python3 tools/pack_sprites.py my-strips --fighter my-hero --size standard
+
+    That writes his sheet and portraits, and a config to start from if fighters/my-hero.lua does not exist yet. Then he
+    is playable. Another form of him, such as a giant: --fighter my-hero --form giant. LEAN below lists the 16 cells.
+
+For any other mod (reads its sprites_layout.json, keeps the present picture of every cell you have no strip for):
 
     python3 tools/pack_sprites.py my-strips --mod mods/arc-striker
 
@@ -34,6 +41,31 @@ except ImportError:
 GRID = (80, 80)           # width and height of a cell; its last column and row stay empty, the game skips them
 HEIGHT = 52               # of the standing fighter
 DARKEST = 16              # pure black is transparent in the game, so nothing may be darker than this
+# --size: height of the standing fighter and his cell.
+SIZES = {"small": (38, (80, 80)), "standard": (52, (80, 80)), "giant": (70, (100, 100))}
+# The 16-cell sheet: four strips of four sprites, in this order. "lift" is how high the feet are above the ground.
+LEAN = {"columns": 4, "rows": 4, "measure": 0, "groups": [
+    {"name": "move", "cells": [0, 1, 2, 3], "shows": ["idle", "step 1", "step 2", "run"],
+     "anchor": ["feet", "body", "body", "body"]},
+    {"name": "action", "cells": [4, 5, 6, 7], "shows": ["jump", "guard", "punch", "kick"],
+     "anchor": ["body", "feet", "feet", "feet"], "lift": [4, 0, 0, 0]},
+    {"name": "hurt", "cells": [8, 9, 10, 11], "shows": ["hurt", "falling", "lying", "crouch"],
+     "anchor": ["feet", "body", "body", "feet"], "lift": [0, 14, 0, 0]},
+    {"name": "special", "cells": [12, 13, 14, 15], "shows": ["cast", "dash", "rise", "power"],
+     "anchor": ["feet", "body", "body", "feet"]},
+]}
+PACK = Path("mods/multiverse-pack")
+STARTER = """-- {name}
+return {{
+    name = "{title}",
+    size = "{size}",
+    speed = {{walk = 5, run = 10, jump = 16.5}},
+    -- See mods/multiverse-pack/README.md for every kind of move and its settings.
+    moves = {{
+        {{keys = "Fa", kind = "boomerang", name = "Boomerang", mp = 35, damage = 25}},
+    }},
+}}
+"""
 notes = []
 
 
@@ -256,15 +288,31 @@ def numbered(sheet, columns, rows, grid=GRID):
     return picture
 
 
-def portraits(pixels, folder):
+def portraits(pixels, folder, names=("portrait.bmp", "small.bmp")):
     sprite = trim(pixels)
     side = min(sprite.shape[:2])                      # a square from the top: head and shoulders
     left = (sprite.shape[1] - side) // 2
     square = sprite[:side, left:left + side]
-    for name, size in (("portrait.bmp", (120, 120)), ("small.bmp", (40, 45))):
+    for name, size in zip(names, ((120, 120), (40, 45))):
         planes = [Image.fromarray((square[..., c] * square[..., 3]).astype(np.float32), "F") for c in range(3)]
         planes = [np.asarray(plane.resize(size, Image.Resampling.LANCZOS)) for plane in planes]
         Image.fromarray(np.round(np.clip(np.dstack(planes), 0, 1) * 255).astype(np.uint8), "RGB").save(folder / name)
+
+
+def config_size(path, form):
+    """The size a fighter's config names, or None. Good enough for the plain tables the configs are."""
+    if not path.is_file():
+        return None
+    text = re.sub(r"--.*", "", path.read_text(encoding="utf-8"))
+    start = 0
+    if form:
+        match = re.search(r"\bforms\s*=.*?\b" + re.escape(form) + r"\s*=\s*{", text, re.S)
+        if not match:
+            note(f"{path} has no form called {form} yet")
+            return None
+        start = match.end()
+    match = re.compile(r"\bsize\s*=\s*[\"'](\w+)[\"']").search(text, start)
+    return match[1] if match else "standard"
 
 
 def cell_size(text):
@@ -281,7 +329,13 @@ def main():
     parser.add_argument("strips", type=Path, help="folder with the PNG strips")
     where = parser.add_mutually_exclusive_group(required=True)
     where.add_argument("--mod", type=Path, help="mod folder: writes its assets/fighter.bmp, portraits and grid")
+    where.add_argument("--fighter", metavar="NAME", help="a fighter of the pack, 16 cells from four strips")
     where.add_argument("--out", type=Path, help="folder for the sheet and its cell map")
+    parser.add_argument("--form", metavar="NAME", help="with --fighter: another form of him, such as giant")
+    parser.add_argument("--pack", type=Path, default=PACK, help=f"with --fighter: the pack's folder (default {PACK})")
+    parser.add_argument("--size", choices=tuple(SIZES), help="small 38, standard 52 or giant 70 pixels tall (giant has "
+                        "100 x 100 cells); with --fighter the default is what his config says")
+    parser.add_argument("--lean", action="store_true", help="use the 16-cell map with --out too")
     parser.add_argument("--layout", type=Path, help="which name fills which cells (default: the mod's own)")
     parser.add_argument("--cell", type=cell_size, metavar="SIZE",
                         help="cell size such as 100 or 120x100, with its empty edge (default: the layout's, or 80)")
@@ -303,6 +357,27 @@ def main():
         sys.exit(f"{args.strips} is not a folder")
     if args.mod and not (args.mod / "package.manifest").is_file():
         sys.exit(f"{args.mod} is not a mod folder")
+    if args.size and args.mod:
+        sys.exit("--size: that mod's layout sets its size")
+    config = None
+    if args.fighter:
+        for text in filter(None, (args.fighter, args.form)):
+            if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", text):
+                sys.exit(f"{text}: use lower case letters, digits, - and _")
+        if not (args.pack / "package.manifest").is_file():
+            sys.exit(f"{args.pack} is not a mod folder; run this from the project folder or use --pack")
+        config = args.pack / "fighters" / f"{args.fighter}.lua"
+        named = config_size(config, args.form)
+        if named and named not in SIZES:
+            sys.exit(f'{config}: size is "small", "standard" or "giant", not "{named}"')
+        if named and args.size and named != args.size:
+            sys.exit(f'{config} says size = "{named}". Change it there, or leave out --size')
+        args.size = args.size or named or ("giant" if args.form else "standard")
+    elif args.form:
+        sys.exit("--form goes with --fighter")
+    preset_height, preset_cell = SIZES[args.size] if args.size else (None, None)
+    if args.fighter and args.cell and args.cell != preset_cell:
+        sys.exit("--cell: a fighter of the pack has the cells of his size")
     factors = {}
     for text in args.scale:
         match = re.fullmatch(r"(.+)=(\d*\.?\d+)", text)
@@ -328,14 +403,26 @@ def main():
             portrait = pixels
             continue
         gap = args.gap or max(1, round(height / 100))
+        lean = args.fighter or args.lean
+        if lean and not count:
+            # Four sprites are certain here, so a strip whose sprites touch can be cut without being told.
+            quiet = len(notes)
+            if name in {group["name"] for group in LEAN["groups"]} and len(cut(pixels, 0, gap, path.name)) != 4:
+                del notes[quiet:]
+                note(f"{path.name}: cut into 4 equal parts, because its sprites touch or are not 4")
+                count = "4"
         strips.append({"name": name, "file": path.name, "sprites": cut(pixels, int(count or 0), gap, path.name)})
         print(f"{path.name}: {len(strips[-1]['sprites'])} sprites")
     if not strips and portrait is None:
         sys.exit(f"no usable PNG strips in {args.strips}")
 
-    layout, grid = {}, args.cell or GRID
+    layout, grid = {}, args.cell or preset_cell or GRID
     layout_path = args.layout or (args.mod / "sprites_layout.json" if args.mod else None)
-    if layout_path:
+    if args.fighter or args.lean:
+        layout = LEAN
+        columns, rows = layout["columns"], layout["rows"]
+        placed = place_by_layout(strips, layout, columns * rows)
+    elif layout_path:
         layout = json.loads(layout_path.read_text(encoding="utf-8"))
         columns, rows = layout["columns"], layout["rows"]
         grid = tuple(layout.get("cell", GRID))
@@ -354,22 +441,26 @@ def main():
         sys.exit(f"the sheet would be {columns * grid[0]} x {rows * grid[1]} pixels; the game reads at most 8192 x 8192")
     size = (grid[0] - 1, grid[1] - 1)
     center = layout.get("center", size[0] // 2)
-    height = args.height or layout.get("height", HEIGHT)
+    height = args.height or preset_height or layout.get("height", HEIGHT)
 
     # One scale for everything, so that crouching stays lower than standing.
     scale = 1
     if strips:
         standing = [s for s in strips if s["name"] == args.reference.lower()]
+        if layout.get("measure") in placed:
+            item = placed[layout["measure"]]
+            standing = [{"sprites": [item["sprite"]]}]
         if not standing:
             standing = strips
-            note(f"no {args.reference}.png to measure him by: used the middle height of all sprites. "
+            note(f"no {'move' if layout is LEAN else args.reference}.png to measure him by: used the middle height of all sprites. "
                  f"--reference NAME picks another strip")
         scale = height / statistics.median(p.shape[0] for s in standing for p in s["sprites"])
         print(f"scale {scale:.4f}: standing height {height} pixels in cells of {grid[0]} x {grid[1]}")
 
     sheet = np.zeros((rows * grid[1], columns * grid[0], 3), np.uint8)
     kept = []
-    present = args.mod and args.mod / "assets/fighter.bmp"
+    sheet_name = f"{args.fighter}-{args.form}" if args.form else args.fighter
+    present = args.mod and args.mod / "assets/fighter.bmp" or args.fighter and args.pack / "assets" / f"{sheet_name}.bmp"
     if present and present.is_file():
         old = np.asarray(Image.open(present).convert("RGB"))
         if old.shape == sheet.shape:
@@ -381,13 +472,17 @@ def main():
     cells = {}
     for cell, item in sorted(placed.items()):
         group, strip = item["group"], item["strip"]
-        anchor = args.anchor or group.get("anchor", "feet")
+        def setting(name, default):  # one for the whole group, or one for each cell
+            found = group.get(name, default)
+            return found[group["cells"].index(cell)] if isinstance(found, list) else found
+
+        anchor = args.anchor or setting("anchor", "feet")
         top, left = cell // columns * grid[1], cell % columns * grid[0]
         sheet[top:top + grid[1], left:left + grid[0]] = 0
         sheet[top:top + size[1], left:left + size[0]] = into_cell(
-            item["sprite"], scale * factors.get(strip["name"], 1), anchor, group.get("lift", 0), args.resample,
+            item["sprite"], scale * factors.get(strip["name"], 1), anchor, setting("lift", 0), args.resample,
             f"{strip['file']} for cell {cell}", size, center)
-        cells[str(cell)] = {"name": group["name"], "strip": strip["file"], "x": left, "y": top, "anchor": anchor}
+        cells[str(cell)] = {"name": setting("shows", group["name"]), "strip": strip["file"], "x": left, "y": top, "anchor": anchor}
     for name in factors:
         if name not in {strip["name"] for strip in strips}:
             note(f"--scale {name}: there is no such strip")
@@ -398,13 +493,32 @@ def main():
     if args.mod:
         folder, sheet_path = args.mod, args.mod / "assets/fighter.bmp"
         grid_path, map_path = folder / "SPRITES_GRID.png", folder / "SPRITES_MAP.json"
+    elif args.fighter:
+        folder = args.pack
+        (folder / "assets").mkdir(exist_ok=True)
+        (folder / "sheets").mkdir(exist_ok=True)
+        sheet_path = present
+        grid_path, map_path = folder / "sheets" / f"{sheet_name}.png", folder / "sheets" / f"{sheet_name}.json"
     else:
         folder = args.out
         folder.mkdir(parents=True, exist_ok=True)
         sheet_path, grid_path, map_path = folder / "fighter.bmp", folder / "fighter_grid.png", folder / "fighter_map.json"
         solid = (sheet.any(axis=2) * 255).astype(np.uint8)
         Image.fromarray(np.dstack([sheet, solid]), "RGBA").save(folder / "fighter.png")
-    if portrait is not None:
+    if args.fighter:
+        names = [f"{args.fighter}-face.bmp", f"{args.fighter}-small.bmp"]
+        missing = not all((folder / "assets" / name).is_file() for name in names)
+        if portrait is None and missing and 0 in placed:
+            note("no portrait.png: the portraits show him standing")
+            portrait = placed[0]["sprite"]
+        if portrait is not None:
+            portraits(portrait, folder / "assets", names)
+        if not config.is_file() and not args.form:
+            config.parent.mkdir(exist_ok=True)
+            title = args.fighter.replace("-", " ").replace("_", " ").title()
+            config.write_text(STARTER.format(name=title, title=title, size=args.size), encoding="utf-8")
+            print(f"wrote {config}: a config to start from")
+    elif portrait is not None:
         portraits(portrait, folder / "assets" if args.mod else folder)
     if strips:
         picture.save(sheet_path)
@@ -412,7 +526,7 @@ def main():
         map_path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
         print(f"wrote {sheet_path} ({sheet.shape[1]} x {sheet.shape[0]}), {grid_path.name}, {map_path.name}: "
               f"{len(cells)} cells packed, {len(kept)} kept")
-        if not args.mod:
+        if args.out:
             print(f"in the data file: file(0-{columns * rows - 1}): ... w: {size[0]} h: {size[1]} row: {columns} "
                   f"col: {rows}, and centerx: {center} centery: {size[1]} in every frame")
     if notes:

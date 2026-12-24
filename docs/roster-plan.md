@@ -1,6 +1,10 @@
 # Roster plan
 
-Four fighters, one mod each, built in this order. All are original characters.
+New fighters go into one pack, [`mods/multiverse-pack`](../mods/multiverse-pack/README.md): a config file, a 16-cell sheet
+and shared moves. The first two are Sootwick and Captain Hawser. The four below were planned as mods of their own; 2 to 4
+can be built in the pack, and Oxbarrow, Web Slinger and Arc Striker can move there once it has been tried out.
+
+All are original characters.
 
 | # | Mod | Fighter | Role | State |
 | --- | --- | --- | --- | --- |

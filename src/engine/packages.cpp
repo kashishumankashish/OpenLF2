@@ -12,7 +12,12 @@
 
 namespace openlf2 {
 namespace {
-struct Declaration { std::string operation; std::string target; std::string file; };
+struct Declaration {
+    std::string operation;
+    std::string target;
+    std::string file;
+    std::optional<std::string> source{}; // generated here instead of read from `file`
+};
 struct Package {
     std::filesystem::path root;
     std::string id;
@@ -43,6 +48,40 @@ std::optional<WindowSize> window_size(std::string_view value) {
     const auto height = number(value.substr(split + 1));
     if (!width || !height) return std::nullopt;
     return WindowSize{*width, *height};
+}
+// A `*` in the file name stands for every file in that folder that matches, in alphabetical order. Returns what the
+// `*` stood for in each.
+Result<std::vector<std::string>> matching_names(const std::filesystem::path& root, const std::string& pattern) {
+    const auto slash = pattern.rfind('/');
+    const auto star = pattern.find('*');
+    if (slash == std::string::npos || star < slash || pattern.find('*', star + 1) != std::string::npos) {
+        return fail(ErrorCode::format, "a pattern needs folder/*.ending with one *: " + pattern);
+    }
+    const auto before = pattern.substr(slash + 1, star - slash - 1);
+    const auto after = pattern.substr(star + 1);
+    auto folder = package_file(root, pattern.substr(0, slash));
+    if (!folder) return std::unexpected(folder.error());
+    std::error_code error;
+    std::filesystem::directory_iterator entry(*folder, error);
+    if (error) return fail(ErrorCode::io, "cannot list " + pattern.substr(0, slash));
+    std::vector<std::string> names;
+    while (entry != std::filesystem::directory_iterator{}) {
+        const auto name = entry->path().filename().string();
+        if (name.size() > before.size() + after.size() && name.starts_with(before) && name.ends_with(after)) {
+            const auto middle = name.substr(before.size(), name.size() - before.size() - after.size());
+            if (middle.front() != '.') {
+                if (!identifier(middle)) return fail(ErrorCode::format, "use lower case letters, digits, - and _: " + name);
+                names.push_back(middle);
+            }
+        }
+        entry.increment(error);
+        if (error) return fail(ErrorCode::io, "cannot list " + pattern.substr(0, slash));
+    }
+    std::ranges::sort(names);
+    return names;
+}
+std::string filled(std::string pattern, std::string_view name) {
+    return pattern.replace(pattern.find('*'), 1, name);
 }
 Result<Package> parse_package(const std::filesystem::path& root) {
     auto manifest_path = package_file(root, "package.manifest");
@@ -83,6 +122,15 @@ Result<Package> parse_package(const std::filesystem::path& root) {
             auto resource = virtual_path(value.substr(0, split));
             auto file = virtual_path(value.substr(split + 1));
             if (!resource || !file) return fail(ErrorCode::format, "invalid asset path");
+            if (file->contains('*')) {
+                if (!resource->contains('*')) return fail(ErrorCode::format, "asset pattern needs * on both sides");
+                auto names = matching_names(root, *file);
+                if (!names) return std::unexpected(names.error());
+                for (const auto& name : *names) {
+                    package.assets.emplace_back(filled(*resource, name), filled(*file, name));
+                }
+                continue;
+            }
             package.assets.emplace_back(std::move(*resource), std::move(*file));
         } else if (key == "module" || key == "replace" || key == "extend") {
             const auto split = value.find('|');
@@ -90,6 +138,21 @@ Result<Package> parse_package(const std::filesystem::path& root) {
             auto target = virtual_path(value.substr(0, split));
             auto file = virtual_path(value.substr(split + 1));
             if (!target || !file) return fail(ErrorCode::format, "invalid module path");
+            if (file->contains('*')) {
+                if (key != "module" || !target->contains('*')) {
+                    return fail(ErrorCode::format, "only module= takes a pattern, with * on both sides");
+                }
+                auto names = matching_names(root, *file);
+                if (!names) return std::unexpected(names.error());
+                // The names are a module too, called "index", so that scripts can go through them.
+                std::string index = "return {";
+                for (const auto& name : *names) {
+                    package.declarations.push_back({key, filled(*target, name), filled(*file, name)});
+                    index += lua_quote(name) + ",";
+                }
+                package.declarations.push_back({key, filled(*target, "index"), filled(*file, "index"), index + "}\n"});
+                continue;
+            }
             package.declarations.push_back({key, *target, *file});
         } else if (key == "window") {
             if (package.window) return fail(ErrorCode::format, "duplicate window size");
@@ -169,14 +232,19 @@ Result<ScriptBundle> load_packages(std::span<const std::filesystem::path> roots)
                         return fail(ErrorCode::dependency, "conflicting replacements: " + target);
                     }
                 }
-                auto path = package_file(package.root, declaration.file);
-                if (!path) return std::unexpected(path.error());
-                auto source = read_file(*path, 1024 * 1024);
-                if (!source) return std::unexpected(source.error());
-                source_bytes += source->size();
+                std::string source;
+                if (declaration.source) source = *declaration.source;
+                else {
+                    auto path = package_file(package.root, declaration.file);
+                    if (!path) return std::unexpected(path.error());
+                    auto bytes = read_file(*path, 1024 * 1024);
+                    if (!bytes) return std::unexpected(bytes.error());
+                    source.assign(bytes->begin(), bytes->end());
+                }
+                source_bytes += source.size();
                 if (source_bytes > 8 * 1024 * 1024 || modules.size() >= 512) return fail(ErrorCode::limit, "script bundle too large");
                 modules.push_back({declaration.operation, target, id + "/" + declaration.file,
-                                   std::string(source->begin(), source->end())});
+                                   std::move(source)});
             }
             loaded.insert(id);
             progressed = true;
