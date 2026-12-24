@@ -124,9 +124,10 @@ function fighter.build(registry, common, config, options)
     local size = assert(lean.sizes[config.size or "standard"],
         options.name .. ': size is "small", "standard" or "giant"')
     local center = {math.floor(size.cell / 2), size.cell}
-    local kit = setmetatable({registry = registry, name = options.name, owner = options.owner, scale = size.scale,
-        center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep},
-        {__index = kit_methods})
+    local kit = {registry = registry, name = options.name, owner = options.owner, scale = size.scale,
+        center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
+    -- Copied, since modules of the game have no metatables.
+    for name, method in pairs(kit_methods) do kit[name] = method end
 
     local result = data.copy(common)
     result.name, result.head = options.title, data.asset(options.owner .. "-face", "bmp")
