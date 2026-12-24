@@ -93,7 +93,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Vine Whip | Defend, up, Attack | 40 | Green vines shoot up and launch whoever is above them |
 | Giant Sky Drop | Defend, Jump, Attack | 160 | A sleeping walrus falls on the nearest enemy and everyone around him |
 
-**Batman** (`shadow-vigilante`), a lamplighter with a lamp for a head. Fast, crisp punches and the best guard of the pack.
+**Batman** (`shadow-vigilante`), in a dark cape and cowl, with a grapple gun. Fast, crisp punches and the best guard of the pack.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

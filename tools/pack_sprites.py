@@ -120,6 +120,9 @@ LAYOUT_POSES = {
     # Rick Sanchez
     "laser-pistol": ("guard", "cast"), "portal-blink": ("crouch", "dash"), "helper-box": ("crouch", "cast"),
     "portal-drop": ("rise", "cast"), "flask": ("cast",), "portal-cannon": ("guard", "cast"),
+    # Batman
+    "curved-boomerang": ("guard", "punch"), "grapple-kick": ("cast", "cast", "kick"), "smoke-vanish": ("crouch", "dash"),
+    "shock-uppercut": ("crouch", "rise", "jump"), "cape-swoop": ("rise", "kick", "crouch"),
 }
 # Kinds of moves whose effect stands on the ground; the others are measured from their middle.
 STANDING_EFFECTS = {"assist", "blast", "drop", "hazard", "leap", "strikes", "transform", "turret"}

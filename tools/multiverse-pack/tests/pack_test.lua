@@ -345,7 +345,7 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
     local owner, settings = {}, config(fighter)
     for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/" .. fighter .. ".json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
@@ -378,6 +378,40 @@ test("Rick Sanchez's shots leave the muzzles, and his specials show their own ce
     run(state, 60, function() look(nil, nil, me) end)
     for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
     assert(me.mp >= 300, me.mp)
+end)
+
+test("Batman's specials show their own cells, his boomerang leaves his hand and his line starts at the grapple gun", function()
+    local shown = {}
+    local function look(_, _, me) shown[me.record.frame(me.frame).picture] = true end
+    for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "Uj"}) do special("shadow-vigilante", keys, {250}, 90, look) end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
+
+    local function find(state, part)
+        for index = 0, 399 do
+            local value = state.items[index]
+            local entry = value and catalog.objects().by_id[value.record.id]
+            if entry and entry.path:find(part, 1, true) then return value end
+        end
+    end
+    local first, furthest
+    special("shadow-vigilante", "Fa", {}, 90, function(_, state, me)
+        local moon = find(state, "boomerang")
+        if moon then
+            first = first or {moon.x - me.x, me.y - moon.y}
+            furthest = math.max(furthest or 0, moon.x - me.x)
+        end
+    end)
+    assert(first[1] >= 36 and first[1] <= 36 + 17 and first[2] == 46, first[1] .. " " .. first[2])
+    assert(furthest > 240 and furthest < 330, furthest)
+
+    local starts, kicks = {}, 0
+    special("shadow-vigilante", "Fj", {250}, 60, function(_, state, me)
+        local line, cell = find(state, "line"), me.record.frame(me.frame).picture
+        if line then starts[cell] = me.y - line.y end
+        if line and cell == 44 then kicks = kicks + 1 end
+    end)
+    assert(kicks <= 1, "the line is still there when he kicks")
+    assert(starts[42] == 58 and starts[43] == 51, tostring(starts[42]) .. " " .. tostring(starts[43]))
 end)
 
 test("the two floating fighters glide in one picture", function()

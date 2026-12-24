@@ -187,44 +187,6 @@ def monster_trainer(pose):
     return turned(s, pose)
 
 
-def shadow_vigilante(pose):
-    """A lamplighter whose head is a street lamp: a black iron frame around yellow glass, a little roof with a knob, a
-    long charcoal raincoat and a black scarf that flies behind."""
-    coal, coal_dark, black, yellow = (78, 80, 94), (54, 54, 68), (34, 32, 42), (255, 212, 64)
-    glow, iron, boot = (255, 244, 176), (46, 44, 56), (40, 36, 46)
-    s, j = body(6.3, pose, {"leg": 11, "arm": 9, "torso": 15.6, "shoulder": 3.4})
-    with_angles(j, pose)
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    for swing, long, width in ((58, 20, 5), (76, 17, 4)):                            # the scarf
-        middle, tip = point(neck, up + 180 - swing, long * 0.5), point(neck, up + 180 - swing + 16, long)
-        s.limb(neck, middle, 4, black, width)
-        s.limb(middle, tip, width, black, 2)
-    hands(s, j, "far", coal_dark, 5, yellow, 4.6)
-    legs(s, j, "leg2", (40, 40, 52), 5.2, boot)
-    for swing, color in ((-24, coal_dark), (-4, coal)):
-        s.shape(hip, up + 180 + lean * 0.4 + swing, [(-4.4, -2), (4.4, -2), (5.6, 10), (-5.4, 11)], color)
-    legs(s, j, "leg", (52, 52, 66), 5.4, boot)
-    s.shape(hip, up, [(-5.2, -2), (5.2, -2), (7.4, 14), (3.6, 17.4), (-4.6, 17.4), (-7.4, 13)], coal)
-    s.shape(hip, up, [(-5.4, 1), (5.4, 1), (5.8, 3.6), (-5.6, 3.6)], yellow)
-    s.limb(along(hip, up, 4, 3), along(hip, up, 15, 4), 1, coal_dark)
-    for height in (6.4, 9.8, 13.2):
-        s.dot(along(hip, up, height, 5), 1.7, yellow)
-    s.limb(along(neck, up, 1, -4), along(neck, up, 1, 4.6), 4, black)
-    tilt = j["head_up"]
-    base = point(neck, tilt, 2.4)
-    s.shape(base, tilt, [(-3.4, 0), (3.4, 0), (6.4, 9), (-6.4, 9)], yellow)
-    s.shape(base, tilt, [(-1.4, 1), (1.6, 1), (2.6, 7.6), (-2.4, 7.6)], glow)
-    for x0, x1 in ((-3.6, -6.6), (3.6, 6.6)):
-        s.limb(along(base, tilt, 0, x0), along(base, tilt, 9, x1), 1.2, iron)
-    s.limb(along(base, tilt, 0, -3.8), along(base, tilt, 0, 3.8), 1.6, iron)
-    for side in (0.6, 4):
-        s.limb(along(base, tilt, 4.2, side), along(base, tilt, 6.2, side + 0.4), 1.5, INK)
-    s.shape(base, tilt, [(-8, 8.6), (8, 8.6), (3, 13.4), (-3, 13.4)], iron)
-    s.dot(along(base, tilt, 14.6, 0), 3, yellow)
-    hands(s, j, "near", coal, 5.4, yellow, 5)
-    return turned(s, pose)
-
-
 def rubber_pirate(pose):
     """A rubber duck captain: shiny yellow, a fat orange bill, a red coat with brass buttons, a blue two-cornered hat with
     an anchor pin, a beard of soap foam."""
@@ -765,16 +727,6 @@ def effects():
             cell.line([(x, y - 9), (x + 7, y - 2), (x - 1, y + 1), (x + 8, y + 10)], 2.2, lamp)
         pictures.append(cell.finished(0.7))
     save("fx-volt", pictures)
-    pictures = []
-    for phase in range(2):                                                           # the scarf spread out behind him
-        cell = Cell(99, 79)
-        if phase == 0:
-            cell.poly(curve([(48, 26), (30, 38), (18, 60), (24, 74), (36, 60), (46, 64), (54, 40)], 8), night)
-        else:
-            cell.poly(curve([(52, 26), (30, 10), (6, 6), (12, 18), (4, 28), (18, 34), (14, 46), (34, 42), (52, 40)], 8), night)
-            cell.line(curve([(48, 30), (28, 18), (10, 11)]), 1.6, amber)
-        pictures.append(cell.finished(0.8))
-    save("fx-cape", pictures)
 
     # Luffy
     duck, shade, shine, bill = (255, 212, 52), (222, 164, 34), (255, 244, 170), (246, 134, 44)
@@ -860,6 +812,6 @@ def effects():
     save("fx-fist", pictures)
 
 
-# Rick Sanchez is not here: he has art of his own, which a stand-in must not replace.
+# Rick Sanchez and Batman are not here: they have art of their own, which a stand-in must not replace.
 FIGHTERS = {"jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
-            "monster-trainer": monster_trainer, "shadow-vigilante": shadow_vigilante, "rubber-pirate": rubber_pirate}
+            "monster-trainer": monster_trainer, "rubber-pirate": rubber_pirate}

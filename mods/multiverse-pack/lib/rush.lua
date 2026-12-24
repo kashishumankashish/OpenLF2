@@ -22,6 +22,9 @@
 --   trail = {file, w, h, rows}, trail_y = -28          a picture that goes with him, its cells in turn
 --   wire = {range = 260, speed = 24, limb = {file, w, h, rows}}    first throws a line and is then pulled to the nearest enemy in
 --                    front, or along the whole line. The limb is drawn like the one of `reach`.
+--                    wire.cell = "cast" while he throws it; wire.beats: how many beats it is seen for, if not all of them;
+--                    wire.muzzle, wire.pull = {x, y}: pixels in front of him and above the ground where the line starts
+--                    while he throws it and while it pulls him (12 and 42). They are for the picture only.
 local attach = require("multiverse-pack/lib/attach")
 local hazard = require("multiverse-pack/lib/hazard")
 local world = require("multiverse-pack/lib/world")
@@ -41,7 +44,10 @@ function rush.build(kit, move)
     local trail = move.trail
         and attach.object(kit, "trail", move.name .. " trail", move.trail, move.id, drawn, trail_at)
     local wire, line = move.wire, nil
-    local line_at = {x = 12 * kit.scale, y = -34 * kit.lift, from_left = true}
+    local line_at = {x = 12 * kit.scale, y = -34 * kit.lift, from_left = true, at = {}}
+    local function line_from(frame, point)
+        if point then line_at.at[frame] = {point[1] * kit.scale, -point[2] * kit.scale} end
+    end
     if wire then line = attach.object(kit, "line", move.name .. " line", wire.limb, move.id, thrown, line_at) end
 
     local leaves = move.leaves
@@ -69,7 +75,7 @@ function rush.build(kit, move)
     local list = {{cell = move.cell or "crouch", wait = move.windup or 2, mp = move.mp}}
     if wire then
         for third = 1, 3 do
-            list[#list + 1] = {cell = "cast", wait = third == 3 and 2 or 1, event = third == 1 and function(match, value)
+            list[#list + 1] = {cell = wire.cell or "cast", wait = third == 3 and 2 or 1, event = third == 1 and function(match, value)
                 attach.show(match, value, line, line_at)
                 world.sound(match, value, "fx-stretch")
             end or nil}
@@ -124,9 +130,17 @@ function rush.build(kit, move)
     local first = kit:frames(list)
     for beat = 1, beats do
         if trail then drawn[first + before + beat - 1] = (beat - 1) % move.trail.rows end
-        if wire then thrown[first + before + beat - 1] = beat <= beats / 2 and 1 or 0 end
+        if wire and beat <= (wire.beats or beats) then
+            thrown[first + before + beat - 1] = beat <= beats / 2 and 1 or 0
+            line_from(first + before + beat - 1, wire.pull)
+        end
     end
-    if wire then for third = 1, 3 do thrown[first + third] = third - 1 end end
+    if wire then
+        for third = 1, 3 do
+            thrown[first + third] = third - 1
+            line_from(first + third, wire.muzzle)
+        end
+    end
     return first
 end
 

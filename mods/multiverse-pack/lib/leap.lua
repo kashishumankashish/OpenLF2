@@ -15,7 +15,7 @@
 --                    towards the nearest enemy in front and up to `aim` away
 --   cells = {"crouch", "rise", "dash", "crouch"}     take-off, up, down, landing
 --   resist           as in lib/rush.lua
---   trail = {file, w, h, rows}, trail_y = -30        a picture that goes with him, one cell up, the next down
+--   trail = {file, w, h, rows}, trail_x = 0, trail_y = -30     a picture that goes with him, one cell up, the next down
 local attach = require("multiverse-pack/lib/attach")
 local blast = require("multiverse-pack/lib/blast")
 local world = require("multiverse-pack/lib/world")
@@ -35,7 +35,7 @@ function leap.build(kit, move)
     local cells = move.cells or {"crouch", "rise", "dash", "crouch"}
     local up, pull = move.up or 15, move.pull or 0
     local shock = move.shock and blast.object(kit, "shock", move.shock)
-    local drawn, trail_at = {}, {y = (move.trail_y or -30) * kit.lift}
+    local drawn, trail_at = {}, {x = (move.trail_x or 0) * kit.scale, y = (move.trail_y or -30) * kit.lift}
     local trail = move.trail
         and attach.object(kit, "trail", move.name .. " trail", move.trail, move.id, drawn, trail_at)
     local first

@@ -8,6 +8,7 @@
 --   curve = 0        flies a bow this many pixels wide, one side out, the other back
 --   push, fall, guard, depth     see data.attack
 --   cell = "cast", release = "punch"     the fighter's sprites
+--   hand = {24, 42}  pixels in front of him and above the ground where it leaves his hand; it turns at the same place
 --   sprite = {file, w, h, rows}          four cells below each other, turning
 local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
@@ -16,11 +17,13 @@ local boomerang = {}
 function boomerang.build(kit, move)
     local sprite = move.sprite or {file = "fx-moon", w = 39, h = 39, rows = 4}
     local speed, range = move.speed or 15, move.range or 260
-    local center, hand = {math.floor(sprite.w / 2), math.floor(sprite.h / 2)}, 34 * kit.lift
+    local center = {math.floor(sprite.w / 2), math.floor(sprite.h / 2)}
+    local ahead, hand = 24 * kit.scale, 34 * kit.lift
+    if move.hand then ahead, hand = move.hand[1] * kit.scale, move.hand[2] * kit.scale end
 
     local function fly(match, value, memory)
         local caster = memory.caster
-        memory.gone = (memory.gone or 0) + speed
+        memory.gone = (memory.gone or ahead - 24 * kit.scale) + speed
         if memory.phase == nil then
             memory.phase, memory.away = "out", world.direction(value)
         end
@@ -64,7 +67,7 @@ function boomerang.build(kit, move)
             return
         end
         memory[move.id] = world.spawn(match, value, object.id,
-            {x = 24 * kit.scale, y = -hand, vx = speed})
+            {x = ahead, y = -hand, vx = speed})
         world.sound(match, value, move.sound or "fx-throw")
     end
     return kit:frames({
