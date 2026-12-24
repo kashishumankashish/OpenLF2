@@ -439,16 +439,20 @@ test("every move of the fighters in crafted/ starts and is paid for, and their c
     end
 end)
 
-test("Web Slinger's common moves hit where the fighter they come from does", function()
+test("Web Slinger's common moves hit as far as his size says, with the damage of the fighter they come from", function()
     local _, me, other = begin("web-slinger", {100})
+    local scale = crafted.settings("web-slinger").body_scale
+    local height = tonumber(harness.read(ROOT .. "/mods/multiverse-pack/crafted/web-slinger/sprites_layout.json"):match('"height": (%d+)'))
+    assert(math.abs(height / 67 - scale) < 0.01, "the hit areas are for a fighter of " .. 67 * scale .. " pixels, he has " .. height)
+    local function near(value, from) return math.abs(value - from * scale) <= 0.5 end
     for _, index in ipairs({0, 61, 72, 86, 91}) do
         local mine, original = me.record.frame(index), other.record.frame(index)
         for _, list in ipairs({"bodies", "interactions"}) do
             assert(#mine[list] == #original[list], index)
             for number, area in ipairs(mine[list]) do
                 local from = original[list][number]
-                assert(area.x - mine.center_x == from.x - original.center_x and area.y - mine.center_y == from.y - original.center_y
-                    and area.width == from.width and area.height == from.height, index .. " " .. list)
+                assert(near(area.x - mine.center_x, from.x - original.center_x) and near(area.y - mine.center_y, from.y - original.center_y)
+                    and near(area.width, from.width) and near(area.height, from.height), index .. " " .. list)
                 assert(area.injury == from.injury, index)
             end
         end
@@ -457,7 +461,7 @@ end)
 
 test("Web Slinger's specials reach as far as they show", function()
     -- The nearest and farthest enemy each one hurts, and one that is too far.
-    for keys, away in pairs({Fa = {40, 380}, Fj = {40, 240, 280}, Da = {40, 230, 270}, Ua = {20, 50, 90}}) do
+    for keys, away in pairs({Fa = {40, 380}, Fj = {40, 240, 280}, Da = {40, 260, 300}, Ua = {20, 50, 90}}) do
         for number, distance in ipairs(away) do
             local _, _, enemy = special("web-slinger", keys, {distance}, 60)
             assert((lost(enemy) > 0) == (number < 3), keys .. " at " .. distance .. " took " .. lost(enemy))
@@ -484,7 +488,7 @@ test("Web Yank pulls closer, Web Shot holds, and the swing line stays in his han
             if rope and rope.record.id == 261 then
                 seen = seen + 1
                 local x, y = rope.x - me.x, rope.y - me.y
-                assert(x > -2 and x < 26 and y < -55 and y > -80, "the line starts at " .. x .. ", " .. y)
+                assert(x > -2 and x < 26 and y < -62 and y > -90, "the line starts at " .. x .. ", " .. y)
             end
         end
     end)

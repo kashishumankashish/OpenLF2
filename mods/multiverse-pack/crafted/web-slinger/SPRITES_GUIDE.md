@@ -12,14 +12,14 @@ green-screen PNG strips. Add `--edge 10` if a green fringe is left around him. T
 ## Format
 
 - **File:** BMP, 24-bit or 8-bit, uncompressed. PNG does not work.
-- **Size:** 1000 x 700 pixels: 10 cells across, 7 down.
-- **Height:** 67 pixels when he stands. His hit areas are made for that.
-- **Cells:** 99 x 99 pixels each, with 1 empty pixel to the right of and below every cell. Cell `n` starts at
-  x = (n mod 10) x 100, y = (n div 10) x 100. Counting starts at 0, left to right, then down.
+- **Size:** 1200 x 840 pixels: 10 cells across, 7 down.
+- **Height:** 75 pixels when he stands. His hit areas are made for that.
+- **Cells:** 119 x 119 pixels each, with 1 empty pixel to the right of and below every cell. Cell `n` starts at
+  x = (n mod 10) x 120, y = (n div 10) x 120. Counting starts at 0, left to right, then down.
 - **Transparent:** pure black (0, 0, 0). For black that shows, use a very dark grey such as (16, 16, 16).
 - **Hard edges:** no smoothing against the background; half-dark edge pixels show up as a dark fringe.
 - **Direction:** draw everything facing **right**. The game mirrors it.
-- **Position:** centre the body on x = 49. When standing, the feet touch the bottom of the cell. In the air and lying
+- **Position:** centre the body on x = 59. When standing, the feet touch the bottom of the cell. In the air and lying
   down, keep the body where the present sprites have it, because the hit areas do not move with the picture.
 
 ## Cells
@@ -74,7 +74,7 @@ green-screen PNG strips. Add `--edge 10` if a green fringe is left around him. T
 | `assets/portrait.bmp` | 120 x 120 | Character picker |
 | `assets/small.bmp` | 40 x 45 | Status bar in a match |
 | `assets/shot.bmp` | 160 x 40, four 39 x 39 cells | Shot in flight (2), snare around the target (2) |
-| `assets/line.bmp` | 200 x 30, three 199 x 9 cells | White line, short, middle and long |
+| `assets/line.bmp` | 224 x 30, three 223 x 9 cells | White line, short, middle and long |
 | `assets/rope.bmp` | 160 x 80, two 79 x 79 cells | Swing rope, solid and fading |
 
 ## Changing which cell a move uses

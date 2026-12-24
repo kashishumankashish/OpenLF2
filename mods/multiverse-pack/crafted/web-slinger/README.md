@@ -6,7 +6,7 @@ A fast, acrobatic fighter (record id 61). He is part of the [fighter pack](../..
 | --- | --- | --- | --- |
 | Web Shot | Defend, forward, Attack | 30 | Fast shot. Light damage; holds a standing target dizzy for about a second |
 | Web Zip | Defend, forward, Jump | 40 | Flying kick along a white line. Knocks down |
-| Web Yank | Defend, down, Attack | 35 | Line attack at up to about 230 pixels. Pulls the target in while it is stunned |
+| Web Yank | Defend, down, Attack | 35 | Line attack at up to about 260 pixels. Pulls the target in while it is stunned |
 | Web Swing | Defend, up, Jump | 30 | High leap up and forward. Attack kicks out of it |
 | Rising Uppercut | Defend, up, Attack | 45 | Launches the target. Good against jumpers |
 
@@ -24,7 +24,6 @@ A fast, acrobatic fighter (record id 61). He is part of the [fighter pack](../..
 ## Limits
 
 - Being hit already, the target may fall from the shot instead of being held.
-- The common moves' hit areas are Davis's, moved into the larger cells and not resized: they fit a fighter of about 67
-  pixels, his height. With sprites of another height, change `body_scale` in `settings.lua` and the areas in
+- The common moves' hit areas are Davis's, made 12% larger to fit his 75 pixels. With sprites of another height, change `body_scale` in `settings.lua` and the areas in
   `data/fighter.txt` too.
 - Recordings and network games need the same version of the pack on both sides.

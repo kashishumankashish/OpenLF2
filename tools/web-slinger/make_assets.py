@@ -81,8 +81,8 @@ def snare(turn):
 
 def line(length):
     """Two threads twisted around each other, from the left edge to a splash of web."""
-    cell = np.zeros((9, 199), np.uint8)
-    yy, xx = np.mgrid[0:9, 0:199]
+    cell = np.zeros((9, 223), np.uint8)
+    yy, xx = np.mgrid[0:9, 0:223]
     swing = np.sin(xx / 4.0) * 1.2
     along = xx < length - 3
     cell[along & (abs(yy - 4 + swing) < 0.8)] = SHADE
@@ -108,7 +108,7 @@ def rope(fading):
 
 def webs():
     save("shot.bmp", sheet([shot(0), shot(1), snare(0), snare(1)], 4))
-    save("line.bmp", sheet([line(length) for length in (70, 135, 199)], 1))
+    save("line.bmp", sheet([line(length) for length in (78, 151, 223)], 1))
     save("rope.bmp", sheet([rope(False), rope(True)], 2))
 
 
