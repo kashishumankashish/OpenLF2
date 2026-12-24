@@ -9,9 +9,10 @@
 --   wait = 2         frames each cell stays, less one
 --   width, height    of the area that hurts, if it is not most of the picture
 --   sound = "fx-boom"
+--   clears = true    enemy shots that come near burst while it lasts
 --
 -- kind = "blast": the fighter lets one off around himself (or `ahead` pixels in front).
---   keys, mp, name, cell = "power", windup = 5, recover = 8
+--   keys, mp, name, cell = "power", windup = 5, recover = 8, safe = true (nothing can hit him meanwhile)
 -- kind = "strikes": one comes down on each of the nearest enemies.
 --   keys, mp, name, range = 320, limit = 3, between = 5 (frames), ahead = 110 (where it strikes with nobody near)
 local data = require("multiverse-pack/lib/data")
@@ -37,8 +38,11 @@ function blast.object(kit, name, settings)
     list[1].event = function(match, value) world.sound(match, value, settings.sound or "fx-boom") end
     local frames = data.sequence(1, list, 1000)
     frames[waiting] = data.frame({picture = -1, state = 3005, wait = 200, next = 1, center = center})
-    local function start(_, value, memory)
+    local function start(match, value, memory)
         if value.frame == waiting and memory.age >= (memory.delay or 0) then world.show(value, 1) end
+        if settings.clears and value.frame < waiting then
+            world.clear_shots(match, value, width / 2 + 12, {height = height + 10, depth = settings.depth})
+        end
     end
     return kit:object(name, data.object(settings.name or name, sprite, frames, {start}))
 end
@@ -60,7 +64,7 @@ function blast.build(kit, move)
     local object = blast.object(kit, "blast", move)
     return kit:frames({
         {cell = move.cell or "crouch", wait = move.windup or 5, mp = move.mp},
-        {cell = move.release or "power", wait = move.recover or 8, event = function(match, value)
+        {cell = move.release or "power", wait = move.recover or 8, untouched = move.safe, event = function(match, value)
             blast.at(match, value, object, {x = move.ahead or 0})
         end},
         {cell = move.release or "power", wait = 3},

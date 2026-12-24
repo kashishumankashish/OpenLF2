@@ -660,4 +660,6 @@ if __name__ == "__main__":
     for name, draw in newcomers.FIGHTERS.items():
         pack(write_strips(name, draw), "--fighter", name, *(["--size", "small"] if name == "jack-box" else []))
     newcomers.effects()
+    import latecomers
+    latecomers.make()
     print("wrote", ", ".join(sorted(path.name for path in OUT.iterdir())))

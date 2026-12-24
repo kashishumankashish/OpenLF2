@@ -98,6 +98,35 @@ function world.forget_hits(match, slot)
     end
 end
 
+-- Makes enemy shots burst that are within `reach` pixels to either side, or only in front with `ahead`.
+function world.clear_shots(match, value, reach, options)
+    options = options or {}
+    for index = 0, slots - 1 do
+        local other = match.items[index]
+        if other and other.team ~= value.team and other.record.kind == constants.record_kinds.ball
+           and world.state(other) == states.flying_ball then
+            local ahead = (other.x - value.x) * world.direction(value)
+            if ahead <= reach and ahead >= (options.ahead and -10 or -reach) and math.abs(other.z - value.z) <= (options.depth or 30)
+               and other.y >= value.y - (options.height or 90) then
+                other.vx, other.vy, other.vz = 0.0, 0.0, 0.0
+                world.show(other, constants.ball_frames.hit)
+            end
+        end
+    end
+end
+
+-- Whoever holds something lets go of it. Returns whether he held anything.
+function world.disarm(match, value)
+    local held = value.weapon > 0 and match.items[value.held_item]
+    if value.weapon <= 0 then return false end
+    value.weapon = constants.weapon_holder_codes.none
+    if held then
+        held.weapon, held.frame, held.vy = constants.weapon_holder_codes.none, 0, -5.0
+        held.vx = world.direction(value) * -4.0
+    end
+    return true
+end
+
 function world.show(value, frame)
     value.frame, value.wait_counter = frame, 0
 end

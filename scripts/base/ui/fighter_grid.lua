@@ -11,11 +11,12 @@ local grid = {}
 
 local columns, rows = 6, 3
 local cell_width, cell_height = 100, 86
-local left, top, header, footer = 97, 4, 22, 46
+-- The buttons are as high as a finger is wide on a small phone too: 66 of the game's 550 lines are 45 of its 375 points.
+local left, top, header, footer = 97, 4, 22, 70
 local width, height = columns * cell_width, header + rows * cell_height + footer
 local per_page = columns * rows
 local swipe, slack = 60, 24
-grid.per_page = per_page
+grid.per_page, grid.columns, grid.header, grid.cell_height, grid.footer = per_page, columns, header, cell_height, footer
 
 function grid.create() return {page = 1, open = false, fingers = {}} end
 
@@ -147,7 +148,7 @@ function grid.draw(state, context, fighter)
     local function button(from, to, label, red, green, blue)
         local x, right = left + math.floor(width * from) + 4, left + math.floor(width * to) - 4
         context.fill(x, y, right - x, footer - 8, red, green, blue)
-        font.gdi(context, label, math.floor((x + right) / 2), y + 11, nil, nil, "center")
+        font.gdi(context, label, math.floor((x + right) / 2), y + math.floor((footer - 8) / 2) - 8, nil, nil, "center")
     end
     if pages(state) > 1 then
         button(0, 0.3, "<  " .. i18n.tr("Page"), 40, 55, 110)

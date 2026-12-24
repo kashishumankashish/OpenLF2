@@ -37,18 +37,24 @@ Gamma Titan 70.
 | --- | --- |
 | `alien-experiment` | Plasma Blasters |
 | `arc-striker` | Arc Bolt: two frames in flight, two bursting |
+| `chaos-mage` | Homing Needles |
 | `chaos-merc` | Dual Pistols |
 | `crystal-chemist` | Volatile Crystal |
+| `feral-claws` | Cross Rake |
 | `gamma-titan` | Shockwave Clap |
+| `hellfire-rider` | Grease Fire |
 | `jack-box` | nothing, he has no specials |
 | `monster-trainer` | Volt Dash |
+| `mystic-sorcerer` | Urchin Volley |
 | `notebook-strategist` | Shadow Slash |
 | `portal-scientist` | Laser Pistol |
 | `rubber-pirate` | Stretch Axe |
 | `shadow-vigilante` | Curved Boomerang |
+| `star-sentinel` | Revolving Door |
 | `storm-god` | Hammer Throw |
-| `titan-shifter` | the lightning of Giant Shift |
 | `titan-shifter-giant` | Roar |
+| `titan-shifter` | the lightning of Giant Shift |
+| `wand-duelist` | Sharp Note |
 | `web-slinger` | Web Shot |
 
 `jack-box` is Portal Scientist's helper and `titan-shifter-giant` is what Titan Shifter turns into. A folder with a new

@@ -1,0 +1,483 @@
+-- SPDX-License-Identifier: MIT
+-- Copyright (c) 2026 OpenLF2 contributors
+
+package.path = ROOT .. "/tools/multiverse-pack/tests/?.lua;" .. package.path
+local harness = require("engine")
+local need = harness.require
+local passed, failed = 0, 0
+local function test(name, run)
+    harness.seed(7)
+    local ok, problem = xpcall(run, debug.traceback)
+    if ok then passed = passed + 1 else failed = failed + 1; print("FAILED  " .. name .. "\n" .. tostring(problem)) end
+end
+
+local catalog, match, objects = need("base/game/catalog"), need("base/game/match"), need("base/game/objects")
+local modes = need("base/game/constants").modes
+local world, registry = need("multiverse-pack/lib/world"), need("multiverse-pack/registry")
+local fighters = catalog.load()
+local place = {}
+for index, fighter in ipairs(fighters) do place[fighter.path:match("([^/]+)$")] = index end
+local newcomers = {"hellfire-rider", "feral-claws", "star-sentinel", "wand-duelist", "mystic-sorcerer", "chaos-mage"}
+local combo = {Fa = 1, Ua = 3, Da = 4, Fj = 5, Uj = 7, Dj = 8, ja = 9}
+
+-- A match of `name` in slot 0 against stand-ins (or `others`) at the given distances to his right.
+local function begin(name, distances, others)
+    local slots = {[0] = {kind = "human", fighter = place[name], team = 1}}
+    for number = 1, #distances do slots[number] = {kind = "human", fighter = place[others or "original1.txt"], team = 2} end
+    local state = match.create({mode = modes.versus, difficulty = 1, background = 0, fighters = fighters, backgrounds = catalog.backgrounds(), slots = slots})
+    for _ = 1, 12 do match.step(state, {functions = ""}) end -- they start with a small landing
+    for index = 0, #distances do
+        local value = state.items[index]
+        value.frame, value.wait_counter, value.vy = 0, 0, 0.0
+        value.x, value.z, value.y, value.vx, value.vz, value.blink = 500.0 + (index > 0 and distances[index] or 0), 400.0, 0.0, 0.0, 0.0, 0
+        value.x_int, value.z_int, value.facing = value.x, 400, index == 0 and 0 or 1
+        value.mp = 500
+    end
+    return state, state.items[0], state.items[1], state.items[2]
+end
+local function step(state, held)
+    held = held or {}
+    held.functions = ""
+    return match.step(state, held)
+end
+local function use(state, keys) state.items[0].sequences[combo[keys]] = 3 end
+-- Runs `count` frames; each(frame) may look at them.
+local function run(state, count, each)
+    for frame = 1, count do
+        step(state)
+        if each then each(frame) end
+    end
+end
+local function config(name) return need("multiverse-pack/fighters/" .. name) end
+local function special(name, keys, distances, frames, each, others)
+    local state, me, enemy, second = begin(name, distances, others)
+    use(state, keys)
+    run(state, frames or 90, each and function(frame) each(frame, state, me, enemy, second) end)
+    return state, me, enemy, second
+end
+local function lost(value) return value.max_hp - value.hp end
+
+test("the roster has nineteen playable fighters, the six new ones among them", function()
+    local playable = registry.playable()
+    assert(#playable == 19, #playable)
+    for _, name in ipairs(newcomers) do assert(place[name], name) end
+end)
+
+test("every fighter of the pack does every move without an error, and pays for it", function()
+    for _, entry in ipairs(registry.entries()) do
+        if entry.fighter and config(entry.fighter).playable ~= false then
+            for _, move in ipairs(config(entry.fighter).moves) do
+                local state, me = begin(entry.fighter, {90, 200})
+                use(state, move.keys)
+                local started = false
+                run(state, 260, function() started = started or me.record.data.pack.move_frames[me.frame] ~= nil end)
+                assert(started, entry.fighter .. ": " .. move.name .. " does not start")
+                assert(me.frame < 235 or me.record.data.pack.form or me.y < 0, entry.fighter .. ": " .. move.name .. " does not end")
+            end
+        end
+    end
+end)
+
+test("the new fighters have the five moves of the brief, with their price", function()
+    for _, name in ipairs(newcomers) do
+        local found = {}
+        for _, move in ipairs(config(name).moves) do
+            found[move.keys] = move
+            local state, me = begin(name, {})
+            use(state, move.keys)
+            step(state) step(state)
+            assert(me.mp <= 500 - move.mp + 3 and me.mp >= 500 - move.mp, name .. " " .. move.keys .. " " .. me.mp)
+        end
+        for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "ja"}) do assert(found[keys], name .. " " .. keys) end
+    end
+end)
+
+test("special moves start from real key presses", function()
+    for _, name in ipairs(newcomers) do
+        local letters = {Fa = {"f", "r", "c"}, Fj = {"f", "r", "b"}, Da = {"f", "d", "c"}, Ua = {"f", "u", "c"}, ja = {"f", "b", "c"}}
+        for keys, presses in pairs(letters) do
+            local state, me = begin(name, {})
+            local id
+            for _, letter in ipairs(presses) do
+                for _ = 1, 2 do step(state, {[0] = letter}) end
+                for _ = 1, 2 do step(state) end
+                id = id or me.record.data.pack.move_frames[me.frame]
+            end
+            assert(id, name .. " " .. keys)
+        end
+    end
+end)
+
+test("every damaging special of the new fighters hurts an enemy it should reach", function()
+    local distance = {["hellfire-rider"] = {Fa = 300, Fj = 200, Da = 130, Ua = 50, ja = 90}, ["feral-claws"] = {Fa = 90, Fj = 150, Da = 30, Ua = 110},
+        ["star-sentinel"] = {Fa = 200, Fj = 150, Da = 60, Ua = 30, ja = 120}, ["wand-duelist"] = {Fa = 250, Fj = 180, Da = 250, Ua = 40, ja = 400},
+        ["mystic-sorcerer"] = {Fa = 250, Fj = 350, Ua = 60, ja = 150}, ["chaos-mage"] = {Fa = 250, Da = 150, Ua = 100, ja = 90}}
+    for name, moves in pairs(distance) do
+        for keys, away in pairs(moves) do
+            local most = 0
+            special(name, keys, {away}, 130, function(_, _, _, enemy) most = math.max(most, lost(enemy)) end)
+            assert(most >= 10, name .. " " .. keys .. " took " .. most)
+        end
+    end
+end)
+
+test("Sausage Lash pulls closer", function()
+    local nearest = 1000
+    local _, me, enemy = special("hellfire-rider", "Fa", {280}, 40, function(_, _, a, b) nearest = math.min(nearest, b.x - a.x) end)
+    assert(nearest < 270 and enemy.x > me.x, nearest)
+end)
+
+local function count_objects(state, part)
+    local count = 0
+    for index = 0, 399 do
+        local value = state.items[index]
+        local entry = value and catalog.objects().by_id[value.record.id]
+        if entry and entry.path:find(part, 1, true) then count = count + 1 end
+    end
+    return count
+end
+
+test("Flaming Trolley knocks down and leaves fire that goes out", function()
+    local fires, down = 0, false
+    local state = special("hellfire-rider", "Fj", {150}, 70, function(_, state, _, enemy)
+        fires = math.max(fires, count_objects(state, "-patch"))
+        down = down or enemy.frame >= 180 and enemy.frame <= 191
+    end)
+    assert(fires >= 3, fires) assert(down)
+    run(state, 90)
+    assert(count_objects(state, "-patch") == 0)
+end)
+
+test("a fire patch hurts more than once", function()
+    local state, _, enemy = special("hellfire-rider", "Da", {130}, 30)
+    local first = lost(enemy)
+    run(state, 60)
+    assert(first > 0 and lost(enemy) >= first + 20, first .. " " .. lost(enemy))
+end)
+
+test("Lasso Special hits an enemy in the air several times", function()
+    local state, _, enemy = begin("hellfire-rider", {30})
+    enemy.y, enemy.vy = -60.0, -6.0
+    enemy.frame = 212
+    use(state, "Ua")
+    local hits, last = 0, enemy.hp
+    run(state, 40, function() if enemy.hp < last then hits = hits + 1 end last = enemy.hp end)
+    assert(hits >= 2, hits)
+end)
+
+test("Pressure Cooker holds, then bursts and knocks down", function()
+    local held, down = 0, false
+    local _, _, enemy = special("hellfire-rider", "ja", {90}, 90, function(_, _, _, enemy)
+        if world.memory(enemy).held_by then held = held + 1 end
+        down = down or enemy.frame >= 180 and enemy.frame <= 191
+    end)
+    assert(held > 30, held) assert(down) assert(lost(enemy) >= 120, lost(enemy))
+end)
+
+test("Feral Claws' red health heals faster than anyone's", function()
+    local function healed(name)
+        local state, me = begin(name, {})
+        me.hp, me.dark_hp = 200, 400
+        run(state, 90)
+        return me.hp - 200
+    end
+    assert(healed("feral-claws") > healed("chaos-merc") and healed("chaos-merc") > healed("storm-god"))
+end)
+
+test("Cross Rake goes through two enemies", function()
+    local _, _, first, second = special("feral-claws", "Fa", {80, 130}, 60)
+    assert(lost(first) > 0 and lost(second) > 0)
+end)
+
+test("Spring Fever: faster for eight seconds, heavy blows are not stopped, then all as before", function()
+    local state, me = begin("feral-claws", {})
+    local usual, walk = me.record, me.record.movement.walking_speed
+    use(state, "ja")
+    run(state, 40)
+    assert(me.record ~= usual and me.record.movement.walking_speed > walk * 1.25)
+    assert(me.record.frame(72).resist == 60 and usual.frame(72).resist == nil)
+    assert(me.record.frame(61).resist == nil, "light blows can still be stopped")
+    assert(count_objects(state, "-aura") == 1)
+    run(state, 200)
+    assert(me.record ~= usual, "still on after eight seconds less a bit")
+    run(state, 30)
+    assert(me.record == usual and me.record.movement.walking_speed == walk and count_objects(state, "-aura") == 0)
+end)
+
+test("the Star Sentinel blocks better", function()
+    local function blocks(name)
+        local state, me, enemy = begin(name, {45})
+        local count = 0
+        for _ = 1, 40 do
+            me.frame, me.wait_counter, me.vx = 110, 0, 0.0
+            enemy.x, enemy.frame, enemy.wait_counter = me.x + 45, 72, 0
+            enemy.timer_ec = 0
+            me.pair_rest[1], me.hit_lag, enemy.hit_lag = 0, 0, 0
+            step(state)
+            if me.frame >= 112 and me.frame <= 114 then break end
+            count = count + 1
+        end
+        return count, lost(me)
+    end
+    local usual, hurt = blocks("mystic-sorcerer")
+    local better, less = blocks("star-sentinel")
+    assert(better >= usual * 3, usual .. " " .. better)
+    assert(less / better < hurt / usual * 0.7, less .. "/" .. better .. " " .. hurt .. "/" .. usual)
+end)
+
+test("Revolving Door hits on the way out and back", function()
+    local hits, last = 0, 500
+    local state = special("star-sentinel", "Fa", {150}, 90, function(_, _, _, enemy)
+        if enemy.hp < last then hits = hits + 1 end
+        last = enemy.hp
+    end)
+    assert(hits == 2, hits) assert(count_objects(state, "-boomerang") == 0)
+end)
+
+local function shots_get_through(name, keys, wait)
+    local state, me, enemy = begin(name, {330}, "portal-scientist")
+    enemy.sequences[2] = 3
+    run(state, wait)
+    if keys then use(state, keys) end
+    run(state, 40)
+    return lost(me)
+end
+test("Door to Door, Wall of Sound and Bubble Burst stop shots", function()
+    assert(shots_get_through("star-sentinel", nil, 8) > 0)
+    assert(shots_get_through("star-sentinel", "Fj", 8) == 0)
+    assert(shots_get_through("wand-duelist", nil, 12) > 0)
+    assert(shots_get_through("wand-duelist", "Ua", 12) == 0)
+    assert(shots_get_through("mystic-sorcerer", "Ua", 12) == 0)
+end)
+
+test("Slammed Door breaks a guard", function()
+    local state, _, enemy = begin("star-sentinel", {60})
+    use(state, "Da")
+    run(state, 30, function() if enemy.frame < 112 and enemy.hp == 500 then enemy.frame, enemy.wait_counter = 110, 0 end end)
+    assert(lost(enemy) >= 50, lost(enemy))
+end)
+
+test("House Warming goes from the rush into the leap", function()
+    local seen, _, me, enemy = {}
+    _, me, enemy = special("star-sentinel", "ja", {110}, 130, function(_, _, a)
+        local id = a.record.data.pack.move_frames[a.frame]
+        if id then seen[id] = true end
+    end)
+    local count = 0
+    for _ in pairs(seen) do count = count + 1 end
+    assert(count == 2, count) assert(lost(enemy) > 100, lost(enemy))
+end)
+
+test("Sharp Note makes the enemy drop what he holds", function()
+    local state, me, enemy = begin("wand-duelist", {200})
+    local item = objects.create(state, registry.fighter_id("jack-box"), 1, 0, 2, 900, 0, 480, 0.0, 0.0, 0.0, 0)
+    enemy.weapon, enemy.held_item = 1, item
+    state.items[item].weapon, state.items[item].holder = -1, 1
+    assert(world.disarm(state, enemy) and enemy.weapon == 0 and state.items[item].weapon == 0)
+    assert(not world.disarm(state, enemy))
+    local called, before = 0, world.disarm
+    world.disarm = function(...) called = called + 1 return before(...) end
+    use(state, "Fa")
+    run(state, 40)
+    world.disarm = before
+    assert(called == 1 and me.hp == me.max_hp, called)
+end)
+
+local function held_for(name, keys, away)
+    local count, high = 0, 0
+    local _, _, enemy = special(name, keys, {away}, 120, function(_, _, _, enemy)
+        if world.memory(enemy).held_by then count = count + 1 end
+        high = math.min(high, enemy.y)
+    end)
+    return count, high, enemy
+end
+test("Long Rest stuns for about a second, Kelp Bands for about one and a half", function()
+    local rest = held_for("wand-duelist", "Da", 200)
+    local kelp = held_for("mystic-sorcerer", "Da", 200)
+    assert(rest >= 28 and rest <= 36, rest) assert(kelp >= 40 and kelp <= 48, kelp)
+end)
+
+test("being hit frees whoever is held", function()
+    local state, _, enemy = special("mystic-sorcerer", "Da", {150}, 25)
+    assert(world.memory(enemy).held_by)
+    enemy.frame, enemy.wait_counter = 180, 0
+    run(state, 3)
+    assert(not world.memory(enemy).held_by and count_objects(state, "-grip") == 0)
+end)
+
+test("Puppet Drop lifts and slams", function()
+    local _, high, enemy = held_for("chaos-mage", "Da", 150)
+    assert(high < -80, high) assert(lost(enemy) >= 60, lost(enemy))
+end)
+
+test("Brass Stampede throws everyone in the lane", function()
+    local _, _, first, second = special("wand-duelist", "ja", {200, 500}, 90)
+    assert(lost(first) >= 80 and lost(second) >= 80)
+end)
+
+test("Waterspout drags enemies in before it goes off", function()
+    local start, closest, before
+    special("mystic-sorcerer", "ja", {300}, 90, function(_, _, me, enemy)
+        start = start or math.abs(enemy.x - me.x - 120)
+        if not before then closest = math.abs(enemy.x - me.x - 120) end
+        if lost(enemy) > 0 then before = true end
+    end)
+    assert(before and closest < start - 100, start .. " " .. closest)
+end)
+
+test("Homing Needles find an enemy off the line", function()
+    local state, _, enemy = begin("chaos-mage", {260})
+    enemy.z, enemy.z_int = 430.0, 430
+    use(state, "Fa")
+    run(state, 60)
+    assert(lost(enemy) > 0)
+end)
+
+test("Silk Slip passes through enemies unhurt", function()
+    local _, me, enemy = special("chaos-mage", "Fj", {80}, 40)
+    assert(me.x > enemy.x and lost(enemy) == 0)
+end)
+
+test("Unravel breaks a guard and throws everyone near far away", function()
+    local state, _, first, second = begin("chaos-mage", {70, 110})
+    use(state, "ja")
+    run(state, 26, function() if first.hp == 500 then first.frame, first.wait_counter = 110, 0 end end)
+    assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
+end)
+
+test("the two floating fighters glide in one picture", function()
+    for _, name in ipairs({"mystic-sorcerer", "chaos-mage"}) do
+        local _, me = begin(name, {})
+        for index = 9, 11 do
+            local frame = me.record.frame(index)
+            assert(frame.picture == 3 and frame.center_y > me.record.frame(0).center_y, name)
+        end
+    end
+end)
+
+test("the computer plays every new fighter for a minute and uses all kinds of moves", function()
+    for number, name in ipairs(newcomers) do
+        harness.seed(100 + number)
+        local slots = {[0] = {kind = "computer", fighter = place[name], team = 1},
+            {kind = "computer", fighter = place[newcomers[number % 6 + 1]], team = 2}}
+        local state = match.create({mode = modes.versus, difficulty = 0, background = 0, fighters = fighters, backgrounds = catalog.backgrounds(), slots = slots})
+        local me, seen, count = state.items[10], {}, 0
+        for _ = 1, 1800 do
+            for _, index in ipairs({10, 11}) do
+                local value = state.items[index]
+                if value then value.hp, value.dark_hp, value.mp = value.max_hp, value.max_hp, 500 end
+            end
+            step(state)
+            local id = me.record.data.pack.move_frames[me.frame]
+            if id and not seen[id] then seen[id], count = true, count + 1 end
+        end
+        assert(count >= 4, name .. " used " .. count)
+        assert(state.items[10] == me and me.x == me.x, name)
+    end
+end)
+
+test("nothing piles up in a match of eight", function()
+    local slots = {}
+    for number = 0, 7 do slots[number] = {kind = "computer", fighter = place[newcomers[number % 6 + 1]], team = number % 2 + 1} end
+    local state = match.create({mode = modes.versus, difficulty = 0, background = 0, fighters = fighters, backgrounds = catalog.backgrounds(), slots = slots})
+    local most, began = 0, os.clock()
+    for _ = 1, 1800 do
+        for index = 10, 17 do
+            local value = state.items[index]
+            if value then value.hp, value.mp = value.max_hp, 500 end
+        end
+        step(state)
+        local count = 0
+        for index = 0, 399 do if state.items[index] then count = count + 1 end end
+        most = math.max(most, count)
+    end
+    print(string.format("eight fighters: at most %d things at once, %.2f ms a frame", most, (os.clock() - began) / 1.8))
+    assert(most < 150, most)
+end)
+
+-- ---- The character menu ------------------------------------------------------------------------------------------
+local grid = need("base/ui/fighter_grid")
+local function touch_menu(count)
+    local list = {}
+    for number = 1, count do list[number] = {index = number, name = "Fighter " .. number, picture = "stand/small.bmp"} end
+    local state = grid.create()
+    grid.show(state, list, 1, "Choose your fighter")
+    local function tap(x, y, to)
+        grid.released(state, {touch_active = true, touches = {{id = 1, x = x, y = y}}})
+        if to then grid.released(state, {touch_active = true, touches = {{id = 1, x = to, y = y}}}) end
+        return grid.released(state, {touch_active = true, touches = {}})
+    end
+    return state, tap
+end
+local menu_sizes = {harness.original_count + 1 + 19, 45}
+
+test("every fighter can be marked and taken by touch, whatever the number", function()
+    for _, count in ipairs(menu_sizes) do
+        local state, tap = touch_menu(count)
+        local area = grid.area(state)
+        local cell_width = (area.right - area.left) / grid.columns
+        local pages, marked = math.ceil(count / grid.per_page), {}
+        for page = 1, pages do
+            for place_on_page = 0, grid.per_page - 1 do
+                local x = area.left + (place_on_page % grid.columns + 0.5) * cell_width
+                local y = area.top + grid.header + (math.floor(place_on_page / grid.columns) + 0.5) * grid.cell_height
+                local fighter = grid.update(state, tap(x, y), nil)
+                if fighter then marked[fighter] = page end
+            end
+            grid.update(state, tap(area.right - 60, area.top + 200, area.left + 100), nil)
+        end
+        for number = 1, count do assert(marked[number], count .. ": " .. number .. " cannot be reached") end
+        assert(state.page == 1, "after the last page comes the first")
+        local fighter, taken = grid.update(state, tap(area.left + cell_width / 2, area.top + grid.header + 20), 1)
+        assert(fighter == 1 and taken, "a second tap takes him")
+    end
+end)
+
+test("touch targets are at least 44 points on a small phone held sideways", function()
+    local scale = 375 / 550 -- the game's 794 x 550 on a screen of 667 x 375 points
+    local state = touch_menu(40)
+    local area = grid.area(state)
+    assert((area.right - area.left) / grid.columns * scale >= 44)
+    assert(grid.cell_height * scale >= 44, grid.cell_height * scale)
+    assert(grid.footer * scale >= 44, "the page buttons are " .. grid.footer * scale .. " points high")
+    assert(area.top >= 0 and area.bottom <= 550 and area.left >= 0 and area.right <= 794)
+end)
+
+test("the page of a fighter picked with the keys opens", function()
+    local state = grid.create()
+    local list = {}
+    for number = 1, 40 do list[number] = {index = number, name = "x", picture = "stand/small.bmp"} end
+    grid.show(state, list, 39, "Choose your fighter")
+    assert(state.page == math.ceil(39 / grid.per_page))
+end)
+
+test("the whole menu by touch: join, open, turn the page, take a new fighter", function()
+    local selection = need("base/ui/character_select")
+    local state = selection.create({mode = "versus"})
+    local context = setmetatable({}, {__index = function() return function() end end})
+    local function menu(touches)
+        local held = {touch_active = true, touches = touches or {}, functions = ""}
+        for slot = 0, 7 do held[slot] = "" end
+        selection.update(state, held, context)
+        selection.draw(state, context)
+    end
+    local function tap(x, y) menu({{id = 1, x = x, y = y}}) menu() menu() end
+    menu()
+    tap(207, 180)
+    assert(state.slots[0].phase == 1 and state.grid.open, state.slots[0].phase)
+    local wanted = place["chaos-mage"]
+    local position
+    for index, entry in ipairs(state.grid.entries) do if entry.index == wanted then position = index - 1 end end
+    local area = grid.area(state.grid)
+    for _ = 1, math.floor(position / grid.per_page) do tap(area.right - 40, area.bottom - 20) end
+    local on_page = position % grid.per_page
+    local x = area.left + (on_page % grid.columns + 0.5) * (area.right - area.left) / grid.columns
+    local y = area.top + grid.header + (math.floor(on_page / grid.columns) + 0.5) * grid.cell_height
+    tap(x, y)
+    assert(state.slots[0].fighter == wanted)
+    tap(x, y)
+    assert(state.slots[0].phase == 2, "he is taken, now the team: " .. state.slots[0].phase)
+end)
+
+print(passed .. " passed, " .. failed .. " failed")
+if failed > 0 then os.exit(1) end

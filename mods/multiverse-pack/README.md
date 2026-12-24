@@ -1,12 +1,13 @@
 # Fighter pack
 
-One mod for the whole roster of 13. Most fighters are one config file and one packed sprite sheet, with moves from a
+One mod for the whole roster of 19. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
-from Random: once for Web Slinger, 2 Titan Shifter, 3 Storm God, 4 Shadow Vigilante, 5 Rubber Pirate, 6 Portal
-Scientist, 7 Notebook Strategist, 8 Monster Trainer, 9 Gamma Titan, 10 Crystal Chemist, 11 Chaos Merc, 12 Arc Striker,
-13 Alien Experiment. On a touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or
-**Choose**) to take it, swipe or press **Page** for more.
+from Random: once for Web Slinger, 2 Wand Duelist, 3 Titan Shifter, 4 Storm God, 5 Star Sentinel, 6 Shadow Vigilante, 7
+Rubber Pirate, 8 Portal Scientist, 9 Notebook Strategist, 10 Mystic Sorcerer, 11 Monster Trainer, 12 Hellfire Rider, 13
+Gamma Titan, 14 Feral Claws, 15 Crystal Chemist, 16 Chaos Merc, 17 Chaos Mage, 18 Arc Striker, 19 Alien Experiment. On a
+touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
+press **Page** for more.
 
 ## The fighters
 
@@ -112,6 +113,66 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Stretch Axe | Defend, up, Attack | 40 | The leg shoots up, then slams down in front of him |
 | Giant Fist | Defend, Jump, Attack | 200 | A slow, huge punch that breaks every guard and clears the lane |
 
+**Hellfire Rider** (`hellfire-rider`), a teal kitchen stove in a cook's hat. 640 HP, heavy hits with a long reach.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Sausage Lash | Defend, forward, Attack | 40 | A string of hot sausages halfway across the screen; pulls whoever it hits a little closer |
+| Flaming Trolley | Defend, forward, Jump | 60 | Rides a burning serving trolley down the lane, knocks everyone over and leaves fires behind for 2 seconds |
+| Grease Fire | Defend, down, Attack | 65 | A line of flames on the ground for 4.5 seconds |
+| Lasso Special | Defend, up, Attack | 50 | Swings the sausages overhead: many hits, also in the air, and the last one launches |
+| Pressure Cooker | Defend, Jump, Attack | 190 | Up close: claps a pot over the nearest enemy, who cannot move until it bursts. No guard stops it |
+
+**Feral Claws** (`feral-claws`), a mole in overalls with a garden rake for each hand. The quickest attacks of the pack, and red health heals faster than anyone's.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Cross Rake | Defend, forward, Attack | 30 | An X of furrows flies a short way through everyone |
+| Furrow Frenzy | Defend, forward, Jump | 45 | Rushes forward and stays on whoever it meets, many hits |
+| Corkscrew Dig | Defend, down, Attack | 45 | Spins upwards, several hits, against jumpers |
+| Molehill Pounce | Defend, up, Attack | 35 | Ducks, then a low leap that knocks down |
+| Spring Fever | Defend, Jump, Attack | 110 | 8 seconds of faster feet and attacks; hits do not stop heavy blows and specials |
+
+**Star Sentinel** (`star-sentinel`), a hermit crab doorman with a brick house for a shell, who fights with the front door. 540 HP; the guard takes the most of all, and blocked blows cost half.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Revolving Door | Defend, forward, Attack | 35 | The door flies out through everyone and back, hitting both ways |
+| Door to Door | Defend, forward, Jump | 45 | Charges behind the door. Hits do 30 percent and do not stop it, shots burst on it |
+| Slammed Door | Defend, down, Attack | 45 | Breaks every guard and throws far |
+| Upstairs | Defend, up, Attack | 40 | Leaps up under the spinning door and launches high |
+| House Warming | Defend, Jump, Attack | 185 | A rush of blows, then a high leap that comes down on the nearest enemy; the landing breaks guards |
+
+**Wand Duelist** (`wand-duelist`), a cricket who conducts the meadow orchestra. 460 HP, agile, quick with the baton.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Sharp Note | Defend, forward, Attack | 25 | A fast violet note that knocks back; whoever it hits drops what he holds |
+| Trombone Slide | Defend, forward, Jump | 45 | Rides a trombone across the lane and knocks everyone aside |
+| Long Rest | Defend, down, Attack | 45 | A golden note that stuns for a second |
+| Wall of Sound | Defend, up, Attack | 45 | Rings of music push everyone near away and burst shots; nothing can hurt him meanwhile |
+| Brass Stampede | Defend, Jump, Attack | 190 | An elephant made of brass instruments charges through the whole lane |
+
+**Mystic Sorcerer** (`mystic-sorcerer`), a jellyfish with a compass on its brow. Glides instead of running, and decides where the others stand.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Urchin Volley | Defend, forward, Attack | 25 | Three quick sea urchins, close together |
+| Tide Pool | Defend, forward, Jump | 45 | Sinks into a pool and comes up behind the nearest enemy with a slap |
+| Kelp Bands | Defend, down, Attack | 55 | Ties up the nearest enemy ahead for 1.5 seconds, up to 260 pixels away. A hit frees him |
+| Bubble Burst | Defend, up, Attack | 45 | A bubble grows, throws everyone near back and bursts shots |
+| Waterspout | Defend, Jump, Attack | 190 | Drags everyone near into its middle, then breaks over them in a wide wave |
+
+**Chaos Mage** (`chaos-mage`), a moth tailor with a needle as long as an arm. Only 370 HP, glides, and hits wide and hard with every special.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Homing Needles | Defend, forward, Attack | 30 | Three fast needles that bend towards the enemy |
+| Silk Slip | Defend, forward, Jump | 20 | A quick dash through everyone in which nothing can hit her |
+| Puppet Drop | Defend, down, Attack | 60 | Strings lift the nearest enemy ahead off the ground and slam him down |
+| Pincushion | Defend, up, Attack | 65 | A field of pins for 4 seconds that hurts and throws up whoever steps on it |
+| Unravel | Defend, Jump, Attack | 200 | All the cloth around her comes apart: breaks every guard and throws everyone near far away |
+
 **Arc Striker** (`arc-striker`), armored, with jet boots. His guard breaks at 75 points of blocking instead of 31.
 
 | Move | Keys | MP | What it does |
@@ -165,6 +226,8 @@ return {
     haste = 1.3,                                         -- optional: attacks play faster
     melee_reach = 1.4,                                   -- optional: common attacks reach further
     erratic = 0.25,                                      -- optional: every jump is different
+    block = {damage = 0.5, strain = 0.6},                -- optional: blocked blows cost less health and guard
+    float = 5,                                           -- optional: glides this high instead of running
     moves = {
         {keys = "Fa", kind = "boomerang", name = "Boomerang", mp = 35, damage = 25},
         {keys = "Ua", kind = "turret", name = "Turret", mp = 80, seconds = 8},
@@ -201,8 +264,14 @@ Each file in `lib/` starts with a list of all its settings.
 | `swing` | One attack in steps with a picture that goes with him | `sprite`, `steps`, `behind` |
 | `drink` | Gets MP back over a moment | `gain`, `gulps` |
 | `by_mp` | One of two other kinds, depending on his MP | `below`, `low`, `high` |
+| `grip` | Holds the nearest enemy ahead, may lift him, and ends with a blow | `seconds`, `range`, `lift`, `blow` |
+| `vortex` | Drags everyone near into its middle, then goes off | `seconds`, `ahead`, `range`, `pull`, `burst` |
+| `combo` | Two other kinds, one after the other | `first`, `second` |
 | `transform` | Turns into one of his `forms` until the MP run out | `form`, `pillar` |
 
+- **Extras** some kinds take: a rush can leave clouds behind (`leaves`) and stop shots (`shield`); a shot can turn towards the
+  enemy (`home`), stun (`stun`) and disarm (`disarm`); a blast can burst shots (`clears`) and protect the fighter meanwhile
+  (`safe`); a buff can quicken his feet (`swift`) and steady his heavy blows (`resist`).
 - **Forms** have their own `size`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
   `steady` (hits do not interrupt him). Pack their sheet with `--fighter my-hero --form giant`.
 - **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`.
@@ -220,8 +289,11 @@ Each file in `lib/` starts with a list of all its settings.
 - `lib/runtime.lua` runs the events and rules of a move once a frame; `physics.lua` calls it.
 - `package.manifest` uses folder patterns such as `fighters/*.lua`, so new files are found by themselves.
 
-The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py` and `newcomers.py`. No original
-game assets are included.
+The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py`,
+`newcomers.py` and `latecomers.py`. No original game assets are included.
+
+`tools/multiverse-pack/tests/run.sh` plays every move and the touch picker with the game's own scripts, without a window and
+without the original game files.
 
 ## Limits
 

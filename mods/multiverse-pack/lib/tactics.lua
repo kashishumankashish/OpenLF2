@@ -115,6 +115,15 @@ function rules.buff() -- not while it lasts
     return {near = 0, far = 220, depth = 80, around = true, when = function(_, value) return not world.memory(value).buff end}
 end
 
+function rules.grip(move)
+    return {near = 0, far = (move.range or 220) - 10, depth = (move.depth or 60) * 0.8, around = move.around, when = on_ground,
+        weight = (move.mp or 0) >= 150 and 2 or 1}
+end
+
+function rules.vortex(move)
+    return {near = 0, far = (move.ahead or 110) + (move.range or 230) * 0.6, depth = (move.depth or 70) * 0.8, weight = 2}
+end
+
 function rules.assist(move)
     local start = move.toss and (move.toss.distance or 70) or move.ahead or 40
     local half = (move.sprite and move.sprite.w or 50) * 0.4
@@ -141,6 +150,12 @@ end
 
 function rules.drink()
     return {near = 180, far = math.huge, depth = whole_stage, around = true, when = function(_, value) return value.mp < 250 end}
+end
+
+function rules.combo(move, id)
+    local plan = tactics.plan(move.first, id)
+    plan.weight = 2
+    return plan
 end
 
 function rules.transform() return {near = 0, far = 400, depth = whole_stage, around = true, when = function(_, value)

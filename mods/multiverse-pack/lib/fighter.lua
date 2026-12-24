@@ -3,8 +3,10 @@
 
 -- Builds a fighter's record from its config: the common moves (walking, punches, falling, holding ...) of a fighter in
 -- the player's own game files, shown with the 16 cells, and the special moves the config lists.
+local block = require("multiverse-pack/lib/block")
 local data = require("multiverse-pack/lib/data")
 local erratic = require("multiverse-pack/lib/erratic")
+local float = require("multiverse-pack/lib/float")
 local haste = require("multiverse-pack/lib/haste")
 local lean = require("multiverse-pack/lib/lean")
 local moves = require("multiverse-pack/lib/moves")
@@ -154,6 +156,7 @@ function fighter.build(registry, common, config, options)
     local ticks = {summon.ally_tick, haste.tick(config.haste or 1)}
     kit.ticks = ticks
     if config.erratic then ticks[#ticks + 1] = erratic.tick(config.erratic) end
+    if config.block then ticks[#ticks + 1] = block.tick(config.block) end
     if options.regen then ticks[#ticks + 1] = regen.tick(options.regen) end
     local form
     if options.is_form then
@@ -183,6 +186,7 @@ function fighter.build(registry, common, config, options)
                 config.melee_reach or 1)
         end
     end
+    if config.float then float.frames(result.frames, config.float) end
     for index, frame in pairs(kit.own) do result.frames[index] = frame end
     result.frames[data.removed_frame] = data.frame({state = 9998, next = data.removed_frame, picture = -1})
     for _, index in ipairs(special_frames) do

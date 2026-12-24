@@ -17,10 +17,13 @@
 --   dodge = true     nothing can hit him on the way, and he hits nobody
 --   fly = 0          pixels above the ground
 --   bounce = 0       hops all the way, this fast
+--   leaves = {every_beats = 3, ...}  leaves a cloud on the ground every so many beats, see lib/hazard.lua
+--   shield = true    enemy shots burst on him
 --   trail = {file, w, h, rows}, trail_y = -28          a picture that goes with him, its cells in turn
 --   wire = {range = 260, speed = 24, limb = {file, w, h, rows}}    first throws a line and is then pulled to the nearest enemy in
 --                    front, or along the whole line. The limb is drawn like the one of `reach`.
 local attach = require("multiverse-pack/lib/attach")
+local hazard = require("multiverse-pack/lib/hazard")
 local world = require("multiverse-pack/lib/world")
 local rush = {}
 
@@ -41,7 +44,13 @@ function rush.build(kit, move)
     local line_at = {x = 12 * kit.scale, y = -34 * kit.lift, from_left = true}
     if wire then line = attach.object(kit, "line", move.name .. " line", wire.limb, move.id, thrown, line_at) end
 
+    local leaves = move.leaves
+    local patch = leaves and hazard.object(kit, "patch", leaves)
+
     local function drive(match, value, memory)
+        if move.shield then
+            world.clear_shots(match, value, (move.reach or 40) * kit.scale + 22, {ahead = true, depth = move.depth})
+        end
         local fast = speed
         if memory.line then -- pulled along the wire: quickly there, then on the spot
             fast = math.min(memory.line, wire.speed or 24)
@@ -92,9 +101,22 @@ function rush.build(kit, move)
         if trail then attach.show(match, value, trail, trail_at) end
         world.sound(match, value, move.sound or "fx-throw")
     end
+    if patch then
+        for beat = 2, beats, leaves.every_beats or 3 do
+            local other = list[before + beat].event
+            list[before + beat].event = function(match, value, memory)
+                if other then other(match, value, memory) end
+                hazard.place(kit, match, value, patch, leaves, move.id .. "-patch", -24)
+            end
+        end
+    end
     if finish then
         -- The last blow lands even right after another one.
-        list[#list].event = function(match, value) world.forget_hits(match, world.index(match, value)) end
+        local other = list[#list].event
+        list[#list].event = function(match, value, memory)
+            if other then other(match, value, memory) end
+            world.forget_hits(match, world.index(match, value))
+        end
     end
     list[#list + 1] = {cell = move.after or "crouch", wait = move.recover or 4, event = function(_, value, memory)
         memory.line, value.vx = nil, value.vx * 0.3

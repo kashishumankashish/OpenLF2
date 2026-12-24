@@ -32,4 +32,7 @@ return {
     drink = drink.build,
     by_mp = drink.by_mp,
     buff = require("multiverse-pack/lib/buff").build,
+    combo = require("multiverse-pack/lib/combo").build,
+    grip = require("multiverse-pack/lib/grip").build,
+    vortex = require("multiverse-pack/lib/vortex").build,
 }
