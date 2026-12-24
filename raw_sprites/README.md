@@ -33,8 +33,8 @@ file and the problem.
 ## Size
 
 The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` (55 pixels), `standard` (75) or `giant`
-(100). Change it there. The three with data files of their own have fixed sizes: Arc Striker and Web Slinger 52 pixels,
-Gamma Titan 70.
+(100). Change it there. The three with data files of their own have fixed sizes: Arc Striker 52 pixels, Web Slinger
+67, Gamma Titan 70.
 
 ## What 06_fx.png replaces
 

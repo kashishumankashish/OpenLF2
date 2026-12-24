@@ -1,25 +1,26 @@
 # Sprite guide
 
 To use your own art, replace `assets/fighter.bmp` with a picture on the same grid. Nothing else has to change.
-`SPRITES_GRID.png` shows the placeholder with every cell numbered.
+`SPRITES_GRID.png` shows the present sprites with every cell numbered.
 
 ![Numbered cells](SPRITES_GRID.png)
 
 The quick way is `python3 tools/pack_sprites.py my-strips --mod mods/multiverse-pack/crafted/web-slinger`, which builds the sheet from
-green-screen PNG strips. The strip names are in `sprites_layout.json`; the
+green-screen PNG strips. Add `--edge 10` if a green fringe is left around him. The strip names are in `sprites_layout.json`; the
 [arc-striker guide](../arc-striker/SPRITES_GUIDE.md) explains the script.
 
 ## Format
 
 - **File:** BMP, 24-bit or 8-bit, uncompressed. PNG does not work.
-- **Size:** 800 x 560 pixels: 10 cells across, 7 down.
-- **Cells:** 79 x 79 pixels each, with 1 empty pixel to the right of and below every cell. Cell `n` starts at
-  x = (n mod 10) x 80, y = (n div 10) x 80. Counting starts at 0, left to right, then down.
+- **Size:** 1000 x 700 pixels: 10 cells across, 7 down.
+- **Height:** 67 pixels when he stands. His hit areas are made for that.
+- **Cells:** 99 x 99 pixels each, with 1 empty pixel to the right of and below every cell. Cell `n` starts at
+  x = (n mod 10) x 100, y = (n div 10) x 100. Counting starts at 0, left to right, then down.
 - **Transparent:** pure black (0, 0, 0). For black that shows, use a very dark grey such as (16, 16, 16).
 - **Hard edges:** no smoothing against the background; half-dark edge pixels show up as a dark fringe.
 - **Direction:** draw everything facing **right**. The game mirrors it.
-- **Position:** centre the body on x = 39. When standing, the feet touch the bottom of the cell. In the air and lying
-  down, keep the body where the placeholder has it, because the hit areas do not move with the picture.
+- **Position:** centre the body on x = 49. When standing, the feet touch the bottom of the cell. In the air and lying
+  down, keep the body where the present sprites have it, because the hit areas do not move with the picture.
 
 ## Cells
 
@@ -83,4 +84,5 @@ green-screen PNG strips. The strip names are in `sprites_layout.json`; the
 - A sheet with more cells: change `row:` (cells across) and `col:` (cells down) in the `file(...)` line of
   `data/fighter.txt`. At most 500 cells.
 
-`tools/web-slinger/make_assets.py` draws the placeholder. Running it again overwrites the files in `assets/`.
+`tools/web-slinger/make_assets.py` draws `shot.bmp`, `line.bmp` and `rope.bmp` and makes the sounds. Running it again
+overwrites those, never his sprites or portraits.

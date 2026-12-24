@@ -37,5 +37,28 @@ for script in sorted(PACK.glob("fighters/*.lua")):
             left, top = cell % columns * 120, cell // columns * 120
             if not picture.crop((left, top, left + 119, top + 119)).getbbox():
                 problems.append(f"{name}: cell {cell} is empty")
+# The fighters with data files of their own: every sheet has the size its file(...) line says, none of
+# the cells his layout names is empty.
+for folder in sorted((PACK / "crafted").iterdir()):
+    layout = json.loads((folder / "sprites_layout.json").read_text(encoding="utf-8"))
+    for text in sorted(folder.glob("data/*.txt")):
+        for name, w, h, columns, rows in re.findall(r"file\S*\s+\S+/([\w-]+\.bmp)\s+w: (\d+)\s+h: (\d+)\s+row: (\d+)\s+col: (\d+)",
+                                                    text.read_text(encoding="utf-8")):
+            path, checked = folder / "assets" / name, checked + 1
+            w, h, columns, rows = int(w), int(h), int(columns), int(rows)
+            if not path.is_file() or Image.open(path).size != ((w + 1) * columns, (h + 1) * rows):
+                problems.append(f"{folder.name}: {name} is missing or not {columns} x {rows} cells of {w} x {h}")
+            elif name == "fighter.bmp":
+                if layout.get("cell", [80, 80]) != [w + 1, h + 1] or (layout["columns"], layout["rows"]) != (columns, rows):
+                    problems.append(f"{folder.name}: sprites_layout.json has other cells than {text.name}")
+                picture = Image.open(path).convert("RGB")
+                for cell in (cell for group in layout["groups"] for cell in group["cells"]):
+                    left, top = cell % columns * (w + 1), cell // columns * (h + 1)
+                    if not picture.crop((left, top, left + w, top + h)).getbbox():
+                        problems.append(f"{folder.name}: cell {cell} is empty")
+    for name, size in (("portrait.bmp", (120, 120)), ("small.bmp", (40, 45))):
+        checked += 1
+        if not (folder / "assets" / name).is_file() or Image.open(folder / "assets" / name).size != size:
+            problems.append(f"{folder.name}: {name} is missing or not {size}")
 print("\n".join(problems) or f"{checked} pictures and sounds are in order")
 sys.exit(bool(problems))

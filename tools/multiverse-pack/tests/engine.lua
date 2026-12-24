@@ -91,6 +91,80 @@ local function stand_in(name)
         strengths = {}, frames = common, token_checksum = 1}
 end
 
+-- ---- The data files of crafted/ ------------------------------------------------------------------------------------
+-- As much of src/resources/object_data.cpp as those files use; any other word in a frame is an error.
+local names = {pic = "picture", centerx = "center_x", centery = "center_y", w = "width", h = "height"}
+local lists = {itr = "interactions", bdy = "bodies"}
+local function fields(target, text, where)
+    for word, value in text:gmatch("(%S+)%s+(%S+)") do
+        local key = word:match("^([%w_]+):$")
+        key = names[key] or key
+        if key == "sound" then target.sound = value
+        elseif key and key:match("^hit_") then target.hits[key:sub(5)] = assert(tonumber(value), where)
+        else
+            assert(key and type(target[key]) == "number", where .. ": " .. word .. " " .. value)
+            target[key] = assert(tonumber(value), where)
+        end
+    end
+end
+local function bounds(areas)
+    if #areas == 0 then return {x = 0, y = 0, width = 0, height = 0} end
+    local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+    for _, area in ipairs(areas) do
+        left, top = math.min(left, area.x), math.min(top, area.y)
+        right, bottom = math.max(right, area.x + area.width), math.max(bottom, area.y + area.height)
+    end
+    return {x = left, y = top, width = right - left, height = bottom - top}
+end
+local function parse(text)
+    local head = assert(text:match("<bmp_begin>(.-)<bmp_end>"))
+    local sound = function(kind) return head:match("weapon_" .. kind .. "_sound:%s*(%S+)") end
+    local result = {name = head:match("name:%s*(%S+)"), head = head:match("head:%s*(%S+)") or "", small = head:match("small:%s*(%S+)"),
+        movement = {}, weapon = {hp = 0, drop_hurt = 0, hit_sound = sound("hit"), drop_sound = sound("drop"), broken_sound = sound("broken")},
+        sheets = {}, strengths = {}, frames = {}, token_checksum = 1}
+    local first = 0
+    for path, w, h, columns, rows in head:gmatch("file%S*%s+(%S+)%s+w:%s*(%d+)%s+h:%s*(%d+)%s+row:%s*(%d+)%s+col:%s*(%d+)") do
+        result.sheets[#result.sheets + 1] = {path = path, first_picture = first, cell_width = tonumber(w), cell_height = tonumber(h),
+            columns = tonumber(columns), rows = tonumber(rows)}
+        first = first + columns * rows
+    end
+    for key, value in head:gmatch("([%a_]+)%s+(%-?[%d%.]+)") do
+        if key:match("_") then result.movement[key] = tonumber(value) end
+    end
+    for index, name, body in text:gmatch("<frame>%s+(%d+)%s+(%S+)(.-)<frame_end>") do
+        local function zeros(...)
+            local block = {}
+            for _, key in ipairs({...}) do block[key] = 0 end
+            return block
+        end
+        local frame = zeros("picture", "state", "wait", "next", "dvx", "dvy", "dvz", "center_x", "center_y", "mp")
+        frame.name, frame.hits = name, zeros("a", "d", "j", "Fa", "Ua", "Da", "Fj", "Uj", "Dj", "ja")
+        frame.opoint = zeros("kind", "x", "y", "action", "dvx", "dvy", "oid", "facing")
+        frame.bpoint = zeros("x", "y")
+        frame.cpoint = zeros("kind", "x", "y", "injury", "cover", "vaction", "aaction", "jaction", "daction", "taction", "throwvx",
+            "throwvy", "hurtable", "decrease", "dircontrol")
+        frame.wpoint = zeros("kind", "x", "y", "weaponact", "attacking", "cover", "dvx", "dvy", "dvz")
+        frame.interactions, frame.bodies = {}, {}
+        for _, block in ipairs({"itr", "bdy", "opoint", "bpoint", "cpoint", "wpoint"}) do
+            body = body:gsub("%f[%a]" .. block .. ":(.-)" .. block .. "_end:", function(inside)
+                local target = frame[block]
+                if lists[block] then
+                    target = block == "bdy" and zeros("kind", "x", "y", "width", "height") or zeros("kind", "x", "y", "width", "height",
+                        "dvx", "dvy", "fall", "arest", "vrest", "respond", "effect", "bdefend", "injury", "zwidth")
+                    if block == "itr" then target.catching_actions, target.caught_actions = {0, 0}, {0, 0} end
+                    table.insert(frame[lists[block]], target)
+                end
+                fields(target, inside, "frame " .. index)
+                return ""
+            end)
+        end
+        fields(frame, body, "frame " .. index)
+        frame.interaction_bounds, frame.body_bounds = bounds(frame.interactions), bounds(frame.bodies)
+        result.frames[tonumber(index)] = frame
+    end
+    return result
+end
+
 -- ---- What the program gives the scripts ----------------------------------------------------------------------------
 local seed = 1
 function harness.seed(value) seed = value end
@@ -123,13 +197,10 @@ harness.engine = {
         return "<bmp_begin>\nname: " .. name .. "\nhead: stand/face.bmp\nsmall: stand/small.bmp\n<bmp_end>\n"
     end,
     read_object_data = function(path)
-        local letter = path:match("^mods/multiverse%-pack/(%a)/")
+        local letter, file = path:match("^mods/multiverse%-pack/(%a)/([%w-]+)%.txt$")
         if not letter then return stand_in(path) end
-        -- The fighters in crafted/ are here with their names only; their own frames are not what is tested.
-        local data = stand_in(({a = "Arc_Striker", g = "Gamma_Titan", w = "Web_Slinger"})[letter])
-        data.head, data.frames = "mods/multiverse-pack/" .. letter .. "/portrait.bmp", {}
-        for index = 235, 398 do data.frames[index] = common[index % 3] end
-        return data
+        local folder = ({a = "arc-striker", g = "gamma-titan", w = "web-slinger"})[letter]
+        return parse(assert(read(root .. "/mods/multiverse-pack/crafted/" .. folder .. "/data/" .. file .. ".txt"), path))
     end,
     read_background_data = function()
         return {name = "Field", width = 1600, zboundary = {320, 500}, layers = {}, shadow = "stand/shadow.bmp", shadowsize = {37, 9}}

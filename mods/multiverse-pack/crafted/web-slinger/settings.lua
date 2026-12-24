@@ -12,6 +12,12 @@ return {
     -- game files: 11 is Davis. Frames from `first_own_frame` on are only his own.
     base_fighter_id = 11,
     first_own_frame = 235,
+    -- The common moves are made for 79 x 79 cells. Here is where his feet are in the larger ones. He is as tall as the
+    -- fighter those moves come from, so their hit areas and reach stay as they are and only move with the cell.
+    center_x = 49,
+    center_y = 99,
+    body_scale = 1,
+    damage_scale = 1,
     -- The frames a special move can start from, and the move each key sequence starts
     -- (F forward, U up, D down; a attack, j jump; always after Defend).
     special_frames = {0, 1, 2, 3, 5, 6, 7, 8, 110, 111},
@@ -23,7 +29,7 @@ return {
     plans = {
         {keys = "Fa", mp = 30, near = 60, far = 380, depth = 12},
         {keys = "Fj", mp = 40, near = 50, far = 220, depth = 14, grounded = true},
-        {keys = "Da", mp = 35, near = 50, far = 200, depth = 12, grounded = true},
+        {keys = "Da", mp = 35, near = 50, far = 215, depth = 12, grounded = true},
         {keys = "Uj", mp = 30, near = 110, far = 260, depth = 30, grounded = true},
         {keys = "Ua", mp = 45, near = 0, far = 45, depth = 12, weight = 2},
     },

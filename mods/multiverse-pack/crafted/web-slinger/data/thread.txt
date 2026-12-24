@@ -19,16 +19,16 @@ weapon_broken_sound: mods/multiverse-pack/w/shot.wav
    bdy: kind: 0 x: 14 y: 8 w: 22 h: 22 bdy_end:
 <frame_end>
 <frame> 10 snare
-   pic: 2 state: 3001 wait: 4 next: 11 centerx: 19 centery: 19
+   pic: 2 state: 3001 wait: 4 next: 11 centerx: -6 centery: 9
 <frame_end>
 <frame> 11 snare
-   pic: 3 state: 3001 wait: 4 next: 12 centerx: 19 centery: 19
+   pic: 3 state: 3001 wait: 4 next: 12 centerx: -6 centery: 9
 <frame_end>
 <frame> 12 snare
-   pic: 2 state: 3001 wait: 4 next: 13 centerx: 19 centery: 19
+   pic: 2 state: 3001 wait: 4 next: 13 centerx: -6 centery: 9
 <frame_end>
 <frame> 13 snare
-   pic: 3 state: 3001 wait: 4 next: 1000 centerx: 19 centery: 19
+   pic: 3 state: 3001 wait: 4 next: 1000 centerx: -6 centery: 9
 <frame_end>
 <frame> 20 cut
    pic: 3 state: 3002 wait: 2 next: 1000 centerx: 19 centery: 19
@@ -64,8 +64,17 @@ weapon_broken_sound: mods/multiverse-pack/w/shot.wav
 <frame_end>
 
 <frame> 70 swing_rope
-   pic: 7 state: 3005 wait: 5 next: 71 centerx: 0 centery: 78
+   pic: 7 state: 3005 wait: 1 next: 71 dvy: 528 centerx: 0 centery: 78
 <frame_end>
 <frame> 71 swing_rope
-   pic: 8 state: 3005 wait: 4 next: 1000 centerx: 0 centery: 78
+   pic: 7 state: 3005 wait: 1 next: 72 dvy: 531 centerx: 0 centery: 78
+<frame_end>
+<frame> 72 swing_rope
+   pic: 7 state: 3005 wait: 1 next: 73 dvy: 534 centerx: 0 centery: 78
+<frame_end>
+<frame> 73 swing_rope
+   pic: 8 state: 3005 wait: 1 next: 74 dvy: 538 centerx: 0 centery: 78
+<frame_end>
+<frame> 74 swing_rope
+   pic: 8 state: 3005 wait: 1 next: 1000 dvy: 541 centerx: 0 centery: 78
 <frame_end>

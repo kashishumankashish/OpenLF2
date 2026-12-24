@@ -416,6 +416,81 @@ test("nothing piles up in a match of eight", function()
     assert(most < 150, most)
 end)
 
+-- ---- The fighters with data files of their own ----------------------------------------------------------------------
+local crafted = need("multiverse-pack/lib/crafted")
+
+test("every move of the fighters in crafted/ starts and is paid for, and their cells are on the sheet", function()
+    for _, name in ipairs(crafted.names) do
+        for _, plan in ipairs(crafted.settings(name).plans) do
+            local state, me = begin(name, {90})
+            use(state, plan.keys)
+            step(state) step(state)
+            assert(me.record.data.pack.move_frames[me.frame], name .. " " .. plan.keys .. " does not start")
+            assert(me.mp <= 500 - plan.mp + 3, name .. " " .. plan.keys .. " " .. me.mp)
+            run(state, 60)
+        end
+        local _, me = begin(name, {})
+        local sheet = me.record.data.sheets[1]
+        for index, frame in pairs(me.record.data.frames) do
+            assert(frame.picture >= 0 and frame.picture < sheet.columns * sheet.rows, name .. " " .. index)
+            assert(frame.center_x == math.floor(sheet.cell_width / 2) and frame.center_y == sheet.cell_height,
+                name .. ": the feet of frame " .. index .. " are not at the bottom of the cell")
+        end
+    end
+end)
+
+test("Web Slinger's common moves hit where the fighter they come from does", function()
+    local _, me, other = begin("web-slinger", {100})
+    for _, index in ipairs({0, 61, 72, 86, 91}) do
+        local mine, original = me.record.frame(index), other.record.frame(index)
+        for _, list in ipairs({"bodies", "interactions"}) do
+            assert(#mine[list] == #original[list], index)
+            for number, area in ipairs(mine[list]) do
+                local from = original[list][number]
+                assert(area.x - mine.center_x == from.x - original.center_x and area.y - mine.center_y == from.y - original.center_y
+                    and area.width == from.width and area.height == from.height, index .. " " .. list)
+                assert(area.injury == from.injury, index)
+            end
+        end
+    end
+end)
+
+test("Web Slinger's specials reach as far as they show", function()
+    -- The nearest and farthest enemy each one hurts, and one that is too far.
+    for keys, away in pairs({Fa = {40, 380}, Fj = {40, 240, 280}, Da = {40, 230, 270}, Ua = {20, 50, 90}}) do
+        for number, distance in ipairs(away) do
+            local _, _, enemy = special("web-slinger", keys, {distance}, 60)
+            assert((lost(enemy) > 0) == (number < 3), keys .. " at " .. distance .. " took " .. lost(enemy))
+        end
+    end
+    local _, me = begin("web-slinger", {})
+    local yank, thread = me.record.frame(262), catalog.objects().by_id[261]
+    local line = need("base/game/object_data").load(thread.path)
+    local start, shown = me.record.frame(261).opoint, line.sheets[2].cell_width
+    local reach = yank.interaction_bounds.x + yank.interaction_bounds.width
+    assert(math.abs(start.x + shown - reach) <= 2, "the line ends at " .. start.x + shown .. ", the attack at " .. reach)
+end)
+
+test("Web Yank pulls closer, Web Shot holds, and the swing line stays in his hands", function()
+    local _, me, enemy = special("web-slinger", "Da", {220}, 40)
+    assert(enemy.x - me.x < 130 and enemy.x > me.x, enemy.x - me.x)
+    local dizzy = 0
+    special("web-slinger", "Fa", {150}, 60, function(_, _, _, enemy) if world.state(enemy) == 16 then dizzy = dizzy + 1 end end)
+    assert(dizzy >= 20, dizzy)
+    local seen = 0
+    special("web-slinger", "Uj", {}, 14, function(_, state, me)
+        for index = 1, 399 do
+            local rope = state.items[index]
+            if rope and rope.record.id == 261 then
+                seen = seen + 1
+                local x, y = rope.x - me.x, rope.y - me.y
+                assert(x > -2 and x < 26 and y < -55 and y > -80, "the line starts at " .. x .. ", " .. y)
+            end
+        end
+    end)
+    assert(seen >= 8, seen)
+end)
+
 -- ---- The character menu ------------------------------------------------------------------------------------------
 local grid = need("base/ui/fighter_grid")
 local function touch_menu(count)

@@ -2,7 +2,7 @@
 name: Web_Slinger
 head: mods/multiverse-pack/w/portrait.bmp
 small: mods/multiverse-pack/w/small.bmp
-file(0-69): mods/multiverse-pack/w/fighter.bmp w: 79 h: 79 row: 10 col: 7
+file(0-69): mods/multiverse-pack/w/fighter.bmp w: 99 h: 99 row: 10 col: 7
 walking_speed 6.0
 walking_speedz 3.0
 running_speed 12.0
@@ -19,111 +19,111 @@ rowing_distance 6.0
 
 
 <frame> 240 web_shot
-   pic: 40 state: 3 wait: 1 next: 241 centerx: 39 centery: 79 mp: 30
+   pic: 40 state: 3 wait: 1 next: 241 centerx: 49 centery: 99 mp: 30
    sound: mods/multiverse-pack/w/shot.wav
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 241 web_shot
-   pic: 41 state: 3 wait: 2 next: 242 centerx: 39 centery: 79
-   opoint: kind: 1 x: 66 y: 36 action: 0 dvx: 19 dvy: 0 oid: 261 facing: 0 opoint_end:
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   pic: 41 state: 3 wait: 2 next: 242 centerx: 49 centery: 99
+   opoint: kind: 1 x: 76 y: 56 action: 0 dvx: 19 dvy: 0 oid: 261 facing: 0 opoint_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 242 web_shot
-   pic: 41 state: 3 wait: 4 next: 999 centerx: 39 centery: 79
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   pic: 41 state: 3 wait: 4 next: 999 centerx: 49 centery: 99
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 
 
 <frame> 250 web_zip
-   pic: 42 state: 3 wait: 2 next: 251 centerx: 39 centery: 79 mp: 40
+   pic: 42 state: 3 wait: 2 next: 251 centerx: 49 centery: 99 mp: 40
    sound: mods/multiverse-pack/w/whoosh.wav
-   bdy: kind: 0 x: 24 y: 28 w: 32 h: 50 bdy_end:
+   bdy: kind: 0 x: 34 y: 38 w: 36 h: 60 bdy_end:
 <frame_end>
 <frame> 251 web_zip
-   pic: 43 state: 3 wait: 0 next: 252 centerx: 39 centery: 79 dvx: 22 dvy: -4
-   opoint: kind: 1 x: 26 y: 46 action: 50 dvx: 22 dvy: 0 oid: 261 facing: 0 opoint_end:
-   bdy: kind: 0 x: 22 y: 22 w: 40 h: 44 bdy_end:
+   pic: 43 state: 3 wait: 0 next: 252 centerx: 49 centery: 99 dvx: 22 dvy: -4
+   opoint: kind: 1 x: 23 y: 73 action: 50 dvx: 22 dvy: 0 oid: 261 facing: 0 opoint_end:
+   bdy: kind: 0 x: 32 y: 42 w: 40 h: 44 bdy_end:
 <frame_end>
 <frame> 252 web_zip
-   pic: 44 state: 3 wait: 3 next: 253 centerx: 39 centery: 79 dvx: 22 dvy: 550
-   itr: kind: 0 x: 38 y: 28 w: 42 h: 30 dvx: 13 dvy: -7 fall: 70 vrest: 20 bdefend: 40 injury: 55 itr_end:
-   bdy: kind: 0 x: 22 y: 24 w: 34 h: 40 bdy_end:
+   pic: 44 state: 3 wait: 3 next: 253 centerx: 49 centery: 99 dvx: 22 dvy: 550
+   itr: kind: 0 x: 48 y: 48 w: 42 h: 30 dvx: 13 dvy: -7 fall: 70 vrest: 20 bdefend: 40 injury: 55 itr_end:
+   bdy: kind: 0 x: 32 y: 44 w: 34 h: 40 bdy_end:
 <frame_end>
 <frame> 253 web_zip
-   pic: 44 state: 3 wait: 3 next: 254 centerx: 39 centery: 79 dvx: 22 dvy: 550
-   itr: kind: 0 x: 38 y: 28 w: 42 h: 30 dvx: 13 dvy: -7 fall: 70 vrest: 20 bdefend: 40 injury: 55 itr_end:
-   bdy: kind: 0 x: 22 y: 24 w: 34 h: 40 bdy_end:
+   pic: 44 state: 3 wait: 3 next: 254 centerx: 49 centery: 99 dvx: 22 dvy: 550
+   itr: kind: 0 x: 48 y: 48 w: 42 h: 30 dvx: 13 dvy: -7 fall: 70 vrest: 20 bdefend: 40 injury: 55 itr_end:
+   bdy: kind: 0 x: 32 y: 44 w: 34 h: 40 bdy_end:
 <frame_end>
 <frame> 254 web_zip
-   pic: 43 state: 3 wait: 9 next: 999 centerx: 39 centery: 79
-   bdy: kind: 0 x: 22 y: 22 w: 40 h: 44 bdy_end:
+   pic: 43 state: 3 wait: 9 next: 999 centerx: 49 centery: 99
+   bdy: kind: 0 x: 32 y: 42 w: 40 h: 44 bdy_end:
 <frame_end>
 
 
 <frame> 260 web_yank
-   pic: 40 state: 3 wait: 2 next: 261 centerx: 39 centery: 79 mp: 35
+   pic: 40 state: 3 wait: 2 next: 261 centerx: 49 centery: 99 mp: 35
    sound: mods/multiverse-pack/w/shot.wav
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 261 web_yank
-   pic: 45 state: 3 wait: 1 next: 262 centerx: 39 centery: 79
-   opoint: kind: 1 x: 62 y: 36 action: 60 dvx: 0 dvy: 0 oid: 261 facing: 0 opoint_end:
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   pic: 45 state: 3 wait: 1 next: 262 centerx: 49 centery: 99
+   opoint: kind: 1 x: 82 y: 58 action: 60 dvx: 0 dvy: 0 oid: 261 facing: 0 opoint_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 262 web_yank
-   pic: 45 state: 3 wait: 2 next: 263 centerx: 39 centery: 79
-   itr: kind: 0 x: 45 y: 26 w: 69 h: 24 dvx: -7 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
-   itr: kind: 0 x: 114 y: 26 w: 45 h: 24 dvx: -10 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
-   itr: kind: 0 x: 159 y: 26 w: 45 h: 24 dvx: -13 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
-   itr: kind: 0 x: 204 y: 26 w: 51 h: 24 dvx: -16 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   pic: 45 state: 3 wait: 2 next: 263 centerx: 49 centery: 99
+   itr: kind: 0 x: 55 y: 46 w: 69 h: 24 dvx: -7 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
+   itr: kind: 0 x: 124 y: 46 w: 45 h: 24 dvx: -10 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
+   itr: kind: 0 x: 169 y: 46 w: 45 h: 24 dvx: -13 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
+   itr: kind: 0 x: 214 y: 46 w: 67 h: 24 dvx: -16 fall: 25 vrest: 25 bdefend: 16 injury: 30 zwidth: 28 itr_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 263 web_yank
-   pic: 46 state: 3 wait: 5 next: 999 centerx: 39 centery: 79
-   bdy: kind: 0 x: 22 y: 18 w: 30 h: 60 bdy_end:
+   pic: 46 state: 3 wait: 5 next: 999 centerx: 49 centery: 99
+   bdy: kind: 0 x: 32 y: 38 w: 30 h: 60 bdy_end:
 <frame_end>
 
 
 <frame> 270 web_swing
-   pic: 47 state: 3 wait: 1 next: 271 centerx: 39 centery: 79 mp: 30
+   pic: 47 state: 3 wait: 1 next: 271 centerx: 49 centery: 99 mp: 30
    sound: mods/multiverse-pack/w/whoosh.wav
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 271 web_swing
-   pic: 47 state: 3 wait: 0 next: 272 centerx: 39 centery: 79 dvx: 13 dvy: -23
-   opoint: kind: 1 x: 50 y: 8 action: 70 dvx: 13 dvy: 0 oid: 261 facing: 0 opoint_end:
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 62 bdy_end:
+   pic: 47 state: 3 wait: 0 next: 272 centerx: 49 centery: 99 dvx: 13 dvy: -23
+   opoint: kind: 1 x: 58 y: 30 action: 70 dvx: 12 dvy: 0 oid: 261 facing: 0 opoint_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 62 bdy_end:
 <frame_end>
 <frame> 272 web_swing
-   pic: 48 state: 4 wait: 8 next: 273 centerx: 39 centery: 79
-   bdy: kind: 0 x: 24 y: 14 w: 32 h: 56 bdy_end:
+   pic: 48 state: 4 wait: 8 next: 273 centerx: 49 centery: 99
+   bdy: kind: 0 x: 34 y: 34 w: 32 h: 56 bdy_end:
 <frame_end>
 <frame> 273 web_swing
-   pic: 49 state: 4 wait: 7 next: 999 centerx: 39 centery: 79
-   bdy: kind: 0 x: 24 y: 14 w: 34 h: 54 bdy_end:
+   pic: 49 state: 4 wait: 7 next: 999 centerx: 49 centery: 99
+   bdy: kind: 0 x: 34 y: 34 w: 34 h: 54 bdy_end:
 <frame_end>
 
 
 <frame> 280 rising_uppercut
-   pic: 50 state: 3 wait: 1 next: 281 centerx: 39 centery: 79 mp: 45
+   pic: 50 state: 3 wait: 1 next: 281 centerx: 49 centery: 99 mp: 45
    sound: mods/multiverse-pack/w/whoosh.wav
-   bdy: kind: 0 x: 24 y: 28 w: 32 h: 50 bdy_end:
+   bdy: kind: 0 x: 34 y: 38 w: 36 h: 60 bdy_end:
 <frame_end>
 <frame> 281 rising_uppercut
-   pic: 51 state: 3 wait: 0 next: 282 centerx: 39 centery: 79 dvx: 4 dvy: -15
-   bdy: kind: 0 x: 26 y: 16 w: 24 h: 60 bdy_end:
+   pic: 51 state: 3 wait: 0 next: 282 centerx: 49 centery: 99 dvx: 4 dvy: -15
+   bdy: kind: 0 x: 36 y: 36 w: 24 h: 60 bdy_end:
 <frame_end>
 <frame> 282 rising_uppercut
-   pic: 51 state: 3 wait: 3 next: 283 centerx: 39 centery: 79
-   itr: kind: 0 x: 34 y: 0 w: 38 h: 74 dvx: 4 dvy: -16 fall: 70 vrest: 25 bdefend: 60 injury: 60 zwidth: 22 itr_end:
-   bdy: kind: 0 x: 26 y: 16 w: 24 h: 60 bdy_end:
+   pic: 51 state: 3 wait: 3 next: 283 centerx: 49 centery: 99
+   itr: kind: 0 x: 44 y: 20 w: 38 h: 74 dvx: 4 dvy: -16 fall: 70 vrest: 25 bdefend: 60 injury: 60 zwidth: 22 itr_end:
+   bdy: kind: 0 x: 36 y: 36 w: 24 h: 60 bdy_end:
 <frame_end>
 <frame> 283 rising_uppercut
-   pic: 52 state: 3 wait: 4 next: 284 centerx: 39 centery: 79
-   itr: kind: 0 x: 34 y: 0 w: 34 h: 40 dvx: 4 dvy: -14 fall: 70 vrest: 25 bdefend: 60 injury: 45 zwidth: 22 itr_end:
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 58 bdy_end:
+   pic: 52 state: 3 wait: 4 next: 284 centerx: 49 centery: 99
+   itr: kind: 0 x: 44 y: 20 w: 34 h: 40 dvx: 4 dvy: -14 fall: 70 vrest: 25 bdefend: 60 injury: 45 zwidth: 22 itr_end:
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 58 bdy_end:
 <frame_end>
 <frame> 284 rising_uppercut
-   pic: 52 state: 3 wait: 9 next: 999 centerx: 39 centery: 79
-   bdy: kind: 0 x: 26 y: 16 w: 26 h: 58 bdy_end:
+   pic: 52 state: 3 wait: 9 next: 999 centerx: 49 centery: 99
+   bdy: kind: 0 x: 36 y: 36 w: 26 h: 58 bdy_end:
 <frame_end>

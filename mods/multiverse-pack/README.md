@@ -202,7 +202,7 @@ him while he winds up a special or charges.
 | --- | --- | --- | --- |
 | Web Shot | Defend, forward, Attack | 30 | Fast shot. Light damage; holds a standing target dizzy for about a second |
 | Web Zip | Defend, forward, Jump | 40 | Flying kick along a white line. Knocks down |
-| Web Yank | Defend, down, Attack | 35 | Line attack at up to about 220 pixels. Pulls the target in while it is stunned |
+| Web Yank | Defend, down, Attack | 35 | Line attack at up to about 230 pixels. Pulls the target in while it is stunned |
 | Web Swing | Defend, up, Jump | 30 | High leap up and forward. Attack kicks out of it |
 | Rising Uppercut | Defend, up, Attack | 45 | Launches the target. Good against jumpers |
 
