@@ -297,11 +297,15 @@ local function draw_status(context, state)
                 local function bar(source_y, width, y)
                     if width > 0 then context.sprite("pe/bars", {0, source_y, width, 10}, column + 57, row + y, false) end
                 end
-                bar(30, math.floor(value.dark_hp * 31 / 125), 16)
-                bar(20, math.floor(value.hp * 31 / 125), 16)
+                -- A mod's fighter with his own `max_hp` fills the bar with it; everyone else with 500.
+                local full = value.record.data.max_hp or constants.points.full
+                local function health(hp) return math.min(math.floor(hp * 124 / full), 124) end
+                if full == constants.points.full then health = function(hp) return math.floor(hp * 31 / 125) end end
+                bar(30, health(value.dark_hp), 16)
+                bar(20, health(value.hp), 16)
                 -- Healing (milk, regeneration): the bar flashes every other tick of the 12-tick counter.
                 if (math.floor(value.regen_timer / constants.healing.timer_base) == 1 or value.heal_timer > 0) and state.counter_12 % 2 == 0 then
-                    bar(40, math.floor(value.hp * 31 / 125), 16)
+                    bar(40, health(value.hp), 16)
                 end
                 bar(10, 124, 36)
                 bar(0, math.floor(value.mp * 31 / 125), 36)

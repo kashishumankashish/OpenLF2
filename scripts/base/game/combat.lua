@@ -361,6 +361,18 @@ local function armored(attacker, victim, itr)
     return false
 end
 
+-- `resist`: a frame of a mod's fighter may name the percentage of damage that gets through while the hit does not stop him.
+-- Fire, ice, attacks nothing can block and a finishing blow still work.
+local function resisted(victim, frame, itr)
+    local percent = frame.resist
+    if not percent or itr.bdefend == 100 then return nil end
+    local group = math.floor(itr.effect / 10)
+    if itr.effect == effects.burn or itr.effect == effects.freeze or itr.effect == effects.rebound
+       or (group == 2 and itr.effect ~= effects.burn_sound) then return nil end
+    local damage = victim.armor > 0 and cdiv(itr.injury * 100, victim.armor) or itr.injury
+    return cdiv(damage * percent, 100) < victim.hp and percent or nil
+end
+
 local function push(value, amount) value.impulse_x = value.impulse_x + amount end
 
 local function rest_byte(value)
@@ -650,7 +662,9 @@ local function plain_hit(state, p, v, attacker, victim, itr)
     return spark_kind
 end
 
-local function defended_hit(state, p, attacker, victim, itr)
+-- Also a hit on a frame with `resist` (see resisted): then `percent` of the damage gets through instead of a tenth, and
+-- the victim's move goes on.
+local function defended_hit(state, p, attacker, victim, itr, percent)
     local victim_frame = victim.record.frame(victim.frame_at_pass)
     if attacker.record.kind == record_kinds.ball then
         sounds.item(state, attacker.x_int, attacker.record.data.weapon.broken_sound)
@@ -661,7 +675,7 @@ local function defended_hit(state, p, attacker, victim, itr)
     end
     local base = itr.injury
     if victim.armor > 0 then base = cdiv(base * 100, victim.armor) end
-    local damage = cdiv(base, 10)
+    local damage = percent and cdiv(base * percent, 100) or cdiv(base, 10)
     if victim.hp > 0 and damage >= victim.hp and victim.follow == -1 then
         local owner = state.items[attacker.owner]
         if owner then owner.kills = owner.kills + 1 end
@@ -676,7 +690,7 @@ local function defended_hit(state, p, attacker, victim, itr)
         if owner then owner.damage_dealt = owner.damage_dealt + damage end
     end
     if victim.hp <= 0 then victim.timer_b0 = combat_knockdown_fall_points end
-    victim.wait_counter = 0
+    if not percent then victim.wait_counter = 0 end
     victim.timer_b8 = victim.timer_b8 + itr.bdefend
     victim.hit_count = victim.hit_count + 1
     attacker.hit_lag = 3
@@ -1088,10 +1102,12 @@ function combat.apply(state, p)
                 end
                 -- A defended hit on a non-character leaves this branch (unreachable: only
                 -- characters defend or wear armor).
+                local percent = not defended and victim.record.kind == record_kinds.character and resisted(victim, victim_frame, itr) or nil
+                if percent then defended = true end
                 if not (defended and victim.record.kind ~= record_kinds.character) then
                     local spark_kind = 0
                     if defended then
-                        defended_hit(state, p, attacker, victim, itr)
+                        defended_hit(state, p, attacker, victim, itr, percent)
                         rumble.queue(state, v, 40) -- lighter feedback for a blocked hit
                     else
                         spark_kind = plain_hit(state, p, v, attacker, victim, itr)

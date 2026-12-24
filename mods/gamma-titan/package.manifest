@@ -1,0 +1,23 @@
+# New fighter: Oxbarrow. Huge and slow, with 700 HP, a shockwave clap, boulders and moves that small hits do not stop.
+id=gamma-titan
+version=1
+api=1
+requires=base@1
+module=settings|settings.lua
+module=sprites|sprites.lua
+extend=base/game/catalog|catalog.lua
+extend=base/game/object_data|object_data.lua
+extend=base/game/physics|weight.lua
+asset=mods/gamma-titan/fighter.txt|data/fighter.txt
+asset=mods/gamma-titan/effects.txt|data/effects.txt
+asset=mods/gamma-titan/boulder.txt|data/boulder.txt
+asset=mods/gamma-titan/fighter.bmp|assets/fighter.bmp
+asset=mods/gamma-titan/portrait.bmp|assets/portrait.bmp
+asset=mods/gamma-titan/small.bmp|assets/small.bmp
+asset=mods/gamma-titan/clap_wave.bmp|assets/clap_wave.bmp
+asset=mods/gamma-titan/boulder.bmp|assets/boulder.bmp
+asset=mods/gamma-titan/quake.bmp|assets/quake.bmp
+asset=mods/gamma-titan/clap.wav|assets/clap.wav
+asset=mods/gamma-titan/quake.wav|assets/quake.wav
+asset=mods/gamma-titan/snort.wav|assets/snort.wav
+asset=mods/gamma-titan/stone.wav|assets/stone.wav

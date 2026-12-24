@@ -38,6 +38,8 @@ function item.record(entry, data)
 end
 
 function item.create(record)
+    -- `max_hp`: a mod's fighter record may have more or less than the usual 500.
+    local full_hp = record.kind == constants.record_kinds.character and record.data and record.data.max_hp or points_full
     local new = {
         record = record, walk_phase = 0, dash_counter = 0, blink = 0,
         x_int = 0, y_int = 0, z_int = 0, draw_offset = 0,
@@ -47,7 +49,7 @@ function item.create(record)
         attack_press = 0, jump_press = 0, defend_press = 0, defend_lock = 0,
         right_press = 0, left_press = 0, up_press = 0, down_press = 0,
         sequences = {}, super_window = 0, timer_ec = 0,
-        follow = -1, hp = points_full, dark_hp = points_full, max_hp = points_full, mp = points_full, pic_offset = 0,
+        follow = -1, hp = full_hp, dark_hp = full_hp, max_hp = full_hp, mp = points_full, pic_offset = 0,
         drop_counter = 0, fall_damage = 0, transform = -1, twin = fusion_unmerged, armor = 0, battle_side = 0,
         hp_spent = 0, mp_spent = 0, owner = 99, team = team_independent,
         blocked_up = false, blocked_down = false, blocked_left = false, blocked_right = false,

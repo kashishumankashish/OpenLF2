@@ -1,0 +1,40 @@
+<bmp_begin>
+name: Oxbarrow_Effects
+file(0-3): mods/gamma-titan/clap_wave.bmp w: 79 h: 99 row: 1 col: 4
+file(4-7): mods/gamma-titan/quake.bmp w: 279 h: 69 row: 1 col: 4
+weapon_hit_sound: mods/gamma-titan/clap.wav
+weapon_drop_sound: mods/gamma-titan/clap.wav
+weapon_broken_sound: mods/gamma-titan/clap.wav
+<bmp_end>
+
+<frame> 0 clap_wave
+   pic: 0 state: 3005 wait: 1 next: 1 centerx: 39 centery: 56 dvx: 13
+<frame_end>
+<frame> 1 clap_wave
+   pic: 1 state: 3005 wait: 2 next: 2 centerx: 39 centery: 56 dvx: 13
+   itr: kind: 0 x: 24 y: 8 w: 48 h: 92 dvx: 13 dvy: -6 fall: 70 vrest: 30 bdefend: 60 injury: 45 zwidth: 40 itr_end:
+<frame_end>
+<frame> 2 clap_wave
+   pic: 2 state: 3005 wait: 2 next: 3 centerx: 39 centery: 56 dvx: 13
+   itr: kind: 0 x: 24 y: 8 w: 48 h: 92 dvx: 13 dvy: -6 fall: 70 vrest: 30 bdefend: 60 injury: 45 zwidth: 40 itr_end:
+<frame_end>
+<frame> 3 clap_wave
+   pic: 2 state: 3005 wait: 3 next: 4 centerx: 39 centery: 56 dvx: 13
+   itr: kind: 0 x: 24 y: 8 w: 48 h: 92 dvx: 13 dvy: -6 fall: 70 vrest: 30 bdefend: 60 injury: 45 zwidth: 40 itr_end:
+<frame_end>
+<frame> 4 clap_wave
+   pic: 3 state: 3005 wait: 2 next: 1000 centerx: 39 centery: 56 dvx: 13
+<frame_end>
+
+<frame> 20 quake
+   pic: 4 state: 3005 wait: 1 next: 21 centerx: 139 centery: 55
+<frame_end>
+<frame> 21 quake
+   pic: 5 state: 3005 wait: 3 next: 22 centerx: 139 centery: 55
+<frame_end>
+<frame> 22 quake
+   pic: 6 state: 3005 wait: 2 next: 23 centerx: 139 centery: 55
+<frame_end>
+<frame> 23 quake
+   pic: 7 state: 3005 wait: 2 next: 1000 centerx: 139 centery: 55
+<frame_end>

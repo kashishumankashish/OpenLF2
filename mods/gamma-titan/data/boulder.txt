@@ -1,0 +1,52 @@
+<bmp_begin>
+name: Oxbarrow_Boulder
+file(0-5): mods/gamma-titan/boulder.bmp w: 59 h: 59 row: 1 col: 6
+weapon_hit_sound: mods/gamma-titan/quake.wav
+weapon_drop_sound: mods/gamma-titan/quake.wav
+weapon_broken_sound: mods/gamma-titan/quake.wav
+<bmp_end>
+
+<frame> 0 boulder
+   pic: 0 state: 3000 wait: 2 next: 1 centerx: 29 centery: 50
+   itr: kind: 0 x: 6 y: 6 w: 48 h: 48 dvx: 12 dvy: -8 fall: 70 vrest: 30 bdefend: 60 injury: 85 zwidth: 20 itr_end:
+   bdy: kind: 0 x: 10 y: 10 w: 40 h: 40 bdy_end:
+<frame_end>
+<frame> 1 boulder
+   pic: 1 state: 3000 wait: 2 next: 2 centerx: 29 centery: 50
+   itr: kind: 0 x: 6 y: 6 w: 48 h: 48 dvx: 12 dvy: -8 fall: 70 vrest: 30 bdefend: 60 injury: 85 zwidth: 20 itr_end:
+   bdy: kind: 0 x: 10 y: 10 w: 40 h: 40 bdy_end:
+<frame_end>
+<frame> 2 boulder
+   pic: 2 state: 3000 wait: 2 next: 3 centerx: 29 centery: 50
+   itr: kind: 0 x: 6 y: 6 w: 48 h: 48 dvx: 12 dvy: -8 fall: 70 vrest: 30 bdefend: 60 injury: 85 zwidth: 20 itr_end:
+   bdy: kind: 0 x: 10 y: 10 w: 40 h: 40 bdy_end:
+<frame_end>
+<frame> 3 boulder
+   pic: 3 state: 3000 wait: 2 next: 1 centerx: 29 centery: 50
+   itr: kind: 0 x: 6 y: 6 w: 48 h: 48 dvx: 12 dvy: -8 fall: 70 vrest: 30 bdefend: 60 injury: 85 zwidth: 20 itr_end:
+   bdy: kind: 0 x: 10 y: 10 w: 40 h: 40 bdy_end:
+<frame_end>
+<frame> 10 rubble
+   pic: 4 state: 3001 wait: 2 next: 11 centerx: 29 centery: 50
+<frame_end>
+<frame> 11 rubble
+   pic: 5 state: 3001 wait: 3 next: 1000 centerx: 29 centery: 50
+<frame_end>
+<frame> 20 rubble
+   pic: 4 state: 3002 wait: 2 next: 21 centerx: 29 centery: 50
+<frame_end>
+<frame> 21 rubble
+   pic: 5 state: 3002 wait: 3 next: 1000 centerx: 29 centery: 50
+<frame_end>
+<frame> 30 rubble
+   pic: 4 state: 3003 wait: 2 next: 31 centerx: 29 centery: 50
+<frame_end>
+<frame> 31 rubble
+   pic: 5 state: 3003 wait: 3 next: 1000 centerx: 29 centery: 50
+<frame_end>
+<frame> 40 rubble
+   pic: 4 state: 3004 wait: 2 next: 41 centerx: 29 centery: 50
+<frame_end>
+<frame> 41 rubble
+   pic: 5 state: 3004 wait: 3 next: 1000 centerx: 29 centery: 50
+<frame_end>

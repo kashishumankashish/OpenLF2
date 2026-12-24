@@ -15,6 +15,8 @@ A strip is a PNG with one or more sprites on #00FF00, all facing right, side by 
 name says where it goes: "walk.png" fills the cells the layout calls "walk", "cell_40.png" or "cells_40-41.png" the
 cells with those numbers. When sprites touch, put their number in the name: "walk@4.png" is cut into 4 equal parts.
 A picture called "portrait.png" becomes the two portraits of a mod.
+
+Cells are 80 x 80 pixels unless the layout says otherwise ("cell": [100, 100]) or, without a mod, --cell does.
 """
 import argparse
 import json
@@ -29,8 +31,8 @@ try:
 except ImportError:
     sys.exit("pack_sprites.py needs Pillow and numpy:  python3 -m pip install Pillow numpy")
 
-CELL, PITCH = 79, 80      # the game reads 79 x 79 pixels and skips one between cells
-CENTER = 39               # where a fighter's feet are, counted from the left of the cell
+GRID = (80, 80)           # width and height of a cell; its last column and row stay empty, the game skips them
+HEIGHT = 52               # of the standing fighter
 DARKEST = 16              # pure black is transparent in the game, so nothing may be darker than this
 notes = []
 
@@ -169,25 +171,24 @@ def center_of(solid, anchor):
     return float((solid.sum(axis=0) * np.arange(solid.shape[1])).sum() / solid.sum())
 
 
-def into_cell(sprite, scale, anchor, lift, resample, name):
-    """One 79 x 79 RGB cell; pure black is transparent."""
-    room = min(CELL / sprite.shape[1], (CELL - lift) / sprite.shape[0])
+def into_cell(sprite, scale, anchor, lift, resample, name, cell_size, center):
+    """One RGB cell without its empty edge; pure black is transparent."""
+    across, down = cell_size
+    room = min(across / sprite.shape[1], (down - lift) / sprite.shape[0])
     if scale > room:
         note(f"{name}: {round(sprite.shape[1] * scale)} x {round(sprite.shape[0] * scale)} is too big for a cell; "
              f"made {100 - round(room / scale * 100)}% smaller")
         scale = room
     small = trim(resized(sprite, scale, resample))
-    cell = np.zeros((CELL, CELL, 3), np.uint8)
+    cell = np.zeros((down, across, 3), np.uint8)
     if small is None:
         note(f"{name}: nothing is left of it at this size")
         return cell
-    small = small[:CELL, :CELL]
+    small = small[:down, :across]
     solid = small[..., 3] >= 0.5                      # the game has no half-transparent pixels
     height, width = solid.shape
-    left = round(CENTER - center_of(solid, anchor))
-    if left < 0 or left + width > CELL:
-        left = min(max(left, 0), CELL - width)
-    top = max(0, CELL - lift - height)
+    left = min(max(round(center - center_of(solid, anchor)), 0), across - width)
+    top = max(0, down - lift - height)
     color = np.round(small[..., :3] * 255).astype(np.uint8)
     color[color.max(axis=2) < DARKEST] = DARKEST
     cell[top:top + height, left:left + width][solid] = color[solid]
@@ -243,14 +244,14 @@ def place_by_layout(strips, layout, total):
 
 # ---- Output ----------------------------------------------------------------------------------------------------
 
-def numbered(sheet, columns, rows):
+def numbered(sheet, columns, rows, grid=GRID):
     """The sheet with its cell borders and numbers, only for people."""
     picture = Image.new("RGB", sheet.size, (74, 84, 74))
     picture.paste(sheet, (0, 0), Image.fromarray((np.asarray(sheet).any(axis=2) * 255).astype(np.uint8)))
     draw = ImageDraw.Draw(picture)
     for index in range(columns * rows):
-        left, top = index % columns * PITCH, index // columns * PITCH
-        draw.rectangle([left, top, left + CELL, top + CELL], outline=(120, 132, 120))
+        left, top = index % columns * grid[0], index // columns * grid[1]
+        draw.rectangle([left, top, left + grid[0] - 1, top + grid[1] - 1], outline=(120, 132, 120))
         draw.text((left + 3, top + 1), str(index), fill=(255, 255, 255))
     return picture
 
@@ -266,6 +267,14 @@ def portraits(pixels, folder):
         Image.fromarray(np.round(np.clip(np.dstack(planes), 0, 1) * 255).astype(np.uint8), "RGB").save(folder / name)
 
 
+def cell_size(text):
+    match = re.fullmatch(r"(\d+)(?:x(\d+))?", text.lower())
+    size = match and (int(match[1]), int(match[2] or match[1]))
+    if not size or not all(16 <= side <= 800 for side in size):
+        raise argparse.ArgumentTypeError("write it like 100 or 120x100, from 16 to 800")
+    return size
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                      epilog="How to name the strips: see the top of this file.")
@@ -274,7 +283,10 @@ def main():
     where.add_argument("--mod", type=Path, help="mod folder: writes its assets/fighter.bmp, portraits and grid")
     where.add_argument("--out", type=Path, help="folder for the sheet and its cell map")
     parser.add_argument("--layout", type=Path, help="which name fills which cells (default: the mod's own)")
-    parser.add_argument("--height", type=int, default=52, help="height of the standing fighter in pixels (default 52)")
+    parser.add_argument("--cell", type=cell_size, metavar="SIZE",
+                        help="cell size such as 100 or 120x100, with its empty edge (default: the layout's, or 80)")
+    parser.add_argument("--height", type=int,
+                        help=f"height of the standing fighter in pixels (default: the layout's, or {HEIGHT})")
     parser.add_argument("--reference", default="idle", help="the strip that shows him standing (default idle)")
     parser.add_argument("--scale", action="append", default=[], metavar="NAME=FACTOR",
                         help="extra size for one strip that was drawn smaller or larger, such as run=1.15")
@@ -321,10 +333,15 @@ def main():
     if not strips and portrait is None:
         sys.exit(f"no usable PNG strips in {args.strips}")
 
+    layout, grid = {}, args.cell or GRID
     layout_path = args.layout or (args.mod / "sprites_layout.json" if args.mod else None)
     if layout_path:
         layout = json.loads(layout_path.read_text(encoding="utf-8"))
         columns, rows = layout["columns"], layout["rows"]
+        grid = tuple(layout.get("cell", GRID))
+        if args.cell and args.cell != grid:
+            sys.exit(f"--cell: {layout_path} says {grid[0]} x {grid[1]}. The mod's data files depend on it, so change "
+                     f"\"cell\" there and w:, h:, centerx: and centery: in the data file, then run this without --cell")
         placed = place_by_layout(strips, layout, columns * rows)
     else:
         columns, placed = args.columns, {}
@@ -332,6 +349,12 @@ def main():
             for index, sprite in enumerate(strip["sprites"]):
                 placed[len(placed)] = {"sprite": sprite, "strip": strip, "group": {"name": strip["name"]}, "index": index}
         rows = max(1, -(-len(placed) // columns))
+
+    if columns * grid[0] > 8192 or rows * grid[1] > 8192:
+        sys.exit(f"the sheet would be {columns * grid[0]} x {rows * grid[1]} pixels; the game reads at most 8192 x 8192")
+    size = (grid[0] - 1, grid[1] - 1)
+    center = layout.get("center", size[0] // 2)
+    height = args.height or layout.get("height", HEIGHT)
 
     # One scale for everything, so that crouching stays lower than standing.
     scale = 1
@@ -341,10 +364,10 @@ def main():
             standing = strips
             note(f"no {args.reference}.png to measure him by: used the middle height of all sprites. "
                  f"--reference NAME picks another strip")
-        scale = args.height / statistics.median(p.shape[0] for s in standing for p in s["sprites"])
-        print(f"scale {scale:.4f}: standing height {args.height} pixels")
+        scale = height / statistics.median(p.shape[0] for s in standing for p in s["sprites"])
+        print(f"scale {scale:.4f}: standing height {height} pixels in cells of {grid[0]} x {grid[1]}")
 
-    sheet = np.zeros((rows * PITCH, columns * PITCH, 3), np.uint8)
+    sheet = np.zeros((rows * grid[1], columns * grid[0], 3), np.uint8)
     kept = []
     present = args.mod and args.mod / "assets/fighter.bmp"
     if present and present.is_file():
@@ -352,26 +375,26 @@ def main():
         if old.shape == sheet.shape:
             sheet[:] = old
             kept = [c for c in range(columns * rows) if c not in placed
-                    and old[c // columns * PITCH:][:CELL, c % columns * PITCH:][:, :CELL].any()]
+                    and old[c // columns * grid[1]:, c % columns * grid[0]:][:size[1], :size[0]].any()]
         else:
             note(f"{present} has another size than the layout, so its cells were not kept")
     cells = {}
     for cell, item in sorted(placed.items()):
         group, strip = item["group"], item["strip"]
         anchor = args.anchor or group.get("anchor", "feet")
-        top, left = cell // columns * PITCH, cell % columns * PITCH
-        sheet[top:top + PITCH, left:left + PITCH] = 0
-        sheet[top:top + CELL, left:left + CELL] = into_cell(
+        top, left = cell // columns * grid[1], cell % columns * grid[0]
+        sheet[top:top + grid[1], left:left + grid[0]] = 0
+        sheet[top:top + size[1], left:left + size[0]] = into_cell(
             item["sprite"], scale * factors.get(strip["name"], 1), anchor, group.get("lift", 0), args.resample,
-            f"{strip['file']} for cell {cell}")
+            f"{strip['file']} for cell {cell}", size, center)
         cells[str(cell)] = {"name": group["name"], "strip": strip["file"], "x": left, "y": top, "anchor": anchor}
     for name in factors:
         if name not in {strip["name"] for strip in strips}:
             note(f"--scale {name}: there is no such strip")
 
     picture = Image.fromarray(sheet, "RGB")
-    result = {"cell": [CELL, CELL], "pitch": PITCH, "columns": columns, "rows": rows, "center": [CENTER, CELL],
-              "height": args.height, "cells": cells, "kept": kept}
+    result = {"cell": size, "pitch": grid, "columns": columns, "rows": rows, "center": [center, size[1]],
+              "height": height, "cells": cells, "kept": kept}
     if args.mod:
         folder, sheet_path = args.mod, args.mod / "assets/fighter.bmp"
         grid_path, map_path = folder / "SPRITES_GRID.png", folder / "SPRITES_MAP.json"
@@ -385,12 +408,13 @@ def main():
         portraits(portrait, folder / "assets" if args.mod else folder)
     if strips:
         picture.save(sheet_path)
-        numbered(picture, columns, rows).save(grid_path)
+        numbered(picture, columns, rows, grid).save(grid_path)
         map_path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
         print(f"wrote {sheet_path} ({sheet.shape[1]} x {sheet.shape[0]}), {grid_path.name}, {map_path.name}: "
               f"{len(cells)} cells packed, {len(kept)} kept")
         if not args.mod:
-            print(f"in the data file: file(0-{columns * rows - 1}): ... w: {CELL} h: {CELL} row: {columns} col: {rows}")
+            print(f"in the data file: file(0-{columns * rows - 1}): ... w: {size[0]} h: {size[1]} row: {columns} "
+                  f"col: {rows}, and centerx: {center} centery: {size[1]} in every frame")
     if notes:
         print(f"{len(notes)} notes above")
 
