@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Hellfire Rider, a teal kitchen stove on legs. Slow to anger, impossible to cool down; his string of hot sausages reaches
--- further than most fists.
+-- Hellfire Rider, a burning skull in a black jacket. Slow to anger, impossible to cool down; his burning chain reaches
+-- further than most fists. tools/multiverse-pack/hellfire_effects.py draws what his moves show.
 local grease = {file = "fx-grease", w = 79, h = 39, rows = 4}
 return {
     name = "Hellfire Rider",

@@ -113,15 +113,15 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Stretch Axe | Defend, up, Attack | 40 | The leg shoots up, then slams down in front of him |
 | Giant Fist | Defend, Jump, Attack | 200 | A slow, huge punch that breaks every guard and clears the lane |
 
-**Hellfire Rider** (`hellfire-rider`), a teal kitchen stove in a cook's hat. 640 HP, heavy hits with a long reach.
+**Hellfire Rider** (`hellfire-rider`), a burning skull in a black jacket with a chain. 640 HP, heavy hits with a long reach.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
-| Sausage Lash | Defend, forward, Attack | 40 | A string of hot sausages halfway across the screen; pulls whoever it hits a little closer |
-| Flaming Trolley | Defend, forward, Jump | 60 | Rides a burning serving trolley down the lane, knocks everyone over and leaves fires behind for 2 seconds |
+| Sausage Lash | Defend, forward, Attack | 40 | A burning chain halfway across the screen; pulls whoever it hits a little closer |
+| Flaming Trolley | Defend, forward, Jump | 60 | Rides a wave of fire down the lane, knocks everyone over and leaves fires behind for 2 seconds |
 | Grease Fire | Defend, down, Attack | 65 | A line of flames on the ground for 4.5 seconds |
-| Lasso Special | Defend, up, Attack | 50 | Swings the sausages overhead: many hits, also in the air, and the last one launches |
-| Pressure Cooker | Defend, Jump, Attack | 190 | Up close: claps a pot over the nearest enemy, who cannot move until it bursts. No guard stops it |
+| Lasso Special | Defend, up, Attack | 50 | Swings the burning chain overhead: many hits, also in the air, and the last one launches |
+| Pressure Cooker | Defend, Jump, Attack | 190 | Up close: winds burning chains around the nearest enemy, who cannot move until they burst. No guard stops it |
 
 **Feral Claws** (`feral-claws`), a mole in overalls with a garden rake for each hand. The quickest attacks of the pack, and red health heals faster than anyone's.
 

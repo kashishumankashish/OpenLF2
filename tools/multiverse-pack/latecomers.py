@@ -11,6 +11,7 @@ import math
 import numpy as np
 
 import full_poses
+import hellfire_effects
 from make_placeholders import INK, body, hands, legs, pack, point, turned, with_angles, write_strips
 from newcomers import SILVER, STEEL, WHITE, Cell, along, curve, save
 
@@ -305,90 +306,7 @@ def star(cell, x, y, outer, inner, points, color, turn=0.0):
 
 
 def effects():
-    # Hellfire Rider: everything of his is food or kitchen, and too hot
-    teal, cream, iron, link = (38, 156, 150), (252, 240, 214), (62, 60, 74), (190, 74, 60)
-    fire = ((226, 72, 36), (250, 146, 46), (255, 226, 120))
-    pictures = []
-    for third in (1, 2, 3):                                                          # sausages on a string
-        cell, end = Cell(379, 45), 376 * third / 3
-        spots = [(x, 24 + math.sin(x * 0.035 + third) * 7) for x in range(10, int(end) - 8, 19)]
-        for number, (x, y) in enumerate(spots):
-            if number % 2 == third % 2:
-                flame(cell, x, y - 2, 17, 13, fire, 4)
-        cell.line(spots, 2, cream)
-        for x, y in spots:
-            cell.line([(x - 6, y - 1), (x + 6, y + 1)], 9, link)
-            cell.line([(x - 5, y - 3), (x + 2, y - 2)], 1.8, (246, 150, 116))
-        flame(cell, end - 10, 38, 32, 18, fire, 3)
-        pictures.append(cell.finished(0.9))
-    save("fx-links", pictures)
-    pictures = []
-    for phase in range(3):                                                           # a serving trolley on fire
-        cell = Cell(119, 79)
-        for lick in range(5):
-            flame(cell, 14 + lick * 15, 40, 22 + (lick * 7 + phase * 9) % 18, 18, fire, -9)
-        cell.poly([(12, 38), (100, 38), (97, 45), (15, 45)], teal)
-        cell.poly([(18, 58), (96, 58), (94, 64), (20, 64)], teal)
-        for x in (18, 94):
-            cell.line([(x, 42), (x, 66)], 3, SILVER)
-        cell.line([(16, 40), (4, 24)], 3, SILVER)
-        cell.oval(62, 38, 19, 13, SILVER); cell.poly([(42, 38), (82, 38), (82, 52), (42, 52)], (38, 156, 150))
-        cell.oval(62, 24, 3, 3, cream)
-        for x in (24, 90):
-            cell.oval(x, 70, 7, 7, iron)
-            turn = phase * 0.7
-            for spoke in range(3):
-                a = turn + spoke * 1.047
-                cell.line([(x - math.cos(a) * 5, 70 - math.sin(a) * 5), (x + math.cos(a) * 5, 70 + math.sin(a) * 5)], 1.2, SILVER)
-        pictures.append(cell.finished(1))
-    save("fx-trolley", pictures)
-    for name, width, height, count in (("fx-grease", 79, 39, 5), ("fx-burner", 219, 45, 13)):
-        pictures = []
-        for phase in range(4):
-            cell, size = Cell(width, height), 0.4 if phase == 3 else 1
-            cell.oval(width / 2, height - 6, width * 0.46, 5, (120, 60, 40))
-            for lick in range(count):
-                x = 10 + lick * (width - 20) / (count - 1)
-                flame(cell, x, height - 4, (height * 0.6 + (lick * 11 + phase * 7) % (height * 0.3)) * size, 17, fire, math.sin(phase * 2 + lick) * 5)
-            pictures.append(cell.finished(0.8))
-        save(name, pictures)
-    pictures = []
-    for phase in range(4):                                                           # the string swung overhead
-        cell = Cell(159, 99)
-        for part in range(14):
-            angle = phase * 0.45 + part * math.tau / 14
-            x, y = 79 + math.cos(angle) * 66, 36 + math.sin(angle) * 20
-            if part % 2:
-                flame(cell, x, y, 24, 14, fire, -math.sin(angle) * 8)
-            cell.line([(x - math.sin(angle) * 6, y + math.cos(angle) * 2.4), (x + math.sin(angle) * 6, y - math.cos(angle) * 2.4)], 8.4, link)
-        cell.line([(79, 88), (79 + math.cos(phase * 0.45) * 60, 38 + math.sin(phase * 0.45) * 18)], 2, cream)
-        pictures.append(cell.finished(0.9))
-    save("fx-lasso", pictures)
-    pictures = []
-    for phase in range(3):                                                           # a pot clapped over someone, boiling
-        cell = Cell(79, 99)
-        for puff in range(4):
-            cell.oval(18 + puff * 14, 16 - (puff * 5 + phase * 4) % 9 + 4, 6, 5, (236, 240, 244))
-        cell.line([(12, 30), (12, 90)], 4, teal); cell.line([(66, 30), (66, 90)], 4, teal)
-        cell.line([(8, 28 + phase % 2), (70, 28 - phase % 2)], 7, SILVER)
-        cell.oval(39, 21 + phase % 2, 5, 4, iron)
-        cell.line([(12, 92), (66, 92)], 7, SILVER)
-        for lick in range(4):
-            flame(cell, 16 + lick * 15, 97, 14 + (lick + phase) % 3 * 4, 12, fire)
-        pictures.append(cell.finished(0.9))
-    save("fx-pot", pictures)
-    pictures = []
-    for phase in range(4):
-        cell, far = Cell(139, 119), (30, 50, 56, 50)[phase]
-        if phase < 3:
-            star(cell, 69, 70, far, far * 0.6, 11, fire[0], phase)
-            star(cell, 69, 70, far * 0.72, far * 0.42, 11, fire[1], phase + 0.2)
-            cell.oval(69, 70, far * (0.4 - phase * 0.1), far * (0.4 - phase * 0.1), fire[2])
-        for lid in range(5):
-            angle = lid * 1.257 + phase * 0.2
-            cell.oval(69 + math.cos(angle) * far, 66 + math.sin(angle) * far * 0.8, 6 - phase, 5 - phase, cream if lid % 2 else (236, 240, 244))
-        pictures.append(cell.finished(0.8))
-    save("fx-boilover", pictures)
+    hellfire_effects.effects()
 
     # Feral Claws: copper furrows and thrown earth
     copper, shine, mint, soil, soil_dark = (240, 150, 88), (255, 224, 180), (136, 222, 182), (140, 98, 70), (98, 66, 52)
