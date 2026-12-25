@@ -315,6 +315,24 @@ local function draw_status(context, state)
     end
 end
 
+-- In the widescreen layout the blue of the status bar goes on to the screen's edges: two rows as high as pe/frame, with its
+-- light upper and dark lower edge. Four frames are 792 pixels wide.
+local function extend_status(context, window)
+    local right = 4 * 198
+    for _, side in ipairs({{window.left, 0 - window.left}, {right, window.right - right}}) do
+        local x, width = side[1], side[2]
+        if width > 0 then
+            context.clip(x, 0, width, 108)
+            for y = 0, 54, 54 do
+                context.fill(x, y, width, 54, 0x32, 0x4d, 0x9a)
+                context.fill(x, y, width, 2, 0x47, 0x62, 0xa9)
+                context.fill(x, y + 52, width, 2, 0x26, 0x3f, 0x82)
+            end
+        end
+    end
+    context.clip()
+end
+
 local function draw_scoreboard(context, current)
     local counter = current.round_counter
     if counter < 101 or counter >= constants.round_counters.finished then return end
@@ -510,6 +528,7 @@ function screen.draw(state, context, window_bounds)
             end
         end
     end
+    if wide then extend_status(context, window_bounds) end
     draw_status(context, current)
     if view.paused then
         context.image("pe/pause", 360, 288, true)

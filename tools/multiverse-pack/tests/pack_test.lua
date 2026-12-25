@@ -821,5 +821,44 @@ test("Random in the battle and championship menus gives pack fighters too", func
     end)
 end)
 
+test("on a wide screen a fight and its status bar reach both edges", function()
+    local screen = need("base/ui/match_screen")
+    local state = begin("wand-duelist", {200})
+    step(state)
+    local reach = {}
+    local context = setmetatable({}, {__index = function() return function() end end})
+    context.fill = function(x, y, width, height)
+        if y < 108 and width > 0 then
+            assert(height <= 54 and y + height <= 108, "it covers the battlefield")
+            reach[x] = math.max(reach[x] or 0, x + width)
+        end
+    end
+    local function area(name) context[name] = function(...) reach[name] = {...} end end
+    area("render_area")
+    local shown = {match = state, view = {camera = 0, items = {}, stage = {}, shake = 0}}
+    screen.draw(shown, context, {left = -198, top = 0, right = 993, bottom = 550})
+    assert(reach[-198] == 0 and reach[792] == 993, "the blue stops early")
+    assert(reach.render_area[1] == -198 and reach.render_area[3] == 1191)
+    reach = {}
+    screen.draw(shown, context, {left = 0, top = 0, right = 794, bottom = 550})
+    assert(next(reach) == nil, "the classic picture changed")
+end)
+
+test("the wide layout is the default, and an old config's classic is not a choice", function()
+    local options = need("base/game/options")
+    local read = harness.engine.read_settings
+    local function loaded(saved)
+        harness.engine.read_settings = function() return {options = saved} end
+        local values = options.load()
+        harness.engine.read_settings = read
+        return values
+    end
+    assert(loaded(nil).battlefield_layout == "expand")
+    assert(loaded({battlefield_layout = "classic"}).battlefield_layout == "expand")
+    local chosen = loaded({battlefield_layout = "expand"})
+    chosen.battlefield_layout = "classic"
+    assert(loaded(chosen).battlefield_layout == "classic", "a choice made now is kept")
+end)
+
 print(passed .. " passed, " .. failed .. " failed")
 if failed > 0 then os.exit(1) end

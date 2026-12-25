@@ -54,7 +54,10 @@ local gamepad_defaults = {
     dj = {right = 72, bottom = 165, radius = 26},
     daj = {right = 72, bottom = 80, radius = 26},
 }
-local defaults = {battlefield_layout = "classic", gamepad = gamepad_defaults, unlock_characters = false, upscaling_filter = "linear", fullscreen = false, digipad = true, show_fps = false,
+-- Before version 2 the default was "classic", and it was written into every config.json. So a "classic" without this number is
+-- not somebody's choice.
+local layout_version = 2
+local defaults = {battlefield_layout = "expand", gamepad = gamepad_defaults, unlock_characters = false, upscaling_filter = "linear", fullscreen = false, digipad = true, show_fps = false,
     smooth_motion = false, rumble = false, show_gamepad = false, language = "default", font_antialiasing = true,
     character_shading = false, projected_shadows = false,
     light_azimuth = -50, light_elevation = 70, shadow_blur = 2, shadow_opacity = 0.275}
@@ -85,7 +88,8 @@ local function angle(value, default, low, high)
     return math.max(low, math.min(high, value))
 end
 local function copy(values)
-    return {battlefield_layout = values.battlefield_layout == "expand" and "expand" or defaults.battlefield_layout,
+    return {battlefield_layout = values.battlefield_layout == "classic" and "classic" or defaults.battlefield_layout,
+        layout_version = layout_version,
         gamepad = copy_gamepad(values.gamepad),unlock_characters = values.unlock_characters,
         upscaling_filter = valid_filter(values.upscaling_filter) and values.upscaling_filter or defaults.upscaling_filter,
         fullscreen = values.fullscreen, digipad = values.digipad, show_fps = values.show_fps, smooth_motion = values.smooth_motion == true, rumble = values.rumble,
@@ -143,7 +147,8 @@ function options.load()
         values.language = saved.language
     end
     if type(saved) == "table" then values.gamepad = copy_gamepad(saved.gamepad) end
-    if type(saved) == "table" and (saved.battlefield_layout == "classic" or saved.battlefield_layout == "expand") then
+    if type(saved) == "table" and (saved.battlefield_layout == "classic" and saved.layout_version == layout_version
+            or saved.battlefield_layout == "expand") then
         values.battlefield_layout = saved.battlefield_layout
     end
     current = values
