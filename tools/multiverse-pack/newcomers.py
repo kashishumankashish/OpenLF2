@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Jack in the Box, Heisenberg, Light and Luffy, and of what they, Rick Sanchez, Batman and Ash Ketchum
+"""Placeholder art of Jack in the Box, Heisenberg, Light and Luffy, and of what they, Rick Sanchez and Batman
 throw, call and open. Used by make_placeholders.py. All of it is original."""
 import math
 
@@ -539,120 +539,6 @@ def effects():
         pictures.append(cell.finished(0))
     save("fx-blot", pictures)
 
-    # Ash Ketchum
-    red, cream = (222, 50, 48), (250, 244, 232)
-    pictures = []
-    for quarter in range(4):
-        cell = Cell(25, 25)
-        cell.oval(12.5, 12.5, 6, 10.6, cream)
-        for stripe in range(-2, 3):                                                  # slanting stripes, like a sweet
-            for step in range(60):
-                x = 6 + step * 0.22
-                y = 12.5 + stripe * 7 + (x - 12.5) * 0.8
-                if ((x - 12.5) / 5.4) ** 2 + ((y - 12.5) / 10) ** 2 < 1:
-                    cell.oval(x, y, 0.9, 1.7, red)
-        cell.oval(10.6, 7, 1.2, 2, WHITE)
-        pictures.append(cell.turned(quarter * 45).finished(0.9).crop((4, 0, 21, 25)))
-    save("fx-capsule", pictures)
-    yellow, gold = (255, 224, 60), (222, 160, 30)
-    pictures = []
-    for phase in range(4):                                                           # an electric eel
-        cell = Cell(99, 49)
-        spine = [(8 + step * 3, 27 + math.sin(step * 0.42 + phase * math.pi / 2) * 8 * (1 - step / 34)) for step in range(24)]
-        cell.line(spine[::-1], 15, yellow, 3)
-        for step in (4, 9, 14):
-            x, y = spine[step]
-            cell.line([(x, y - 5), (x + 2, y + 5)], 2.6, gold)
-        cell.poly([(spine[17][0] - 9, spine[17][1] - 6), (spine[17][0] - 2, spine[17][1] - 17), (spine[17][0] + 5, spine[17][1] - 7)], gold)
-        x, y = spine[-1]
-        cell.oval(x + 4, y, 10.5, 9, yellow)
-        cell.oval(x + 8, y - 2.4, 3, 3.2, INK); cell.oval(x + 9, y - 3.4, 1, 1.1, WHITE)
-        for spark in range(4):
-            sx, sy = 12 + (spark * 23 + phase * 9) % 70, 8 + (spark * 17 + phase * 7) % 34
-            cell.line([(sx, sy - 5), (sx + 4, sy - 1), (sx, sy + 1), (sx + 4, sy + 6)], 1.5, (255, 252, 214))
-        pictures.append(cell.finished())
-    save("fx-eel", pictures)
-    pictures = []
-    for phase in range(4):                                                           # a snail-shell spinning on its side
-        cell = Cell(59, 45)
-        cell.oval(29.5, 25, 26, 17, (34, 96, 190))
-        cell.oval(29.5, 22, 23, 13.6, (72, 160, 246))
-        spiral = [(29.5 + math.cos(phase * math.pi / 2 + step * 0.34) * (20 - step * 0.58), 21.6 + math.sin(phase * math.pi / 2 + step * 0.34) * (11.6 - step * 0.34)) for step in range(33)]
-        cell.line(spiral, 3.4, (206, 238, 255), 1.6)
-        for side in (-1, 1):
-            cell.line([(29.5 + side * 24, 34), (29.5 + side * 28, 40)], 3, WHITE, 1)
-        pictures.append(cell.finished())
-    save("fx-shell", pictures)
-    orange, rust, flame = (246, 140, 50), (190, 84, 34), (255, 206, 72)
-    pictures = []
-    for phase in range(4):                                                           # a long-necked dragon with moth wings
-        cell, flap = Cell(219, 109), math.sin(phase * math.pi / 2)
-        for part, color in ((1, (226, 60, 36)), (0.74, orange), (0.46, flame), (0.2, WHITE)):
-            rng, top, low = np.random.default_rng(phase + 3), [], []
-            for x in range(0, 101, 5):
-                wide = (3 + x * 0.27) * part * (1 + rng.uniform(-0.16, 0.16))
-                top.append((116 + x * (0.6 + 0.4 * part), 58 + x * 0.16 - wide)); low.append((116 + x * (0.6 + 0.4 * part), 58 + x * 0.16 + wide))
-            cell.poly(top + low[::-1], color)
-        cell.line(curve([(52, 72), (26, 80), (10, 66), (4, 72)]), 9, rust, 2)
-        for wing, color in ((-10, rust), (0, (255, 178, 92))):
-            tip = 14 - flap * 12
-            cell.poly([(58 + wing, 58), (34 + wing, tip), (60 + wing, tip - 6), (78 + wing, 24), (74 + wing, 58)], color)
-            cell.oval(54 + wing, tip + 16, 6, 6, (120, 60, 50)); cell.oval(54 + wing, tip + 16, 3, 3, flame)
-        cell.oval(62, 70, 21, 14, orange); cell.oval(66, 75, 14, 8, (255, 220, 160))
-        cell.line(curve([(76, 64), (88, 46), (92, 40), (102, 46)]), 12, orange, 10)
-        cell.oval(103, 48, 11, 8.6, orange); cell.oval(112, 53, 7, 5, orange)
-        cell.line([(98, 41), (90, 30)], 3, (255, 236, 190), 1); cell.line([(103, 40), (98, 28)], 3, (255, 236, 190), 1)
-        cell.oval(105, 46, 2.4, 2.6, INK)
-        for foot in (54, 70):
-            cell.line([(foot, 80), (foot - 4, 90)], 5, rust, 3)
-        pictures.append(cell.finished())
-    save("fx-dragon", pictures)
-    leaf, stem, pale = (98, 186, 74), (48, 122, 56), (196, 236, 130)
-    pictures = []
-    for phase, tall in enumerate((26, 88, 142, 140, 60)):                            # pea vines out of the ground
-        cell = Cell(89, 149)
-        for vine, (start, bend) in enumerate(((30, 1), (46, -1), (60, 1))):
-            height = tall * (1 - vine % 2 * 0.12)
-            line = [(start + math.sin(step * 0.55 + vine * 2 + phase * 0.6) * (5 + step * 0.35) * bend, 146 - height * step / 20) for step in range(21)]
-            cell.line(line, 8, stem, 3)
-            for step in range(3, 20, 4):
-                x, y = line[step]
-                side = 1 if (step + vine) % 8 < 4 else -1
-                cell.oval(x + side * 7, y, 6.4, 3.6, leaf)
-                cell.line([(x + side * 2, y), (x + side * 11, y)], 1, pale)
-            x, y = line[-1]
-            curl = [(x + math.cos(step * 0.5) * (7 - step * 0.5) * bend, y - 4 + math.sin(step * 0.5) * (7 - step * 0.5)) for step in range(12)]
-            cell.line([line[-1]] + curl, 3, leaf, 1.4)
-        for clod in range(6):
-            cell.oval(18 + clod * 11, 145, 6, 3.6, (128, 88, 62))
-        pictures.append(cell.finished(0.9))
-    save("fx-vines", pictures)
-    pictures = []
-    for lying in (0, 1):                                                             # a walrus fast asleep in a nightcap
-        cell, squash = Cell(179, 119), lying * 9
-        hide, hide_dark, fold = (118, 134, 160), (84, 98, 124), (164, 180, 200)
-        cell.line([(24, 96 + squash * 0.6), (8, 84), (4, 96)], 13, hide_dark, 7)
-        cell.oval(82, 72 + squash, 70, 44 - squash, hide)
-        cell.oval(90, 90 + squash * 0.6, 54, 22, fold)
-        cell.oval(134, 58 + squash, 32, 30, hide)
-        cell.oval(150, 68 + squash, 14, 11, fold); cell.oval(130, 70 + squash, 13, 11, fold)
-        for tusk in (136, 146):
-            cell.line([(tusk, 76 + squash), (tusk + 1, 97 + squash)], 6, (250, 244, 226), 2)
-        cell.oval(141, 61 + squash, 6, 4, INK)
-        for eye in (128, 152):
-            cell.line(curve([(eye - 5, 51 + squash), (eye, 54 + squash), (eye + 5, 51 + squash)]), 2, INK)
-        for spot in range(5):
-            cell.oval(146 + spot * 3.4, 69 + (spot % 2) * 4 + squash, 0.9, 0.9, INK)
-        cell.poly([(108, 38 + squash), (160, 36 + squash), (148, 16 + squash), (120, 10 + squash), (92, 22 + squash)], (232, 84, 96))
-        for stripe in (114, 130, 146):
-            cell.line([(stripe, 36 + squash), (stripe - 6, 18 + squash)], 4, (250, 232, 226))
-        cell.line([(108, 39 + squash), (160, 37 + squash)], 6, (250, 232, 226))
-        cell.oval(88, 24 + squash, 7, 7, (250, 232, 226))
-        cell.line([(74, 106), (100, 112)], 13, hide_dark, 9)
-        cell.line([(112, 104), (134, 112)], 12, hide_dark, 8)
-        pictures.append(cell.finished(1.2))
-    save("fx-walrus", pictures)
-
     # Batman
     amber, lamp = (255, 212, 64), (255, 244, 176)
     dark, rim, shine = (58, 65, 82), (124, 134, 158), (112, 122, 146)            # dark steel, its edge light enough for dark places
@@ -773,5 +659,6 @@ def effects():
 
 
 # Rick Sanchez, Batman and Ash Ketchum are not here: they have art of their own, which a stand-in must not replace.
+# What Ash Ketchum calls is not drawn above for the same reason.
 FIGHTERS = {"jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
             "rubber-pirate": rubber_pirate}

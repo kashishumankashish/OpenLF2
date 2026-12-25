@@ -83,15 +83,15 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Repel Aura | Defend, up, Attack | 40 | A wave of ink that throws everyone close away |
 | Channeled Judgment | Defend, Jump, Attack | 200 | Writes for 2.5 seconds; any hit stops him. Then the nearest enemy clutches his chest and takes 180 damage that no guard stops. Below 35 percent health it is the end |
 
-**Ash Ketchum** (`monster-trainer`), in a red and white cap, a blue vest and green gloves. Quick, and every special is a creature out of a capsule.
+**Ash Ketchum** (`monster-trainer`), in a red and white cap, a blue vest and green gloves. Quick, and every special comes out of a red and white ball he throws.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
-| Volt Dash | Defend, forward, Attack | 30 | A yellow eel shoots down the lane and stuns |
-| Shell Spin | Defend, forward, Jump | 45 | A blue shell skims the ground, hits several times and knocks down |
-| Flame Breath | Defend, down, Attack | 65 | An orange dragon flies ahead and breathes fire |
-| Vine Whip | Defend, up, Attack | 40 | Green vines shoot up and launch whoever is above them |
-| Giant Sky Drop | Defend, Jump, Attack | 160 | A sleeping walrus falls on the nearest enemy and everyone around him |
+| Volt Dash | Defend, forward, Attack | 30 | A yellow, spark-throwing runner with a zigzag tail dashes down the lane and stuns |
+| Shell Spin | Defend, forward, Jump | 45 | A spinning blue shell skims the ground, hits several times and knocks down |
+| Flame Breath | Defend, down, Attack | 65 | An orange dragon with a flame on its tail flies ahead and breathes fire |
+| Vine Whip | Defend, up, Attack | 40 | A sprout shoots up into tall green vines that launch whoever is above them, and sinks back |
+| Giant Sky Drop | Defend, Jump, Attack | 160 | A huge blue sleeper in a red winter hat falls on the nearest enemy and everyone around him |
 
 **Batman** (`shadow-vigilante`), in a dark cape and cowl, with a grapple gun. Fast, crisp punches and the best guard of the pack.
 
@@ -258,7 +258,7 @@ Each file in `lib/` starts with a list of all its settings.
 | `blast` | Hits everyone around once | `damage`, `push`, `width`, `sprite` |
 | `strikes` | A blast on each of the nearest enemies | `limit`, `range`, and those of `blast` |
 | `buff` | Faster attacks and a hurting aura for a while | `seconds`, `haste`, `damage` |
-| `assist` | Something comes for one attack: runs, rolls or stands, once or several hits | `sprite`, `speed`, `seconds`, `box`, `once`, `grind`, `toss` |
+| `assist` | Something comes for one attack: runs, rolls or stands, once or several hits | `sprite`, `beats`, `speed`, `seconds`, `box`, `once`, `grind`, `toss` |
 | `drop` | Something heavy falls on the nearest enemy | `sprite`, `height`, `gate`, `shock`, `toss` |
 | `channel` | Stands still, can be interrupted, then marks the nearest enemy for a delayed blow | `seconds`, `damage`, `finish_below`, `delay` |
 | `swing` | One attack in steps with a picture that goes with him | `sprite`, `steps`, `behind` |

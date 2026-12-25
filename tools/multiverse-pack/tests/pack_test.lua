@@ -521,6 +521,25 @@ test("Ash Ketchum's specials show their own cells, and his capsules leave his ha
     for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
 end)
 
+test("Ash Ketchum's vines hurt while they are tall, and every picture of what he calls is seen", function()
+    for keys, pictures in pairs({Fa = 4, Fj = 4, Da = 4, Ua = 5, ja = 2}) do
+        local seen, count, hurt = {}, 0, nil
+        special("monster-trainer", keys, {75}, 90, function(_, state, _, enemy)
+            for index = 0, 399 do
+                local value = state.items[index]
+                local entry = value and catalog.objects().by_id[value.record.id]
+                if entry and (entry.path:find("-assist", 1, true) or entry.path:find("-drop", 1, true)) then
+                    local picture = value.record.frame(value.frame).picture
+                    if picture >= 0 and not seen[picture] then seen[picture], count = true, count + 1 end
+                    if keys == "Ua" and not hurt and lost(enemy) > 0 then hurt = picture end
+                end
+            end
+        end)
+        assert(count == pictures, keys .. " shows " .. count)
+        assert(keys ~= "Ua" or hurt and hurt >= 3, tostring(hurt))
+    end
+end)
+
 test("the two floating fighters glide in one picture", function()
     for _, name in ipairs({"mystic-sorcerer", "chaos-mage"}) do
         local _, me = begin(name, {})
