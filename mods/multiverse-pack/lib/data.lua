@@ -79,6 +79,18 @@ function data.sequence(first, list, after)
     return frames, first + #list
 end
 
+-- The frames of a move that lets something go: `cells` of a config names four sprites, two before it goes, one as it does
+-- and one after that; without it, `cell` and `release` do. All of it takes the same time either way.
+function data.release(move, event)
+    local cells = move.cells
+    if not cells then
+        local cell, release = move.cell, move.release or "cast"
+        return {{cell = cell, wait = 3, mp = move.mp}, {cell = release, wait = 4, event = event}, {cell = release, wait = 4}}
+    end
+    return {{cell = cells[1], wait = 1, mp = move.mp}, {cell = cells[2], wait = 1}, {cell = cells[3], wait = 4, event = event},
+        {cell = cells[4] or cells[3], wait = 4}}
+end
+
 local folder = "mods/multiverse-pack/"
 function data.asset(name, ending) return folder .. name .. "." .. ending end
 

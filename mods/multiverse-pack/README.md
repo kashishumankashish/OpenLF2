@@ -63,7 +63,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Portal Drop | Defend, up, Attack | 60 | An anvil falls out of a portal above the nearest enemy |
 | Flask / Portal Cannon | Defend, Jump, Attack | 0 or 200 | Below 80 percent MP he drinks and gets 200 MP; from 80 percent on he fires a wide green beam |
 
-**Heisenberg** (`crystal-chemist`), a toad in a yellow hazard suit. Slow, with a good guard; owns the ground around him.
+**Heisenberg** (`crystal-chemist`), in a black hat, glasses and a dark jacket. Slow, with a good guard; owns the ground around him.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |

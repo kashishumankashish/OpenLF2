@@ -71,7 +71,10 @@ const spritePacker = (() => {
     'big-punch': ['guard', 'punch'], 'yawn': ['power'], 'panic': ['power'], 'sprint': ['run'],
     // Ash Ketchum
     'capsule': ['cast'], 'volt-dash': ['guard', 'punch'], 'shell-spin': ['crouch', 'punch'],
-    'flame-breath': ['cast'], 'vine-whip': ['crouch', 'power'], 'giant-sky-drop': ['guard', 'rise', 'rise', 'cast']
+    'flame-breath': ['cast'], 'vine-whip': ['crouch', 'power'], 'giant-sky-drop': ['guard', 'rise', 'rise', 'cast'],
+    // Heisenberg
+    'volatile-crystal': ['guard', 'rise', 'cast'], 'barrel-roll': ['crouch', 'cast'], 'toxic-flask': ['guard', 'cast'],
+    'frisbee-disc': ['guard', 'cast'], 'auto-turret': ['cast', 'crouch', 'crouch', 'cast']
   };
   // Kinds of moves whose effect stands on the ground; the others are measured from their middle.
   const STANDING_EFFECTS = new Set(['assist', 'blast', 'drop', 'hazard', 'leap', 'strikes', 'transform', 'turret']);

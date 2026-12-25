@@ -8,6 +8,7 @@
 --   aim = 5 (frames a shot takes, less one), sweep = 0 (swings its aim up and down the stage this fast)
 --   shot = {damage = 14, speed = 13, push = 2, fall = 16, sprite = {file, w, h, rows}}     see lib/bolt.lua
 --   sprite = {file, w, h, rows}      cells: waiting (two), shooting, broken
+--   cell = "crouch", release = "cast"    the fighter's sprites; or cells = {up to four of them}, see data.release
 -- kind = "ally": another fighter of the pack, played by the computer on the same team.
 --   fighter = name of its file in fighters/, seconds = 10, hp = 120, limit = 1
 --   hits             gone after being hit this many times
@@ -20,11 +21,8 @@ local states = constants.frame_states
 local summon = {}
 
 local function cast(kit, move, event)
-    return kit:frames({
-        {cell = move.cell or "crouch", wait = 3, mp = move.mp},
-        {cell = move.release or "cast", wait = 4, event = event},
-        {cell = move.release or "cast", wait = 4},
-    })
+    move.cell = move.cell or "crouch"
+    return kit:frames(data.release(move, event))
 end
 
 function summon.turret(kit, move)

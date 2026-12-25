@@ -346,7 +346,7 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist", "monster-trainer"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist", "monster-trainer", "crystal-chemist"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
     local form = fighter:match("^titan%-shifter%-(.+)$")
     local owner, settings = {}, form and config("titan-shifter").forms[form] or config(fighter)
@@ -539,6 +539,29 @@ test("Ash Ketchum's vines hurt while they are tall, and every picture of what he
         assert(count == pictures, keys .. " shows " .. count)
         assert(keys ~= "Ua" or hurt and hurt >= 3, tostring(hurt))
     end
+end)
+
+test("Heisenberg's specials show their own cells, let go in the right one, and his flask leaves his hand", function()
+    local shown = {}
+    -- keys = {the cell something first appears in, what, pixels in front of him, pixels above the ground}
+    for keys, want in pairs({Fa = {42, "-lob", 20, 52}, Fj = {44, "-assist", 34, 0}, Da = {46, "-toss", 36, 43}, Ua = {48, "-shot", 26, 45},
+        ja = {51, "-turret", 52, 0}}) do
+        local first
+        special("crystal-chemist", keys, {}, 90, function(_, state, me)
+            shown[me.record.frame(me.frame).picture] = true
+            for index = 0, 399 do
+                local value = state.items[index]
+                local entry = value and catalog.objects().by_id[value.record.id]
+                if not first and entry and entry.path:find(want[2], 1, true) then
+                    first = {me.record.frame(me.frame).picture, value.x - me.x, me.y - value.y}
+                end
+            end
+        end)
+        -- It may have moved for one frame when it is first seen.
+        assert(first and first[1] == want[1] and math.abs(first[2] - want[3]) <= 13 and math.abs(first[3] - want[4]) <= 12,
+            keys .. " " .. table.concat(first or {}, " "))
+    end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
 end)
 
 test("the two floating fighters glide in one picture", function()

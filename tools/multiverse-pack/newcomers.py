@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Jack in the Box, Heisenberg, Light and Luffy, and of what they, Rick Sanchez and Batman
+"""Placeholder art of Jack in the Box, Light and Luffy, and of what they, Rick Sanchez, Batman and Heisenberg
 throw, call and open. Used by make_placeholders.py. All of it is original."""
 import math
 
@@ -66,44 +66,6 @@ def jack(pose):
         s.dot(along(head, tilt, -0.6, side), 1.8, INK)
     s.dot(along(head, tilt, -2, 5), 2.2, (226, 110, 96))
     boxer("near", glove)
-    return turned(s, pose)
-
-
-def crystal_chemist(pose):
-    """A stout toad in a yellow hazard suit: a round window in the hood, a hump of an air tank, orange gloves and a tray
-    of blue crystals on the belt."""
-    suit, suit_dark, skin, belly = (250, 210, 56), (206, 156, 34), (110, 168, 84), (206, 222, 150)
-    glove, boot, glass, crystal, ice = (240, 128, 52), (74, 70, 84), (176, 226, 236), (46, 146, 255), (170, 224, 255)
-    s, j = body(6.2, pose, {"leg": 8, "arm": 8.4, "torso": 15, "shoulder": 4})
-    with_angles(j, pose)
-    hip, up = j["hip"], j["up"]
-    s.limb(along(hip, up, 4, -8), along(hip, up, 14, -8.6), 7, STEEL)                 # the tank
-    s.dot(along(hip, up, 17, -8.4), 2.6, glove)
-    hands(s, j, "far", suit_dark, 6, glove, 6)
-    legs(s, j, "leg2", suit_dark, 7, boot)
-    legs(s, j, "leg", suit, 7.4, boot)
-    s.dot(along(hip, up, 6, 0.6), 20, suit, 19)
-    s.dot(along(hip, up, 12, 0), 17, suit, 14)
-    s.limb(along(hip, up, 1.6, -9), along(hip, up, 1.6, 10), 3, boot)
-    for side, high in ((2, 4.4), (5, 6), (8, 4.4)):
-        s.shape(along(hip, up, 1.6, side), up, [(-1.6, 0), (1.6, 0), (1.2, high * 0.7), (0, high), (-1.2, high * 0.7)], crystal)
-        s.limb(along(hip, up, 2.4, side - 0.4), along(hip, up, high, side - 0.2), 0.8, ice)
-    s.limb(along(hip, up, 6, -2.4), along(hip, up, 13, -2.4), 1.2, suit_dark)
-    tilt = j["head_up"]
-    skull = along(point(hip, up, 17), tilt, 5, 0.6)
-    s.dot(skull, 17, suit, 15.6)
-    for side in (-2, 5):                                                             # its eyes push the hood up
-        s.dot(along(skull, tilt, 6.4, side), 6, suit)
-    s.dot(along(skull, tilt, -0.2, 2.2), 13, boot, 11.6)
-    s.dot(along(skull, tilt, -0.2, 2.2), 11.4, glass, 10)
-    s.dot(along(skull, tilt, -1.4, 2.4), 9.8, skin, 7.4)
-    s.dot(along(skull, tilt, -3, 2.8), 7, belly, 3.6)
-    for side in (-0.6, 5):
-        s.dot(along(skull, tilt, 2, side), 4, skin)
-        s.dot(along(skull, tilt, 2.2, side + 0.4), 2.8, (255, 206, 80))
-        s.dot(along(skull, tilt, 2.2, side + 0.8), 1.4, INK)
-    s.limb(along(skull, tilt, -2, -0.6), along(skull, tilt, -2, 6), 0.9, INK)
-    hands(s, j, "near", suit, 6.4, glove, 6.6)
     return turned(s, pose)
 
 
@@ -658,7 +620,8 @@ def effects():
     save("fx-fist", pictures)
 
 
-# Rick Sanchez, Batman and Ash Ketchum are not here: they have art of their own, which a stand-in must not replace.
+# Rick Sanchez, Batman, Ash Ketchum and Heisenberg are not here: they have art of their own, which a stand-in must not
+# replace.
 # What Ash Ketchum calls is not drawn above for the same reason.
-FIGHTERS = {"jack-box": jack, "crystal-chemist": crystal_chemist, "notebook-strategist": notebook_strategist,
+FIGHTERS = {"jack-box": jack, "notebook-strategist": notebook_strategist,
             "rubber-pirate": rubber_pirate}
