@@ -173,8 +173,8 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Pincushion | Defend, up, Attack | 65 | A field of pins for 4 seconds that hurts and throws up whoever steps on it |
 | Unravel | Defend, Jump, Attack | 200 | All the cloth around her comes apart: breaks every guard and throws everyone near far away |
 
-**Saitama** (`off-duty-hero`), a capybara in a plum dressing gown who was about to have a bath. Bored by everything and
-absurdly strong, but he holds back: health, MP, speed, guard, stagger, falls and getting up are those of a standard fighter.
+**Saitama** (`off-duty-hero`), in a yellow suit with red gloves and a white cape. Bored by everything and absurdly strong,
+but he holds back: health, MP, speed, guard, stagger, falls and getting up are those of a standard fighter.
 All he does from afar is moved air, moved ground or himself.
 
 | Move | Keys | MP | What it does |
@@ -188,8 +188,8 @@ All he does from afar is moved air, moved ground or himself.
 | Wide Awake: Side Hops | Defend, down, Jump | 100 | The same across the stage, to the side with more room |
 | Wide Awake: Alarm Clock | Defend, Jump, Attack | 500 | Over a second of wind-up that any hit stops, then 240 damage that no guard stops, only right in front of him. A wide wave of air goes on for 45. Then he yawns |
 
-A face opens over his head while he winds up a Wide Awake move. Blows on his guard make a dull thud. Beaten, he sits up, remembers
-that the bath is running, and sprints off the screen; for the game he lies where he fell, so rounds and stages end as always.
+The close-up of his face opens over his head while he winds up a Wide Awake move. Blows on his guard make a dull thud. Beaten, he
+sits up, panics and sprints off the screen; for the game he lies where he fell, so rounds and stages end as always.
 
 **Iron Man** (`arc-striker`), armored, with jet boots. His guard breaks at 75 points of blocking instead of 31.
 

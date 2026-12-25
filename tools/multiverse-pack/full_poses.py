@@ -171,12 +171,11 @@ def burning(sprite):
     return picture
 
 
-def write_strips(name, draw, strips=None):
-    """strips: other poses than STRIPS for some of its files, or files of its own."""
+def write_strips(name, draw):
     folder = HERE / "strips" / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    for strip, poses in {**STRIPS, **(strips or {})}.items():
+    for strip, poses in STRIPS.items():
         sprites = []
         for one in poses:
             sprite = draw(one)

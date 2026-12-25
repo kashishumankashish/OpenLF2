@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Saitama, here a capybara in a dressing gown who was about to have a bath. Nothing impresses him, and he is as strong as
--- he is sleepy, but he holds back: his health, speed, stagger and falls are those of any fighter. Everything he does from
--- afar is moved air, moved ground or himself. Only the three big moves (`cutin`) wake him up.
+-- Saitama, in a yellow suit with red gloves and a white cape. Nothing impresses him, but he holds back: his health, speed,
+-- stagger and falls are those of any fighter. Everything he does from afar is moved air, moved ground or himself. Only the
+-- three big moves (`cutin`) wake him up.
 local eyes = {file = "off-duty-hero-cutin", w = 219, h = 79, rows = 3}
 return {
     name = "Saitama",

@@ -6,7 +6,7 @@
 --   cutin = {file, w, h, rows}      cells below each other, shown once in turn; the last one stays
 local attach = require("multiverse-pack/lib/attach")
 local cutin = {}
-local above = 118 -- its middle, from the feet of a standard fighter
+local above = 126 -- its middle, from the feet of a standard fighter
 
 function cutin.object(kit, move)
     if not move.cutin then return nil end
