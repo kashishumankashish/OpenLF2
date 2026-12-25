@@ -53,6 +53,7 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `monster-trainer` | Volt Dash |
 | `mystic-sorcerer` | Urchin Volley |
 | `notebook-strategist` | Shadow Slash |
+| `off-duty-hero` | Draught |
 | `portal-scientist` | Laser Pistol |
 | `rubber-pirate` | Stretch Axe |
 | `shadow-vigilante` | Curved Boomerang |

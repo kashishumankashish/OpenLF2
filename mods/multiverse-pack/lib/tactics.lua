@@ -158,6 +158,32 @@ function rules.combo(move, id)
     return plan
 end
 
+function rules.barrage(move) return {near = 0, far = (move.reach or 70) - 8, depth = 12} end
+
+function rules.upheave(move)
+    local first, half = move.ahead or 50, (move.debris.width or move.debris.sprite.w * 0.86) / 2
+    return {near = math.max(0, first - half), far = first + ((move.count or 3) - 1) * (move.step or 60) + half * 0.6,
+        depth = (move.debris.depth or 24) * 0.7, when = on_ground}
+end
+
+function rules.hops(move)
+    if move.way == "across" then -- out of the way of a blow
+        return {near = 0, far = 90, depth = 18, around = true, when = function(_, _, enemy)
+            return world.state(enemy) == states.attacking
+        end}
+    end
+    return {near = 120, far = (move.legs or 4) * (move.beats or 4) * (move.speed or 17) + 40, depth = 40, when = on_ground}
+end
+
+-- Only on somebody who cannot get away or has little left, since it is slow and costs everything.
+function rules.finisher(move)
+    return {near = 0, far = (move.reach or 78) - 10, depth = 10, weight = 3, when = function(_, _, enemy)
+        local state = world.state(enemy)
+        return enemy.y > -10 and (state == states.dizzy or state == states.broken_defend or state == states.frozen
+            or enemy.hp <= (move.damage or 200) * 1.2)
+    end}
+end
+
 function rules.transform() return {near = 0, far = 400, depth = whole_stage, around = true, when = function(_, value)
     return value.mp >= 250 -- or it is over at once
 end} end

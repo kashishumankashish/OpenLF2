@@ -57,9 +57,10 @@ local function special(name, keys, distances, frames, each, others)
 end
 local function lost(value) return value.max_hp - value.hp end
 
-test("the roster has nineteen playable fighters, the six new ones among them", function()
+local roster = 20
+test("the roster has twenty playable fighters, the six new ones among them", function()
     local playable = registry.playable()
-    assert(#playable == 19, #playable)
+    assert(#playable == roster, #playable)
     for _, name in ipairs(newcomers) do assert(place[name], name) end
 end)
 
@@ -590,6 +591,283 @@ test("nothing piles up in a match of eight", function()
     assert(most < 150, most)
 end)
 
+-- ---- The off-duty hero ---------------------------------------------------------------------------------------------
+-- Everything here goes by his folder name, so that his name and his pictures can change.
+local hero = "off-duty-hero"
+local function heard(state, part)
+    for _, sound in ipairs(state.sound_order or {}) do
+        if tostring(sound.resource):find(part, 1, true) then return true end
+    end
+    return false
+end
+-- The sounds of one frame, before they are played.
+local function listen(state, seen)
+    for _, sound in ipairs(state.sound_order or {}) do seen[tostring(sound.resource):match("([^/]+)%.wav$")] = true end
+    state.sound_queue, state.sound_order = nil, nil
+end
+
+test("the off-duty hero is as sturdy as any fighter: health, MP, speed, stagger, falls and getting up", function()
+    local _, me, other = begin(hero, {100})
+    assert(me.max_hp == other.max_hp and me.max_hp == 500 and me.mp == 500)
+    assert(me.record.data.guard_limit == nil, "his guard is better than the usual one")
+    for index, frame in pairs(me.record.data.frames) do assert(not frame.resist, "a hit does not stop him in frame " .. index) end
+    for index = 110, 234 do
+        local mine, usual = me.record.data.frames[index], other.record.data.frames[index]
+        assert((mine == nil) == (usual == nil), index)
+        if mine then
+            assert(mine.wait == usual.wait and mine.next == usual.next and mine.state == usual.state, "frame " .. index)
+            assert(#mine.bodies == #usual.bodies, "frame " .. index)
+        end
+    end
+    for index = 60, 79 do
+        local mine, usual = me.record.data.frames[index], other.record.data.frames[index]
+        assert(mine.wait == usual.wait, index)
+        for number, attack in ipairs(mine.interactions) do
+            assert(attack.injury == usual.interactions[number].injury and attack.zwidth == usual.interactions[number].zwidth, index)
+        end
+    end
+end)
+
+test("his lunge does one and a half punches and makes the enemy skid on his feet", function()
+    local function strike(name, frame)
+        local state, me, enemy = begin(name, {45})
+        me.frame = frame
+        local lowest = 0
+        run(state, 50, function() lowest = math.min(lowest, enemy.y) end)
+        return 500 - enemy.hp, enemy.x - 545, lowest
+    end
+    local _, me = begin(hero, {})
+    local punch, lunge = me.record.frame(61).interactions[1], me.record.frame(86).interactions[1]
+    assert(lunge.injury == math.floor(punch.injury * 1.5 + 0.5), lunge.injury)
+    local _, pushed = strike(hero, 60)
+    local _, skid, lowest = strike(hero, 85)
+    assert(skid > 150 and skid > pushed * 4, skid .. " after a punch " .. pushed)
+    assert(lowest == 0, "he is off his feet")
+end)
+
+test("his flurry goes on for as long as Attack is tapped, for more MP, and only in front of him", function()
+    local function flurry(tapping, distance, z)
+        local state, me, enemy = begin(hero, {distance})
+        enemy.z, enemy.z_int = 400.0 + (z or 0), 400 + (z or 0)
+        use(state, "Fa")
+        local damage, last, frames = 0, enemy.hp, 0
+        for frame = 1, 260 do
+            step(state, tapping and frame > 6 and frame % 4 < 2 and {[0] = "c"} or nil)
+            damage, last = damage + math.max(0, last - enemy.hp), enemy.hp
+            if me.record.data.pack.move_frames[me.frame] then frames = frame
+            elseif frame > 8 then break end
+        end
+        return damage, me.mp_spent, frames
+    end
+    local short, cheap, brief = flurry(false, 40)
+    local long, dear, lasting = flurry(true, 40)
+    assert(cheap == 40 and dear == 40 + 3 * 12, cheap .. " " .. dear)
+    assert(long > short * 1.5 and lasting > brief, short .. " " .. long)
+    assert(long <= 175, "too much for " .. dear .. " MP: " .. long)
+    assert(flurry(false, -40) == 0, "it hits behind him")
+    assert(flurry(false, 40, 17) == 0, "a step to the side does not help")
+end)
+
+test("his gust of air bursts together with an enemy's shot", function()
+    local state, me, enemy = begin(hero, {300}, "wand-duelist")
+    use(state, "Ua")
+    enemy.sequences[combo.Fa + 1] = 3
+    local gust, bolt, met = false, false, false
+    run(state, 60, function()
+        for index = 0, 399 do
+            local value = state.items[index]
+            local entry = value and catalog.objects().by_id[value.record.id]
+            if entry and entry.path:find("-shot", 1, true) then
+                local mine = entry.path:find(hero, 1, true) ~= nil
+                gust, bolt = gust or mine, bolt or not mine
+                if value.frame >= 10 then met = true end
+            end
+        end
+    end)
+    assert(gust and bolt and met, tostring(gust) .. tostring(bolt) .. tostring(met))
+    assert(lost(me) == 0 and lost(enemy) == 0)
+end)
+
+test("Floor Flip throws a whole group high into the air", function()
+    local state, _, first, second = begin(hero, {70, 150})
+    use(state, "Da")
+    local high = {0, 0}
+    run(state, 70, function() high = {math.min(high[1], first.y), math.min(high[2], second.y)} end)
+    assert(high[1] < -60 and high[2] < -60, high[1] .. " " .. high[2])
+    assert(lost(first) > 0 and lost(first) <= 170 and lost(second) > 0, lost(first))
+end)
+
+test("Side Hops go down the lane or across the stage, leave pictures that hurt a little, and end with a pause", function()
+    local state, me, enemy = begin(hero, {120})
+    use(state, "Fj")
+    local images, damage, last = 0, 0, enemy.hp
+    run(state, 90, function()
+        images = math.max(images, count_objects(state, "-image"))
+        damage, last = damage + math.max(0, last - enemy.hp), enemy.hp
+    end)
+    assert(me.x > 700 and math.abs(me.z - 400) < 30, me.x .. " " .. me.z)
+    assert(images >= 3 and damage > 0 and damage <= 60, images .. " " .. damage)
+    assert(count_objects(state, "-image") == 0)
+    state, me = begin(hero, {})
+    use(state, "Dj")
+    run(state, 60)
+    assert(math.abs(me.z - 400) > 60 and math.abs(me.x - 500) < 90, me.x .. " " .. me.z)
+    -- He can be hit on the way.
+    state, me, enemy = begin(hero, {60})
+    use(state, "Dj")
+    run(state, 8)
+    enemy.x, enemy.z, enemy.frame = me.x + 35, me.z, 61
+    enemy.x_int, enemy.z_int = math.floor(enemy.x), math.floor(enemy.z)
+    run(state, 3)
+    assert(lost(me) > 0)
+end)
+
+test("the big punch: all his MP, no guard stops it, a full enemy survives it, and those behind take the wave", function()
+    local state, me, enemy, behind = begin(hero, {50, 170})
+    behind.z, behind.z_int = 455.0, 455
+    use(state, "ja")
+    local face, froze, least, at = false, 0, 500, 0
+    run(state, 110, function(frame)
+        enemy.keys.defend = true
+        if enemy.frame < 110 and enemy.y == 0 and lost(enemy) == 0 then enemy.frame, enemy.wait_counter = 110, 0 end
+        face = face or count_objects(state, "-cutin") == 1
+        if frame == 3 then assert(me.mp <= 5, me.mp) end
+        if enemy.hit_lag ~= 0 then froze = froze + 1 end
+        if enemy.hp < least then least, at = enemy.hp, frame end
+    end)
+    assert(face and count_objects(state, "-cutin") == 0)
+    assert(500 - least == 240, 500 - least)
+    assert(at >= 34, "too quick: " .. at)
+    assert(froze >= 7, froze)
+    assert(lost(behind) > 30 and lost(behind) <= 45, lost(behind))
+    assert(behind.x > 600)
+    state, me = begin(hero, {})
+    me.mp = 499
+    use(state, "ja")
+    step(state) step(state)
+    assert(me.frame < 235, "he can do it with less")
+end)
+
+test("the big punch is stopped by a hit and misses whoever steps aside", function()
+    local state, me, enemy = begin(hero, {50})
+    use(state, "ja")
+    run(state, 15)
+    enemy.frame, enemy.x = 61, me.x + 40
+    enemy.x_int = math.floor(enemy.x)
+    run(state, 4)
+    assert(lost(me) > 0 and me.record.data.pack.move_frames[me.frame] == nil)
+    run(state, 80)
+    assert(lost(enemy) == 0 and count_objects(state, "-cutin") == 0)
+    state, me, enemy = begin(hero, {50})
+    use(state, "ja")
+    run(state, 30)
+    enemy.z, enemy.z_int = 418.0, 418
+    local least = 500
+    run(state, 6, function() least = math.min(least, enemy.hp) end)
+    assert(least == 500, "the punch itself is too deep")
+end)
+
+test("his blows and his guard have their own sounds, and nobody else's change", function()
+    local function sounds_of(name, frame, guarded)
+        local state, me, enemy = begin(guarded and "original1.txt" or name, {40}, guarded and name or nil)
+        if guarded then enemy.frame = 110 end
+        me.frame = frame
+        local seen = {}
+        listen(state, {})
+        run(state, 6, function() listen(state, seen) end)
+        return seen
+    end
+    local mine, other = sounds_of(hero, 60), sounds_of("wand-duelist", 60)
+    assert(mine["fx-slap"] and not mine["001"] and other["001"] and not other["fx-slap"])
+    mine, other = sounds_of(hero, 60, true), sounds_of("wand-duelist", 60, true)
+    assert(mine["fx-thud"] and not mine["002"] and other["002"] and not other["fx-thud"])
+end)
+
+-- Beats `value` as the game does: a blow with nothing left.
+local function beat(value) value.hp, value.dark_hp, value.frame, value.vy, value.y, value.wait_counter = 0, 0, 180, -4.0, -1.0, 0 end
+
+test("beaten, he sits up, panics and runs off the screen, and the round ends as always", function()
+    local ended = {}
+    for number, name in ipairs({hero, "wand-duelist"}) do
+        local state, me = begin(name, {200})
+        beat(me)
+        local cells, most, away = {}, 0, 0
+        for frame = 1, 400 do
+            step(state)
+            most = math.max(most, count_objects(state, "-runner"))
+            for index = 0, 399 do
+                local value = state.items[index]
+                local entry = value and catalog.objects().by_id[value.record.id]
+                if entry and entry.path:find("-runner", 1, true) then
+                    cells[value.record.frame(value.frame).picture], away = true, math.abs(value.x - 500)
+                end
+            end
+            if state.round_counter >= 100 and not ended[number] then ended[number] = frame end
+        end
+        assert(world.state(me) == 14 and state.winner == 2, name .. " " .. tostring(state.winner))
+        assert(count_objects(state, "-runner") == 0)
+        if name == hero then
+            assert(most == 1 and cells[66] and cells[50] and cells[51] and cells[52] and away > 400, away)
+            assert(me.record.frame(me.frame).picture == -1)
+        else
+            assert(most == 0 and me.record.frame(me.frame).picture >= 0)
+        end
+    end
+    assert(ended[1] and ended[1] == ended[2], tostring(ended[1]) .. " " .. tostring(ended[2]))
+end)
+
+test("two of him run off without mixing up, and one who gets another chance comes back", function()
+    local state, me, other = begin(hero, {150}, hero)
+    beat(me) beat(other)
+    local most = 0
+    run(state, 60, function() most = math.max(most, count_objects(state, "-runner")) end)
+    assert(most == 2, most)
+    run(state, 200)
+    assert(count_objects(state, "-runner") == 0)
+    state, me = begin(hero, {150})
+    beat(me)
+    run(state, 40)
+    assert(count_objects(state, "-runner") == 1)
+    me.hp, me.dark_hp = 5, 5 -- as survival stages do
+    run(state, 60)
+    assert(count_objects(state, "-runner") == 0 and me.frame < 235 and me.record.frame(me.frame).picture >= 0, me.frame)
+    beat(me)
+    run(state, 40)
+    assert(count_objects(state, "-runner") == 1, "the second time")
+end)
+
+test("all his own cells are seen", function()
+    local shown = {}
+    for _, keys in ipairs({"Fa", "Ua", "Da", "Fj", "ja"}) do
+        special(hero, keys, {}, 120, function(_, _, me) shown[me.record.frame(me.frame).picture] = true end)
+    end
+    for cell = 40, 49 do assert(shown[cell], "cell " .. cell) end
+end)
+
+test("the computer plays him, and in stage mode's teams his moves do not hurt his friends", function()
+    harness.seed(5)
+    local slots = {[0] = {kind = "computer", fighter = place[hero], team = 1}, {kind = "computer", fighter = place["wand-duelist"], team = 2}}
+    local state = match.create({mode = modes.versus, difficulty = 0, background = 0, fighters = fighters, backgrounds = catalog.backgrounds(), slots = slots})
+    local me, seen, count = state.items[10], {}, 0
+    for _ = 1, 2400 do
+        for _, index in ipairs({10, 11}) do
+            local value = state.items[index]
+            if value then value.hp, value.dark_hp, value.mp = 150, value.max_hp, 500 end
+        end
+        step(state)
+        local id = me.record.data.pack.move_frames[me.frame]
+        if id and not seen[id] then seen[id], count = true, count + 1 end
+    end
+    assert(count >= 5, count)
+    for _, keys in ipairs({"Fa", "Ua", "Da", "Fj", "ja"}) do
+        local friends, _, friend = begin(hero, {60})
+        friend.team = 1
+        use(friends, keys)
+        run(friends, 110)
+        assert(lost(friend) == 0, keys)
+    end
+end)
+
 -- ---- The fighters with data files of their own ----------------------------------------------------------------------
 local crafted = need("multiverse-pack/lib/crafted")
 
@@ -683,7 +961,7 @@ local function touch_menu(count)
     end
     return state, tap
 end
-local menu_sizes = {harness.original_count + 1 + 19, 45}
+local menu_sizes = {harness.original_count + 1 + roster, 45}
 
 test("every fighter can be marked and taken by touch, whatever the number", function()
     for _, count in ipairs(menu_sizes) do
@@ -769,7 +1047,7 @@ local function check_random(draw)
         assert(seen[index] or fighter.record == 0, fighter.name .. " never comes up")
         if fighter.random then pack_count = pack_count + 1 end
     end
-    assert(pack_count == #registry.playable() and pack_count == 19, pack_count)
+    assert(pack_count == #registry.playable() and pack_count == roster, pack_count)
 end
 local function fighters_of(slots)
     local list = {}

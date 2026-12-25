@@ -586,4 +586,6 @@ if __name__ == "__main__":
     newcomers.effects()
     import latecomers
     latecomers.make()
+    import off_duty_hero
+    off_duty_hero.make()
     print("wrote", ", ".join(sorted(path.name for path in OUT.iterdir())))

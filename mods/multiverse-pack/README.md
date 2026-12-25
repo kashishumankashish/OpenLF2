@@ -1,13 +1,13 @@
 # Fighter pack
 
-One mod for the whole roster of 19. Most fighters are one config file and one packed sprite sheet, with moves from a
+One mod for the whole roster of 20. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
 from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Spiderman, 6 Rick Sanchez, 7 Luffy, 8 Light Yagami, 9
-Iron Man, 10 Hulk, 11 Heisenberg, 12 Harry Potter, 13 Ghost Rider, 14 Eren Yeager, 15 Doctor Strange, 16 Deadpool, 17
-Captain America, 18 Batman, 19 Ash Ketchum. On a
+Iron Man, 10 Hulk, 11 Heisenberg, 12 Harry Potter, 13 Ghost Rider, 14 Eren Yeager, 15 Dozer, 16 Doctor Strange, 17
+Deadpool, 18 Captain America, 19 Batman, 20 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
-press **Page** for more. A slot left on **Random** can become any of the 19 as well as one of the original fighters.
+press **Page** for more. A slot left on **Random** can become any of the 20 as well as one of the original fighters.
 
 ## The fighters
 
@@ -173,6 +173,24 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Pincushion | Defend, up, Attack | 65 | A field of pins for 4 seconds that hurts and throws up whoever steps on it |
 | Unravel | Defend, Jump, Attack | 200 | All the cloth around her comes apart: breaks every guard and throws everyone near far away |
 
+**Dozer** (`off-duty-hero`), a capybara in a plum dressing gown who was about to have a bath. Bored by everything and
+absurdly strong, but he holds back: health, MP, speed, guard, stagger, falls and getting up are those of a standard fighter.
+All he does from afar is moved air, moved ground or himself.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Slaps | Attack, three times | 0 | The common combo, with a dry slap for a sound |
+| Lunge | Run, then Attack | 0 | One and a half punches of damage; the enemy skids about 200 pixels on his feet |
+| Hundred Yawns | Defend, forward, Attack | 40 | Quick punches on the spot; keep tapping Attack for up to three more rounds at 12 MP each. Only in front of him |
+| Draught | Defend, up, Attack | 30 | A fast gust of air that bursts together with an enemy shot |
+| Wide Awake: Floor Flip | Defend, down, Attack | 150 | Three pieces of the ground burst up in a row and throw everyone there high |
+| Wide Awake: Side Hops | Defend, forward, Jump | 100 | A zigzag down the lane that leaves pictures of him; they hurt a little. He stands still for a moment afterwards |
+| Wide Awake: Side Hops | Defend, down, Jump | 100 | The same across the stage, to the side with more room |
+| Wide Awake: Alarm Clock | Defend, Jump, Attack | 500 | Over a second of wind-up that any hit stops, then 240 damage that no guard stops, only right in front of him. A wide wave of air goes on for 45. Then he yawns |
+
+A face opens over his head while he winds up a Wide Awake move. Blows on his guard make a dull thud. Beaten, he sits up, remembers
+that the bath is running, and sprints off the screen; for the game he lies where he fell, so rounds and stages end as always.
+
 **Iron Man** (`arc-striker`), armored, with jet boots. His guard breaks at 75 points of blocking instead of 31.
 
 | Move | Keys | MP | What it does |
@@ -228,6 +246,9 @@ return {
     erratic = 0.25,                                      -- optional: every jump is different
     block = {damage = 0.5, strain = 0.6},                -- optional: blocked blows cost less health and guard
     float = 5,                                           -- optional: glides this high instead of running
+    lunge = {times = 1.5, push = 22, fall = 30},         -- optional: another blow while running, see lib/lunge.lua
+    voice = {hit = "fx-slap", block = "fx-thud"},        -- optional: his own sounds for blows and guard, see lib/voice.lua
+    exit = {sit = "lying", panic = "hurt", run = {"run"}}, -- optional: beaten, he runs off the screen, see lib/exit.lua
     moves = {
         {keys = "Fa", kind = "boomerang", name = "Boomerang", mp = 35, damage = 25},
         {keys = "Ua", kind = "turret", name = "Turret", mp = 80, seconds = 8},
@@ -267,11 +288,16 @@ Each file in `lib/` starts with a list of all its settings.
 | `grip` | Holds the nearest enemy ahead, may lift him, and ends with a blow | `seconds`, `range`, `lift`, `blow` |
 | `vortex` | Drags everyone near into its middle, then goes off | `seconds`, `ahead`, `range`, `pull`, `burst` |
 | `combo` | Two other kinds, one after the other | `first`, `second` |
+| `barrage` | Quick punches on the spot, more of them for as long as Attack is tapped | `rounds`, `more`, `drain`, `damage`, `finish` |
+| `upheave` | Pieces of the ground burst up one after the other in front of him | `count`, `step`, `debris`, `cutin` |
+| `hops` | A fast zigzag down the lane or across the stage that leaves pictures of him which hurt | `way`, `legs`, `speed`, `image`, `cutin` |
+| `finisher` | One slow, very hard punch no guard stops, and a wave of air behind it | `windup`, `damage`, `pause`, `wave`, `cutin` |
 | `transform` | Turns into one of his `forms` until the MP run out | `form`, `pillar` |
 
 - **Extras** some kinds take: a rush can leave clouds behind (`leaves`) and stop shots (`shield`); a shot can turn towards the
   enemy (`home`), stun (`stun`) and disarm (`disarm`); a blast can burst shots (`clears`) and protect the fighter meanwhile
   (`safe`); a buff can quicken his feet (`swift`) and steady his heavy blows (`resist`).
+- **A cut-in** (`cutin = {file, w, h, rows}`) shows a wide picture over his head while he winds up, see `lib/cutin.lua`.
 - **Forms** have their own `size`, `sheet`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
   `steady` (hits do not interrupt him). Pack their sheet with `--fighter my-hero --form giant`.
 - **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`.
@@ -287,10 +313,11 @@ Each file in `lib/` starts with a list of all its settings.
 - `lib/fighter.lua` takes the common moves from Davis in the player's own game files, resizes them and adds the specials.
 - `lib/tactics.lua` says when the computer uses each kind of move; `ai.lua` adds that to the game's own computer player.
 - `lib/runtime.lua` runs the events and rules of a move once a frame; `physics.lua` calls it.
+- `combat.lua` only changes sounds, for fighters with a `voice`.
 - `package.manifest` uses folder patterns such as `fighters/*.lua`, so new files are found by themselves.
 
 The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py`,
-`newcomers.py` and `latecomers.py`. No original game assets are included.
+`newcomers.py`, `latecomers.py` and `off_duty_hero.py`. No original game assets are included.
 
 `tools/multiverse-pack/tests/run.sh` plays every move and the touch picker with the game's own scripts, without a window and
 without the original game files.

@@ -35,4 +35,8 @@ return {
     combo = require("multiverse-pack/lib/combo").build,
     grip = require("multiverse-pack/lib/grip").build,
     vortex = require("multiverse-pack/lib/vortex").build,
+    barrage = require("multiverse-pack/lib/barrage").build,
+    upheave = require("multiverse-pack/lib/upheave").build,
+    hops = require("multiverse-pack/lib/hops").build,
+    finisher = require("multiverse-pack/lib/finisher").build,
 }

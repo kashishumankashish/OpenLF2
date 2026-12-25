@@ -6,10 +6,12 @@
 local block = require("multiverse-pack/lib/block")
 local data = require("multiverse-pack/lib/data")
 local erratic = require("multiverse-pack/lib/erratic")
+local exit = require("multiverse-pack/lib/exit")
 local float = require("multiverse-pack/lib/float")
 local full = require("multiverse-pack/lib/full")
 local haste = require("multiverse-pack/lib/haste")
 local lean = require("multiverse-pack/lib/lean")
+local lunge = require("multiverse-pack/lib/lunge")
 local moves = require("multiverse-pack/lib/moves")
 local regen = require("multiverse-pack/lib/regen")
 local summon = require("multiverse-pack/lib/summon")
@@ -139,7 +141,7 @@ function fighter.build(registry, common, config, options)
     assert(config.sheet == nil or config.sheet == "full", options.name .. ': sheet is "full" or left out')
     local layout = config.sheet == "full" and full.layout(config.cells, options.name) or lean
     local center = {math.floor(size.cell / 2), size.cell}
-    local kit = {registry = registry, layout = layout, name = options.name, owner = options.owner, scale = size.scale,
+    local kit = {registry = registry, layout = layout, name = options.name, owner = options.owner, sheet = options.sheet, cell = size.cell, scale = size.scale,
         lift = size.scale * lean.lift, plans = {}, center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
     -- Copied, since modules of the game have no metatables.
     for name, method in pairs(kit_methods) do kit[name] = method end
@@ -181,6 +183,7 @@ function fighter.build(registry, common, config, options)
         kit.plans[#kit.plans + 1] = tactics.plan(move, settings.id)
     end
     if form and not starts.ja then starts.ja = form.leave end
+    if config.exit then ticks[#ticks + 1] = exit.tick(kit, config.exit, options.sheet) end
 
     result.frames = {}
     for index, frame in pairs(common.frames) do
@@ -189,6 +192,7 @@ function fighter.build(registry, common, config, options)
                 config.melee_reach or 1)
         end
     end
+    if config.lunge then lunge.frames(result.frames, config.lunge) end
     if config.float then float.frames(result.frames, config.float, layout.cells.run) end
     for index, frame in pairs(kit.own) do result.frames[index] = frame end
     result.frames[data.removed_frame] = data.frame({state = 9998, next = data.removed_frame, picture = -1})
@@ -204,7 +208,7 @@ function fighter.build(registry, common, config, options)
         end
     end
     result.pack = {ticks = ticks, plans = kit.plans, scale = size.scale, move_frames = kit.move_frames, form = options.is_form and config or nil,
-        intro = form and form.intro}
+        intro = form and form.intro, voice = config.voice}
     result.token_checksum = common.token_checksum + data.checksum(config)
     return result
 end

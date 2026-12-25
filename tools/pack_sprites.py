@@ -133,6 +133,9 @@ LAYOUT_POSES = {
     # Harry Potter
     "sharp-note": ("guard", "cast", "rise"), "trombone-slide": ("jump", "dash", "crouch"), "long-rest": ("rise", "cast"),
     "wall-of-sound": ("crouch", "power"), "brass-stampede": ("rise", "power", "cast"),
+    # The off-duty hero
+    "flurry": ("punch",), "flick": ("guard", "punch"), "flip": ("power", "crouch"), "hop": ("dash",),
+    "big-punch": ("guard", "punch"), "yawn": ("power",), "panic": ("power",), "sprint": ("run",),
     # Ash Ketchum
     "capsule": ("cast",), "volt-dash": ("guard", "punch"), "shell-spin": ("crouch", "punch"),
     "flame-breath": ("cast",), "vine-whip": ("crouch", "power"), "giant-sky-drop": ("guard", "rise", "rise", "cast"),
