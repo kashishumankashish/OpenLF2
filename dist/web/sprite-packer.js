@@ -433,6 +433,42 @@ const spritePacker = (() => {
     return picture;
   }
 
+  // The whole fighter with a soft dark edge on the blue of the menu panels, as the original fighters have it.
+  function smallPicture(sprite) {
+    const [across, down] = [40, 45], blue = [50, 77, 154];
+    const scale = Math.min(38 / sprite.width, 39 / sprite.height);
+    const width = clamp(round(sprite.width * scale), 1, 38), height = clamp(round(sprite.height * scale), 1, 39);
+    const pixels = resample(sprite, width, height, scale < 0.5 ? 'box' : 'lanczos'); // colors times alpha
+    const top = 41 - height, left = Math.floor((across - width) / 2);
+    const alpha = new Float64Array(across * down), color = new Float64Array(across * down * 3);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const from = (y * width + x) * 4, to = (top + y) * across + left + x;
+        alpha[to] = clamp(pixels[from + 3], 0, 1);
+        for (let c = 0; c < 3; c++) color[to * 3 + c] = clamp(pixels[from + c], 0, alpha[to]);
+      }
+    }
+    let halo = alpha;
+    for (let pass = 0; pass < 2; pass++) { // two 3 x 3 averages: a glow of two pixels
+      halo = halo.map((_, index) => {
+        const column = index % across, row = Math.floor(index / across);
+        let sum = 0;
+        for (let y = Math.max(0, row - 1); y <= Math.min(down - 1, row + 1); y++) {
+          for (let x = Math.max(0, column - 1); x <= Math.min(across - 1, column + 1); x++) sum += halo[y * across + x];
+        }
+        return sum / 9;
+      });
+    }
+    const picture = newSheet(across, down);
+    for (let i = 0; i < across * down; i++) {
+      for (let c = 0; c < 3; c++) {
+        const back = blue[c] * (1 - 0.6 * halo[i]);
+        picture.rgb[i * 3 + c] = round(clamp(back * (1 - alpha[i]) + color[i * 3 + c] * 255, 0, 255));
+      }
+    }
+    return picture;
+  }
+
   // ---- The whole fighter ----------------------------------------------------------------------------------------
 
   // target: {layout or null (the 16 cells), size, effect or null, present: his present sheet}. strips: from readStrip.
@@ -481,7 +517,7 @@ const spritePacker = (() => {
     if (body[0].name === 'idle') {
       const standingSprite = placed.get(0).sprite;
       result.face = portrait(standingSprite, 120, 120);
-      result.small = portrait(standingSprite, 40, 45);
+      result.small = smallPicture(standingSprite);
     }
     return result;
   }

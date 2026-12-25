@@ -279,7 +279,7 @@ def portraits():
     draw.rectangle([0, 0, size - 1, size - 1], outline=INK, width=12)
     big = np.asarray(image)[2::4, 2::4]
     save("portrait.bmp", big)
-    save("small.bmp", np.asarray(Image.fromarray(big, "L").resize((40, 45), Image.NEAREST)))
+    # small.bmp comes from tools/multiverse-pack/small_pictures.py.
 
 
 def cells(name, width, height, pictures):

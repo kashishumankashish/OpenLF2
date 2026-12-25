@@ -75,5 +75,10 @@ for folder in sorted((PACK / "crafted").iterdir()):
         checked += 1
         if not (folder / "assets" / name).is_file() or Image.open(folder / "assets" / name).size != size:
             problems.append(f"{folder.name}: {name} is missing or not {size}")
+# The small pictures stand on the blue of the menu panels, as the original fighters' do; the game draws the background too.
+for path in sorted([*(PACK / "assets").glob("*-small.bmp"), *(PACK / "crafted").glob("*/assets/small.bmp")]):
+    picture = Image.open(path).convert("RGB")
+    if {picture.getpixel(at) for at in ((0, 0), (39, 0), (0, 44), (39, 44))} != {(50, 77, 154)}:
+        problems.append(f"{path.relative_to(PACK)} is not on the menus' blue; run tools/multiverse-pack/small_pictures.py")
 print("\n".join(problems) or f"{checked} pictures and sounds are in order")
 sys.exit(bool(problems))

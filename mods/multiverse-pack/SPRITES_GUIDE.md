@@ -30,7 +30,7 @@ python3 tools/pack_sprites.py my-strips --fighter my-hero --size standard
 - **Afterwards** the size stands in the config, and `--size` is no longer needed.
 - **A single strip** can be packed alone if `move.png` is in the folder too; other cells keep their picture.
 - **Touching sprites** are cut into four equal parts.
-- **`portrait.png`** in the same folder becomes his portraits. Without it they show him standing.
+- **`portrait.png`** in the same folder becomes his portrait. Without it that shows him standing. The small picture of the menus and the status bar always does.
 - **Another form:** `--fighter my-hero --form giant`, with four strips of its own.
 - **Look at the result** in `sheets/my-hero.png`.
 

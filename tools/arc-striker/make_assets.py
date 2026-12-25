@@ -263,7 +263,7 @@ def portraits():
         big[(abs(xx - x) < 2) & (yy > 70) & (yy < 80)] = BONE_FAR
     big[(xx < 3) | (yy < 3) | (xx > 116) | (yy > 116)] = INK
     save("portrait.bmp", big)
-    save("small.bmp", np.asarray(Image.fromarray(big.astype(np.uint8), "P").resize((40, 45), Image.NEAREST)))
+    # small.bmp comes from tools/multiverse-pack/small_pictures.py.
 
 
 def cells(name, width, height, pictures):

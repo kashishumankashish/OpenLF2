@@ -38,7 +38,7 @@ const spriteStore = (() => {
 // host: {message(text) for the log, enablePack() ticks the mod and is true if it was off, isRunning()}
 const customSprites = host => {
   const PACK = '/mods/multiverse-pack';
-  const PACKER_VERSION = 1; // raise it when sprite-packer.js gives another picture for the same strips
+  const PACKER_VERSION = 2; // raise it when sprite-packer.js gives another picture for the same strips
   const MAX_PIXELS = 16777216; // iPhones have no larger canvas
   const labels = {idle: 'Idle', walk: 'Walk', mobility: 'Mobility', attacks: 'Attacks', specials: 'Specials', hurt: 'Hurt', fx: 'FX (optional)'};
   const element = id => document.getElementById(id);

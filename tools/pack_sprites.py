@@ -48,6 +48,7 @@ except ImportError:
 GRID = (80, 80)           # width and height of a cell; its last column and row stay empty, the game skips them
 HEIGHT = 52               # of the standing fighter
 DARKEST = 16              # pure black is transparent in the game, so nothing may be darker than this
+PANEL_BLUE = (50, 77, 154)                          # what the menus put behind the small pictures
 # --size: height of the standing fighter and his cell.
 SIZES = {"small": (55, (120, 120)), "standard": (75, (120, 120)), "giant": (100, (160, 160))}
 # The 16-cell sheet: four strips of four sprites, in this order. "lift" is how high the feet are above the ground.
@@ -451,15 +452,42 @@ def numbered(sheet, columns, rows, grid=GRID):
     return picture
 
 
-def portraits(pixels, folder, names=("portrait.bmp", "small.bmp")):
+def small_picture(pixels):
+    """The 40 x 45 picture of the menus and the status bar, as the original fighters have it: the whole fighter with a soft
+    dark edge on the blue of the panels. The game draws it with its background, so the blue belongs in the picture."""
+    sprite = trim(pixels)
+    small = resized(sprite, min(38 / sprite.shape[1], 39 / sprite.shape[0]), "smooth")[:39, :38]
+    height, width = small.shape[:2]
+    top, left = 41 - height, (40 - width) // 2
+    layer = np.zeros((45, 40, 4))
+    layer[top:top + height, left:left + width] = small
+    alpha = layer[..., 3]
+    halo = alpha
+    for _ in range(2):                                # two 3 x 3 averages: a glow of two pixels
+        edge = np.pad(halo, 1)
+        halo = sum(edge[y:y + 45, x:x + 40] for y in range(3) for x in range(3)) / 9
+    back = np.array(PANEL_BLUE) / 255 * (1 - 0.6 * halo[..., None])
+    picture = back * (1 - alpha[..., None]) + layer[..., :3] * alpha[..., None]
+    return Image.fromarray(np.floor(np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+
+
+def standing_cell(sheet, grid):
+    """The first cell of a packed sheet, or None if it is empty."""
+    cell = np.asarray(sheet)[:grid[1], :grid[0]]
+    solid = cell.any(axis=2)
+    return np.dstack([cell / 255, solid]).astype(np.float64) if solid.any() else None
+
+
+def portraits(pixels, folder, names=("portrait.bmp", "small.bmp"), standing=None):
+    """Head and shoulders for the picker, and the small picture of all of him: `standing`, or the same sprite."""
     sprite = trim(pixels)
     side = min(sprite.shape[:2])                      # a square from the top: head and shoulders
     left = (sprite.shape[1] - side) // 2
     square = sprite[:side, left:left + side]
-    for name, size in zip(names, ((120, 120), (40, 45))):
-        planes = [Image.fromarray((square[..., c] * square[..., 3]).astype(np.float32), "F") for c in range(3)]
-        planes = [np.asarray(plane.resize(size, Image.Resampling.LANCZOS)) for plane in planes]
-        Image.fromarray(np.round(np.clip(np.dstack(planes), 0, 1) * 255).astype(np.uint8), "RGB").save(folder / name)
+    planes = [Image.fromarray((square[..., c] * square[..., 3]).astype(np.float32), "F") for c in range(3)]
+    planes = [np.asarray(plane.resize((120, 120), Image.Resampling.LANCZOS)) for plane in planes]
+    Image.fromarray(np.round(np.clip(np.dstack(planes), 0, 1) * 255).astype(np.uint8), "RGB").save(folder / names[0])
+    small_picture(sprite if standing is None else standing).save(folder / names[1])
 
 
 def config_size(path, form):
@@ -751,6 +779,7 @@ def pack(args):
         sheet_path, grid_path, map_path = folder / "fighter.bmp", folder / "fighter_grid.png", folder / "fighter_map.json"
         solid = (sheet.any(axis=2) * 255).astype(np.uint8)
         Image.fromarray(np.dstack([sheet, solid]), "RGBA").save(folder / "fighter.png")
+    standing = placed[0]["sprite"] if 0 in placed else standing_cell(sheet, grid)
     new_idle = args.raw and any(strip["name"] == "idle" for strip in strips)
     if args.mod and new_idle and portrait is None:
         note("no portrait.png: the portraits show him standing")
@@ -762,14 +791,16 @@ def pack(args):
             note("no portrait.png: the portraits show him standing")
             portrait = placed[0]["sprite"]
         if portrait is not None:
-            portraits(portrait, folder / "assets", names)
+            portraits(portrait, folder / "assets", names, standing)
         if not config.is_file() and not args.form:
             config.parent.mkdir(exist_ok=True)
             title = args.fighter.replace("-", " ").replace("_", " ").title()
             config.write_text(STARTER.format(name=title, title=title, size=args.size), encoding="utf-8")
             print(f"wrote {config}: a config to start from")
     elif portrait is not None:
-        portraits(portrait, folder / "assets" if args.mod else folder)
+        portraits(portrait, folder / "assets" if args.mod else folder, standing=standing)
+    if portrait is None and 0 in placed and not args.form and (args.fighter or args.mod):
+        small_picture(standing).save(folder / "assets" / (f"{args.fighter}-small.bmp" if args.fighter else "small.bmp"))
     if strips:
         picture.save(sheet_path)
         numbered(picture, columns, rows, grid).save(grid_path)

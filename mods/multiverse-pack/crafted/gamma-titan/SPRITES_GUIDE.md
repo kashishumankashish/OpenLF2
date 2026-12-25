@@ -35,7 +35,7 @@ You can start with a few strips. Cells without a strip keep the picture they hav
 | Pixel art gets blurry | `--resample nearest` |
 | Only one cell should change | Name the file `cell_40.png` or `cells_40-41.png` |
 
-`portrait.png` in the same folder becomes the character picker's portrait and the small one in the status bar.
+`portrait.png` in the same folder becomes the character picker's portrait. The small picture of the menus and the status bar shows him standing.
 
 ## Cells
 
