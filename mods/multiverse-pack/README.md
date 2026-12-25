@@ -3,9 +3,9 @@
 One mod for the whole roster of 20. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
-from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Spiderman, 6 Rick Sanchez, 7 Luffy, 8 Light Yagami, 9
-Iron Man, 10 Hulk, 11 Heisenberg, 12 Harry Potter, 13 Ghost Rider, 14 Eren Yeager, 15 Dozer, 16 Doctor Strange, 17
-Deadpool, 18 Captain America, 19 Batman, 20 Ash Ketchum. On a
+from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Spiderman, 6 Saitama, 7 Rick Sanchez, 8 Luffy, 9
+Light Yagami, 10 Iron Man, 11 Hulk, 12 Heisenberg, 13 Harry Potter, 14 Ghost Rider, 15 Eren Yeager, 16 Doctor
+Strange, 17 Deadpool, 18 Captain America, 19 Batman, 20 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
 press **Page** for more. A slot left on **Random** can become any of the 20 as well as one of the original fighters.
 
@@ -173,7 +173,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Pincushion | Defend, up, Attack | 65 | A field of pins for 4 seconds that hurts and throws up whoever steps on it |
 | Unravel | Defend, Jump, Attack | 200 | All the cloth around her comes apart: breaks every guard and throws everyone near far away |
 
-**Dozer** (`off-duty-hero`), a capybara in a plum dressing gown who was about to have a bath. Bored by everything and
+**Saitama** (`off-duty-hero`), a capybara in a plum dressing gown who was about to have a bath. Bored by everything and
 absurdly strong, but he holds back: health, MP, speed, guard, stagger, falls and getting up are those of a standard fighter.
 All he does from afar is moved air, moved ground or himself.
 

@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Dozer, a capybara in a dressing gown who was about to have a bath. Nothing impresses him, and he is as strong as he is
--- sleepy, but he holds back: his health, speed, stagger and falls are those of any fighter. Everything he does from afar is
--- moved air, moved ground or himself. Only the three big moves (`cutin`) wake him up.
+-- Saitama, here a capybara in a dressing gown who was about to have a bath. Nothing impresses him, and he is as strong as
+-- he is sleepy, but he holds back: his health, speed, stagger and falls are those of any fighter. Everything he does from
+-- afar is moved air, moved ground or himself. Only the three big moves (`cutin`) wake him up.
 local eyes = {file = "off-duty-hero-cutin", w = 219, h = 79, rows = 3}
 return {
-    name = "Dozer",
+    name = "Saitama",
     size = "standard",
     sheet = "full", -- 70 cells, see lib/full.lua and layouts/off-duty-hero.json
     cells = {
