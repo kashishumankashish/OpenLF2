@@ -133,6 +133,9 @@ LAYOUT_POSES = {
     # Harry Potter
     "sharp-note": ("guard", "cast", "rise"), "trombone-slide": ("jump", "dash", "crouch"), "long-rest": ("rise", "cast"),
     "wall-of-sound": ("crouch", "power"), "brass-stampede": ("rise", "power", "cast"),
+    # Light Yagami
+    "shadow-slash": ("rise", "cast"), "tactical-sidestep": ("dash", "crouch"), "apple-toss": ("guard", "punch"),
+    "repel-aura": ("crouch", "power"), "channeled-judgment": ("rise", "guard", "crouch", "power", "cast"),
     # The off-duty hero
     "flurry": ("punch",), "flick": ("guard", "punch"), "flip": ("power", "crouch"), "hop": ("dash",),
     "big-punch": ("guard", "punch"), "yawn": ("power",), "panic": ("power",), "sprint": ("run",),

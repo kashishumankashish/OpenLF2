@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Jack in the Box, Light and Luffy, and of what they, Rick Sanchez, Batman and Heisenberg
+"""Placeholder art of Jack in the Box and Luffy, and of what they, Light Yagami, Rick Sanchez, Batman and Heisenberg
 throw, call and open. Used by make_placeholders.py. All of it is original."""
 import math
 
@@ -66,44 +66,6 @@ def jack(pose):
         s.dot(along(head, tilt, -0.6, side), 1.8, INK)
     s.dot(along(head, tilt, -2, 5), 2.2, (226, 110, 96))
     boxer("near", glove)
-    return turned(s, pose)
-
-
-def notebook_strategist(pose):
-    """An owl who runs a library: round head with two tufts, amber eyes, a tan blazer, a red tie, a fat ledger under one
-    wing."""
-    tan, tan_dark, red, feather, dark = (206, 168, 112), (160, 122, 76), (206, 48, 52), (132, 96, 72), (92, 66, 54)
-    pale, amber, shirt, trousers = (238, 216, 180), (255, 190, 60), (250, 246, 238), (78, 70, 88)
-    s, j = body(6.2, pose, {"leg": 10.6, "arm": 8.6, "torso": 15})
-    with_angles(j, pose)
-    hip, neck, up, lean = j["hip"], j["neck"], j["up"], j["lean"]
-    for swing, long in ((20, 9), (34, 8)):                                           # tail feathers
-        s.limb(hip, point(hip, up + 180 - swing + lean * 0.4, long), 4, dark, 2.4)
-    hand, _ = hands(s, j, "far", tan_dark, 4.4, feather, 4)
-    s.shape(hand, up, [(-4.4, -5.6), (4.4, -5.6), (4.4, 5.6), (-4.4, 5.6)], (62, 42, 70))    # the ledger
-    s.shape(hand, up, [(-3.2, -5), (4.8, -5), (4.8, -3.8), (-3.2, -3.8)], shirt)
-    s.shape(hand, up, [(-1.6, 0), (2.2, 0), (2.2, 2.6), (-1.6, 2.6)], amber)
-    for name, color in (("leg2", (56, 50, 66)), ("leg", trousers)):
-        legs(s, j, name, color, 4.6, amber if name == "leg" else (196, 138, 44))
-    s.shape(hip, up, [(-5, -2.4), (5, -2.4), (6, 13), (3, 17), (-4, 17), (-6, 12)], tan)
-    s.shape(hip, up, [(1.4, 3), (4.4, 6), (5.4, 15), (2, 17)], shirt)
-    s.shape(hip, up, [(2.8, 16), (4.4, 15.4), (4.6, 7), (3.2, 4.6), (2.2, 7)], red)
-    s.limb(along(hip, up, 2, 1), along(hip, up, 15, 1.4), 1, tan_dark)
-    tilt = j["head_up"]
-    skull = point(neck, tilt, 5.6)
-    s.dot(skull, 14, feather, 13)
-    for side, lean_out in ((-4, -4.4), (4, 3)):
-        s.limb(along(skull, tilt, 4, side), along(skull, tilt, 10.4, side + lean_out), 3.6, dark, 0.8)
-    for side in (-0.6, 5):
-        s.dot(along(skull, tilt, 0.6, side), 6.8, pale)
-        s.dot(along(skull, tilt, 0.6, side + 0.3), 4.6, amber)
-        s.dot(along(skull, tilt, 0.6, side + 0.8), 2.4, INK)
-    s.limb(along(skull, tilt, 4.4, -4), along(skull, tilt, 2.8, 2), 1.4, dark)       # a stern brow
-    s.limb(along(skull, tilt, 2.8, 2.6), along(skull, tilt, 4.4, 8), 1.4, dark)
-    s.shape(skull, tilt, [(1.6, -1), (4.4, -1), (3.6, -4.6)], (236, 150, 60))
-    hand, angle = hands(s, j, "near", tan, 4.8, feather, 4.4)
-    s.limb(hand, point(hand, angle + 40, 9), 1, shirt)                               # the quill
-    s.limb(point(hand, angle + 40, 4), point(hand, angle + 40, 10), 2.8, shirt, 1)
     return turned(s, pose)
 
 
@@ -620,8 +582,7 @@ def effects():
     save("fx-fist", pictures)
 
 
-# Rick Sanchez, Batman, Ash Ketchum and Heisenberg are not here: they have art of their own, which a stand-in must not
-# replace.
+# Rick Sanchez, Batman, Ash Ketchum, Light Yagami and Heisenberg are not here: they have art of their own, which a stand-in
+# must not replace.
 # What Ash Ketchum calls is not drawn above for the same reason.
-FIGHTERS = {"jack-box": jack, "notebook-strategist": notebook_strategist,
-            "rubber-pirate": rubber_pirate}
+FIGHTERS = {"jack-box": jack, "rubber-pirate": rubber_pirate}
