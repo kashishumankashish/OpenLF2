@@ -24,7 +24,7 @@ and keeps them in that browser only.
 - **A few strips are enough.** What has no strip keeps its present picture.
 - **Loops:** most fighters have 16 cells: one for standing (the first sprite) and two for walking. Iron Man, Gamma
   Titan, Spiderman, Ghost Rider, Rick Sanchez, Batman, Eren Yeager (his giant too), Harry Potter, Ash
-  Ketchum and Saitama show four of each.
+  Ketchum, Saitama and Light Yagami show four of each (Light stands in the second and the last one only).
 - **Single cells:** `cells_30-33.png` or `cell_40.png` fills just those. Ghost Rider has a [guide](hellfire-rider/README.md)
   with a strip and a prompt for each of his 70 cells.
 

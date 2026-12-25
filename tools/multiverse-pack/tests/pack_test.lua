@@ -346,7 +346,7 @@ test("Unravel breaks a guard and throws everyone near far away", function()
     assert(lost(first) >= 110 and lost(second) >= 110, lost(first) .. " " .. lost(second))
 end)
 
-for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist", "monster-trainer"}) do
+for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist", "monster-trainer", "notebook-strategist"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
     local form = fighter:match("^titan%-shifter%-(.+)$")
     local owner, settings = {}, form and config("titan-shifter").forms[form] or config(fighter)
@@ -366,7 +366,13 @@ test("the 70 cells of " .. fighter .. ": the config and the packers' layout agre
         assert(frame.picture >= -1 and frame.picture < 70, index)
         shown[frame.picture] = true
     end
-    for cell = 0, 69 do assert(shown[cell], "nothing shows cell " .. cell) end
+    local spare = {} -- the cells of standing that his config leaves out
+    if settings.idle then
+        for cell = 0, 3 do spare[cell] = true end
+        for _, cell in ipairs(settings.idle) do spare[cell] = nil end
+        for index = 0, 3 do assert(not spare[me.record.data.frames[index].picture], "he stands in a cell his config leaves out") end
+    end
+    for cell = 0, 69 do assert(shown[cell] or spare[cell], "nothing shows cell " .. cell) end
     for name, cell in pairs(settings.cells) do assert(cell >= 40 and cell <= 52, name) end
 end)
 end
@@ -494,6 +500,32 @@ test("Harry Potter's specials show their own cells, and his bolts leave the tip 
         assert(first and first[1] >= wand[1] and first[1] <= wand[1] + wand[4], keys .. " " .. tostring(first and first[1]))
         assert(first[2] == wand[2] and first[3] == wand[3], first[2] .. " " .. first[3])
     end
+end)
+
+test("Light Yagami's specials show their own cells, he writes until the last stroke, and his apple leaves his hand", function()
+    local shown = {}
+    for _, keys in ipairs({"Fa", "Fj", "Da", "Ua", "ja"}) do
+        special("notebook-strategist", keys, {200}, 100, function(_, _, me) shown[me.record.frame(me.frame).picture] = true end)
+    end
+    for cell = 40, 52 do assert(shown[cell], "cell " .. cell) end
+    local order = {}
+    special("notebook-strategist", "ja", {200}, 100, function(_, _, me)
+        local cell = me.record.frame(me.frame).picture
+        if cell >= 40 and order[#order] ~= cell then order[#order + 1] = cell end
+    end)
+    local count = #order
+    assert(order[1] == 48 and order[2] == 49 and order[count - 1] == 51 and order[count] == 52, table.concat(order, " "))
+    local first
+    special("notebook-strategist", "Da", {}, 30, function(_, state, me)
+        for index = 0, 399 do
+            local shot = state.items[index]
+            local entry = shot and catalog.objects().by_id[shot.record.id]
+            if entry and entry.path:find("-shot", 1, true) then
+                first = first or {shot.x - me.x, me.y - shot.y, me.record.frame(me.frame).picture}
+            end
+        end
+    end)
+    assert(first[1] >= 26 and first[1] <= 39 and first[2] >= 45 and first[2] <= 48 and first[3] == 45, table.concat(first, " "))
 end)
 
 test("Ash Ketchum's specials show their own cells, and his capsules leave his hand and open where they always did", function()

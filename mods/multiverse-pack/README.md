@@ -73,7 +73,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Frisbee Disc | Defend, up, Attack | 25 | A fast disc diagonally upwards |
 | Auto-Turret | Defend, Jump, Attack | 110 | Sweeps the lane with quick fire for 6 seconds. One hit from an enemy breaks it |
 
-**Light Yagami** (`notebook-strategist`), an owl with a ledger. 400 HP and weak punches, but hard to catch.
+**Light Yagami** (`notebook-strategist`), in a tan jacket and a red tie, with a black notebook and a pen. 400 HP and weak punches, but hard to catch.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -326,7 +326,7 @@ without the original game files.
 
 - Played by the computer, fighters choose their special moves by distance, MP and what the enemy is doing
   (`lib/tactics.lua`); they do not plan combos.
-- `sheet = "full"` gives a fighter 70 cells (`lib/full.lua`): name the cells 40 to 52 under `cells`, and copy
+- `sheet = "full"` gives a fighter 70 cells (`lib/full.lua`): name the cells 40 to 52 under `cells`, `idle` picks the cells he stands in, and copy
   `layouts/hellfire-rider.json` to `layouts/my-hero.json` for the packers.
 - With 16 cells several common moves share a picture; the timing and hit areas are still their own.
 - Clouds also swallow shots that can be hit.

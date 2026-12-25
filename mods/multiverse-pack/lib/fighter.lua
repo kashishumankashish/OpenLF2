@@ -139,7 +139,7 @@ function fighter.build(registry, common, config, options)
     local size = assert(lean.sizes[config.size or "standard"],
         options.name .. ': size is "small", "standard" or "giant"')
     assert(config.sheet == nil or config.sheet == "full", options.name .. ': sheet is "full" or left out')
-    local layout = config.sheet == "full" and full.layout(config.cells, options.name) or lean
+    local layout = config.sheet == "full" and full.layout(config.cells, options.name, config.idle) or lean
     local center = {math.floor(size.cell / 2), size.cell}
     local kit = {registry = registry, layout = layout, name = options.name, owner = options.owner, sheet = options.sheet, cell = size.cell, scale = size.scale,
         lift = size.scale * lean.lift, plans = {}, center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
