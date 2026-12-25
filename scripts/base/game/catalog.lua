@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
+local constants = require("base/game/constants")
 local catalog = {}
 local cached
 local cached_backgrounds
@@ -92,6 +93,10 @@ end
 
 function catalog.selectable(fighter)
     return not fighter.hidden or require("base/game/unlock").flags.characters == 1
+end
+-- Whether a slot left on Random may become this fighter: the original's below id 30, and a mod's if its entry says random.
+function catalog.in_random(fighter)
+    return fighter.random == true or fighter.id < constants.record_id_ranges.random_fighter_end_exclusive
 end
 -- The next (step 1) or previous (step -1) selectable fighter after list position `position`
 -- (0 is Random); running past either end gives Random, as the original's -1.

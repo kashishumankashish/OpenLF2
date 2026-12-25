@@ -734,5 +734,73 @@ test("the whole menu by touch: join, open, turn the page, take a new fighter", f
     assert(state.slots[0].phase == 2, "he is taken, now the team: " .. state.slots[0].phase)
 end)
 
+-- What Random gave in many draws: every pack fighter, every original one, and never the same one twice at once.
+local function check_random(draw)
+    local seen, pack_count = {}, 0
+    for number = 1, 200 do
+        harness.seed(number * 7919)
+        local taken = {}
+        for _, index in ipairs(draw()) do
+            assert(not taken[index], "the same fighter twice")
+            taken[index], seen[index] = true, true
+        end
+    end
+    for index, fighter in ipairs(fighters) do
+        -- Record 0 is the template in the real list, which Random leaves out.
+        assert(seen[index] or fighter.record == 0, fighter.name .. " never comes up")
+        if fighter.random then pack_count = pack_count + 1 end
+    end
+    assert(pack_count == #registry.playable() and pack_count == 19, pack_count)
+end
+local function fighters_of(slots)
+    local list = {}
+    for index = 0, 7 do list[index + 1] = slots[index].fighter end
+    return list
+end
+local quiet = setmetatable({}, {__index = function() return function() end end})
+local function no_keys()
+    local held = {functions = ""}
+    for index = 0, 7 do held[index] = "" end
+    return held
+end
+
+test("Random in the character menu gives pack fighters too", function()
+    local selection, constants = need("base/ui/character_select"), need("base/game/constants")
+    local state = selection.create({mode = "versus"})
+    for index = 0, 7 do
+        state.slots[index].phase, state.slots[index].was_random = constants.character_slot_phases.ready, true
+    end
+    state.menu, state.last_menu = constants.character_menus.options, constants.character_menus.options
+    check_random(function()
+        state.slots[0].latched = false
+        local held = no_keys()
+        held[0] = "c"
+        selection.update(state, held, quiet)
+        selection.update(state, no_keys(), quiet)
+        return fighters_of(state.slots)
+    end)
+end)
+
+test("Random in the battle and championship menus gives pack fighters too", function()
+    local constants = need("base/game/constants")
+    local battle, selection = need("base/ui/battle_setup"), need("base/ui/character_select")
+    local characters = selection.create({mode = "battle"})
+    for index = 0, 7 do characters.slots[index].was_random = true end
+    local setup = battle.create(characters, battle.create_config())
+    check_random(function()
+        setup.state = constants.battle_setup_states.random_fighters
+        battle.update(setup, no_keys(), quiet)
+        return fighters_of(characters.slots)
+    end)
+    local championship = need("base/ui/championship")
+    check_random(function()
+        local state = championship.create(characters.options, false)
+        championship.update(state, no_keys(), quiet)
+        state.state = constants.championship_states.randomizing
+        championship.update(state, no_keys(), quiet)
+        return fighters_of(state.entrants)
+    end)
+end)
+
 print(passed .. " passed, " .. failed .. " failed")
 if failed > 0 then os.exit(1) end

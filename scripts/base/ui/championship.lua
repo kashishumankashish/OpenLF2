@@ -241,7 +241,7 @@ local function random_fighters(state)
                     if state.entrants[other].fighter == position then used = true end
                 end
                 if fighter.record ~= 0 and not used
-                   and fighter.id < constants.record_id_ranges.random_fighter_end_exclusive then
+                   and catalog.in_random(fighter) then
                     candidates[#candidates + 1] = position
                 end
             end

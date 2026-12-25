@@ -70,7 +70,7 @@ end
 local function pick_fighter(state)
     local candidates = {}
     for index, fighter in ipairs(state.fighters) do
-        if fighter.record >= 1 and fighter.id < constants.record_id_ranges.random_fighter_end_exclusive then
+        if fighter.record >= 1 and catalog.in_random(fighter) then
             local taken = false
             for slot = 0, 7 do
                 if state.slots[slot].fighter == index then taken = true end

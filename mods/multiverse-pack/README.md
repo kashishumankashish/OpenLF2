@@ -7,7 +7,7 @@ from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Spiderman, 6 Rick 
 Iron Man, 10 Hulk, 11 Heisenberg, 12 Harry Potter, 13 Ghost Rider, 14 Eren Yeager, 15 Doctor Strange, 16 Deadpool, 17
 Captain America, 18 Batman, 19 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
-press **Page** for more.
+press **Page** for more. A slot left on **Random** can become any of the 19 as well as one of the original fighters.
 
 ## The fighters
 

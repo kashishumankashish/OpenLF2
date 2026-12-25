@@ -396,7 +396,7 @@ local function picker_keys(state, key)
     return key
 end
 
--- State "random_fighters": slots that chose Random get a fighter not taken by another slot, below id 30.
+-- State "random_fighters": slots that chose Random get a fighter not taken by another slot.
 local function reroll(state)
     local characters = state.characters
     for index = 0, 7 do
@@ -408,7 +408,7 @@ local function reroll(state)
                 for other = 0, 7 do
                     if characters.slots[other].fighter == position then taken = true end
                 end
-                if not taken and fighter.id < constants.record_id_ranges.random_fighter_end_exclusive
+                if not taken and catalog.in_random(fighter)
                    and fighter.id ~= constants.fighter_ids.template then
                     candidates[#candidates + 1] = position
                 end
