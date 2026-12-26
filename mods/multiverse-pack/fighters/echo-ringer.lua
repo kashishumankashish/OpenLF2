@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 OpenLF2 contributors
 
--- Tolliver, a pangolin who rings the bells of a town that has none left. His echoes step out of him and fight along. With all
--- his MP he becomes the Great Toll, a horned bell beast, until its MP run out or he spends the rest on one last stroke.
+-- Tolliver, in an orange and blue tracksuit. His echoes step out of him and fight along. With all his MP he turns into a dark red
+-- beast, until its MP run out or he spends the rest on one last stroke.
 return {
     name = "Tolliver",
     size = "standard",

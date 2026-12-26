@@ -1,204 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Everything of Tolliver (echo-ringer) that is a picture or a sound: a pangolin who rings bells, the horned bell beast he
-becomes, and what his moves throw and leave behind. All of it is original. make_placeholders.py runs it with the rest; alone, it
-draws only this:
+"""The effects and sounds of Tolliver's moves (echo-ringer) and of the beast he becomes. All of it is original.
+make_placeholders.py runs it with the rest; alone, it draws only this. The two of them are not here: they have art of their own, which
+a stand-in must not replace.
 
-    python3 tools/multiverse-pack/echo_ringer.py            both sheets, the effects and the sounds
-    python3 tools/multiverse-pack/echo_ringer.py effects    not the sheets: once he has art of his own
+    python3 tools/multiverse-pack/echo_ringer.py
 """
 import math
-import sys
 import wave
 
 import numpy as np
 
-import full_poses
-from full_poses import pose
-from make_placeholders import INK, OUT, body, hands, legs, pack, point, turned, with_angles
-from newcomers import WHITE, Cell, along, save
+from make_placeholders import INK, OUT
+from newcomers import WHITE, Cell, save
 
-SCALE, SCALE_DARK, SCALE_LIGHT = (178, 126, 82), (124, 82, 60), (216, 170, 116)
-SKIN, SKIN_DARK = (240, 216, 184), (204, 170, 142)
-PLUM, PLUM_DARK, MINT, MINT_DARK = (116, 66, 136), (78, 42, 98), (124, 230, 198), (58, 164, 142)
+SCALE_LIGHT = (216, 170, 116)
+SKIN = (240, 216, 184)
+MINT, MINT_DARK = (124, 230, 198), (58, 164, 142)
 BRASS, BRASS_DARK, BRASS_LIGHT = (232, 184, 84), (172, 122, 48), (255, 232, 160)
-HIDE, HIDE_DARK, HIDE_LIGHT = (62, 78, 112), (38, 48, 78), (98, 122, 160)
-
-
-def scales(s, base, up, size, color, edge):
-    """One plate, pointing away from `up`."""
-    s.shape(base, up, [(-size, 0), (0, size * 0.9), (size, 0), (size * 0.5, -size), (0, -size * 1.4), (-size * 0.5, -size)], edge)
-    s.shape(base, up, [(-size * 0.7, 0.2), (0, size * 0.7), (size * 0.7, 0.2), (0, -size * 0.9)], color)
-
-
-def tail(s, hip, up, lean, long, first, second, bell=False):
-    """A heavy tail in rings, down behind him and up again at its end."""
-    spot, angle = along(hip, up, 1, -4), -62 - lean * 0.4
-    for ring in range(8):
-        following = point(spot, angle, long)
-        s.limb(spot, following, 9.4 - ring * 0.85, second if ring % 2 else first, 8.6 - ring * 0.85)
-        spot, angle = following, angle - 9
-    if bell:
-        s.shape(spot, 180, [(-4.6, -6), (4.6, -6), (3, 1), (1.4, 3), (-1.4, 3), (-3, 1)], BRASS)
-        s.limb((spot[0] - 4.6, spot[1] + 6), (spot[0] + 4.6, spot[1] + 6), 1.6, BRASS_DARK)
-
-
-def tolliver(p):
-    """A pangolin: a cap and a back of bronze plates, a long narrow snout, a plum waistcoat, a mint scarf, a small handbell on
-    his belt."""
-    look = p.get("look", "calm")
-    s, j = body(6.0, p, {"leg": 8.6, "arm": 8.4, "torso": 15.6, "shoulder": 3})
-    with_angles(j, p)
-    hip, neck, up = j["hip"], j["neck"], j["up"]
-    tail(s, hip, up, p["lean"], 3.4, SCALE, SCALE_DARK)
-    hands(s, j, "far", SCALE_DARK, 5, SKIN_DARK, 5)
-    legs(s, j, "leg2", SCALE_DARK, 5.8, PLUM_DARK)
-    legs(s, j, "leg", SCALE, 6.2, PLUM)
-    for name in ("leg",):
-        scales(s, j[name][0], 180, 2.6, SCALE_LIGHT, SCALE_DARK)
-    s.dot(along(hip, up, 8, 0), 15.6, PLUM, 19)
-    s.shape(hip, up, [(1, -1), (7, 1), (7.8, 10), (5, 16.4), (1.6, 15)], SKIN)                         # his front
-    s.shape(hip, up, [(-7.4, -2), (2.4, -2), (3.4, 6), (2, 16), (-6, 16), (-8, 8)], PLUM)
-    for height, across in ((15, -6), (10, -8), (5, -8.2), (0, -7)):                                 # plates down his back
-        scales(s, along(hip, up, height, across), up + 24, 4, SCALE, SCALE_DARK)
-    for button in (3, 7.4, 11.8):
-        s.dot(along(hip, up, button, 2.2), 1.6, BRASS)
-    s.limb(along(hip, up, 0.4, -7), along(hip, up, 0.4, 7), 2.2, PLUM_DARK)
-    bell = along(hip, up, -2.4, 3.4)
-    s.shape(bell, 180, [(-3, -4), (3, -4), (2, 1), (0, 2.6), (-2, 1)], BRASS)
-    s.dot((bell[0], bell[1] + 4.6), 1.6, BRASS_DARK)
-    tilt = j["head_up"]
-    skull = along(neck, tilt, 5.6, 0.6)
-    s.limb(along(neck, tilt, -1.4, -5), along(neck, tilt, -1.8, 5), 4.6, MINT)                       # the scarf, its end flying
-    s.limb(along(neck, tilt, -1.4, -5), point(along(neck, tilt, -1.4, -5), -66 - p["lean"], 8.4), 3.2, MINT_DARK, 4.6)
-    s.dot(skull, 11.6, SKIN, 11)
-    s.limb(along(skull, tilt, -0.6, 3), along(skull, tilt, -2.6, 13), 7.4, SKIN, 2.6)                 # the snout
-    s.dot(along(skull, tilt, -2.7, 13.6), 2.2, INK)
-    s.shape(skull, tilt, [(-7.4, -4), (-7.6, 3), (-4, 7.6), (1.4, 8), (6.4, 3.6), (2.4, 3), (-1, 1.6), (-3, -4)], SCALE_DARK)
-    for height, across, size in ((6, 1.4, 2.8), (5.2, -2.6, 3), (1.4, -5.4, 3)):
-        scales(s, along(skull, tilt, height, across), tilt + 30, size, SCALE, SCALE_DARK)
-    eye = along(skull, tilt, 1, 3.6)
-    if look == "shut":
-        s.limb(along(eye, tilt, 0.2, -1.6), along(eye, tilt, 0.2, 1.8), 1, INK)
-    else:
-        s.dot(eye, 3.4, WHITE, 4)
-        s.dot(along(eye, tilt, -0.2, 0.6), 1.9, INK)
-        if look == "hard":
-            s.limb(along(eye, tilt, 2.4, -2), along(eye, tilt, 1, 2.4), 1.4, SCALE_DARK)
-    hand, angle = hands(s, j, "near", SCALE, 5.6, SKIN, 5.6)
-    for claw in (-24, 0, 24):
-        s.limb(hand, point(hand, angle + claw, 4.4), 1.5, SKIN_DARK, 0.8)
-    return turned(s, p)
-
-
-def beast(p):
-    """The Great Toll: slate blue hide, two curled brass horns, brass plates on the shoulder and a cracked bell for a chest with
-    mint light inside, hooves, a tail that ends in a bell."""
-    s, j = body(5.8, p, {"leg": 8.2, "arm": 9.6, "torso": 14.6, "shoulder": 4})
-    with_angles(j, p)
-    hip, neck, up = j["hip"], j["neck"], j["up"]
-    tail(s, hip, up, p["lean"], 3.6, HIDE, HIDE_DARK, True)
-
-    def arm(name, color, plate):
-        hand, angle = hands(s, j, name, color, 7, plate, 7.4)
-        s.limb(along(hand, angle, -3), hand, 8, plate)
-        for claw in (-30, 0, 30):
-            s.limb(hand, point(hand, angle + claw, 6.6), 2.4, BRASS_LIGHT, 0.9)
-
-    arm("far", HIDE_DARK, BRASS_DARK)
-    for name, color, hoof in (("leg2", HIDE_DARK, BRASS_DARK), ("leg", HIDE, BRASS)):
-        knee, foot, angle = j[name]
-        s.limb(hip, knee, 8.6, color, 6.4)
-        s.limb(knee, foot, 5.4, color)
-        s.limb(foot, point(foot, angle + 60, 3.2), 5.4, hoof, 6.4)
-    s.dot(along(hip, up, 8.6, 0), 19, HIDE, 20)
-    s.shape(hip, up, [(-1.4, 0), (8.4, 0.6), (7.4, 9), (4.4, 15), (0.4, 15)], BRASS)                    # the bell in its chest
-    s.limb(along(hip, up, 0.4, -1.8), along(hip, up, 1, 8.8), 2, BRASS_DARK)
-    for a, b in (((13, 2.6), (9, 4.4)), ((9, 4.4), (6, 2.4)), ((6, 2.4), (2.4, 4.6))):                  # its crack
-        s.limb(along(hip, up, *a), along(hip, up, *b), 1.6, MINT)
-    for height, across in ((16, -5), (10, -8.6), (4, -8.8)):
-        s.shape(along(hip, up, height, across), up + 50, [(-3.4, -1), (0, 7.4), (3.4, -1)], HIDE_LIGHT)
-    tilt = j["head_up"] - 10
-    skull = along(neck, tilt, 4, 3)
-    s.dot(skull, 12.6, HIDE, 11.6)
-    s.limb(along(skull, tilt, -1, 3), along(skull, tilt, -3.6, 9.6), 8.4, HIDE, 6.6)
-    s.dot(along(skull, tilt, -3, 12), 3, HIDE_DARK)
-    if p.get("look") == "roar":
-        s.shape(skull, tilt, [(3, -5), (13, -4.6), (11, -10), (4, -9)], INK)
-        for tooth in (5.4, 8.6, 11.4):
-            s.shape(along(skull, tilt, -4.8, tooth), tilt, [(-1, 0), (1, 0), (0, -2.8)], WHITE)
-    else:
-        s.limb(along(skull, tilt, -6, 5.4), along(skull, tilt, -5.8, 11.6), 1.1, HIDE_DARK)
-    s.dot(along(skull, tilt, 1.2, 4.4), 3.4, MINT, 2.6)
-    s.dot(along(skull, tilt, 1.2, 5), 1.2, WHITE)
-    spot, angle = along(skull, tilt, 4.6, -3.4), tilt - 170                                               # the horn: a curl
-    for ring in range(11):
-        following = point(spot, angle + 90, 2.7 - ring * 0.1)
-        s.limb(spot, following, 5.6 - ring * 0.42, BRASS_DARK if ring % 3 == 2 else BRASS, 5.2 - ring * 0.42)
-        spot, angle = following, angle - 34
-    arm("near", HIDE, BRASS)
-    shoulder = j["near"][0]
-    s.dot(shoulder, 9, BRASS_DARK, 8.4)
-    s.dot(along(shoulder, up, 0.8, 0.6), 6.6, BRASS, 6)
-    return turned(s, p)
-
-
-def pick(name, *numbers):
-    return [dict(full_poses.STRIPS[name][number]) for number in numbers]
-
-
-POSES = {
-    "cells_40-44": [
-        pose(-8, (64, 118), (72, 112), (20, -8), (-20, -30), look="hard"),                       # Ringing Drill: ready, held out, on the way
-        pose(2, (74, 92), (68, 98), (28, -2), (-24, -36), look="hard"),
-        pose(40, (90, 90), (84, 96), (34, -30), (-50, -76), look="hard", head=26),
-        pose(-6, (166, 178), (-40, -10), (28, 4), (-18, -34), look="hard", head=-16),             # Change Ringing: uppercut, heel
-        pose(-18, (-60, -20), (70, 120), (72, 40), (6, -60), look="hard")],
-    "cells_45-50": [
-        pose(6, (52, 150), (60, 146), (26, -10), (-20, -30), look="shut"),                       # Two Echoes: hands together, thrown wide
-        pose(-6, (108, 120), (-108, -120), (28, 2), (-26, -8), look="hard"),
-        pose(30, (60, 150), (50, 160), (70, -40), (20, -76), look="shut"),                       # Dropped Bell: ducks, lands
-        pose(18, (-50, -20), (60, 40), (62, -30), (-30, -70)),
-        pose(20, (30, 140), (24, 150), (24, -10), (-20, -34), look="shut", head=14),              # The Great Toll: clutches his chest, bends, bursts open
-        pose(46, (20, 60), (34, 70), (50, -30), (-10, -60), look="hard", head=6)],
-    "cells_51-55": [
-        pose(-20, (130, 160), (-130, -160), (30, 6), (-28, -6), look="hard", head=-22),
-        pose(44, (24, 4), (40, 14), (84, -60), (6, -88), look="shut", head=26)] + pick("cells_51-55", 2, 3, 4),   # worn out, on one knee
-}
-
-
-def low(poses, lean=16, bend=12):
-    """The same poses, for something that carries its head low."""
-    changed = []
-    for one in poses:
-        one = dict(one)
-        if "turn" not in one:
-            one["lean"], one["head"] = one["lean"] + lean, one.get("head", 0) - lean * 0.4
-            one["leg"], one["leg2"] = (one["leg"][0] + bend, one["leg"][1] - bend), (one["leg2"][0] + bend * 0.4, one["leg2"][1] - bend)
-        changed.append(one)
-    return changed
-
-
-BEAST_POSES = {name: low(poses) for name, poses in full_poses.STRIPS.items() if name not in ("cells_66-69", "cells_60-65")}
-BEAST_POSES.update({
-    "cells_40-44": [
-        pose(56, (30, 10), (44, 20), (84, -56), (10, -84), head=10),                              # rises: three
-        pose(34, (30, 50), (-20, 20), (60, -36), (-6, -56)),
-        pose(4, (126, 150), (-126, -150), (32, 0), (-26, -14), head=-20, look="roar"),
-        pose(6, (-70, -30), (60, 100), (40, -10), (-24, -44)),                                   # Chain Clapper: back, out
-        pose(34, (88, 90), (-60, -30), (54, -6), (-34, -46), look="roar")],
-    "cells_45-50": [
-        pose(40, (20, 50), (-30, -60), (50, -30), (-10, -56), head=14),                           # Bellow: breath, out
-        pose(12, (100, 70), (-100, -70), (44, -10), (-30, -30), head=-34, look="roar"),
-        pose(-4, (164, 186), (150, 176), (32, -10), (-20, -40), head=-14),                        # Falling Bell: up, down
-        pose(44, (54, 40), (66, 50), (64, -24), (-26, -56), look="roar"),
-        pose(60, (-20, 20), (40, 60), (86, -50), (0, -90), head=20),                              # Horn Bolt: low, lands
-        pose(38, (-70, -40), (60, 30), (66, -30), (-44, -76))],
-    "cells_51-55": [
-        pose(18, (74, 84), (66, 92), (44, -20), (-30, -46), head=-16, look="roar"),               # Last Stroke: held in front, let go
-        pose(38, (92, 92), (86, 96), (58, -10), (-40, -54), look="roar")] + low(pick("cells_51-55", 2, 3, 4), 8, 6),
-})
+HIDE_DARK = (38, 48, 78)
 
 
 # ---- Effects -----------------------------------------------------------------------------------------------------
@@ -410,13 +231,10 @@ def sounds():
     write("fx-swell", 1.5, 0.6, lambda t, h: (tone(t, 34, 12) + tone(t, 51, 18) * 0.6 + tone(t, 68, 60) * 0.4 + soft(h, 40) * 0.16) * (t / t[-1]) ** 1.3)
 
 
-def make(only_effects=False):
-    if not only_effects:
-        pack(full_poses.write_strips("echo-ringer", tolliver, POSES), "--fighter", "echo-ringer")
-        pack(full_poses.write_strips("echo-ringer-beast", beast, BEAST_POSES), "--fighter", "echo-ringer", "--form", "beast")
+def make():
     effects()
     sounds()
 
 
 if __name__ == "__main__":
-    make("effects" in sys.argv[1:])
+    make()

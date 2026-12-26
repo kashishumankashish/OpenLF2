@@ -103,8 +103,8 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Shock Uppercut | Defend, up, Attack | 40 | Rising punch that stuns, or knocks down whoever is in the air |
 | Cape Swoop | Defend, up, Jump | 40 | High leap, then a diving kick aimed at the nearest enemy ahead |
 
-**Tolliver** (`echo-ringer`), a pangolin with a handbell on his belt, who rings the bells of a town that has none left. A quick
-trickster of ordinary health; his echoes step out of him and fight along.
+**Tolliver** (`echo-ringer`), in an orange and blue tracksuit. A quick trickster of ordinary health; his echoes step out of him and fight
+along, and with all his MP he turns into a dark red beast.
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ trickster of ordinary health; his echoes step out of him and fight along.
 | Change Ringing | Defend, up, Attack | 125 | An uppercut, two echoes that keep the enemy in the air, and a heel from above |
 | Two Echoes | Defend, down, Attack | 250 | Two echoes fight for 12 seconds. They have 20 HP, go at the first hit and cannot call others |
 | Dropped Bell | Defend, forward or down, Jump | 100 | Gone in smoke, a bell falls in his place; he steps out 150 pixels ahead, or 70 across the stage |
-| The Great Toll | Defend, Jump, Attack | 500, or 300 below 35 percent health | Throws everyone near back and becomes a horned bell beast. It heals nothing |
+| The Great Toll | Defend, Jump, Attack | 500, or 300 below 35 percent health | Throws everyone near back and becomes the beast. It heals nothing |
 
 The beast starts with 60 percent of the price as its MP, loses 16 a second and gets none back, so it lasts about 17 seconds at most. It is
 as large a target as he is and takes the same damage, with quicker, longer and harder blows.
