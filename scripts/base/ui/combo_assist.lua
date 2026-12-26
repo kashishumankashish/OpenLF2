@@ -8,7 +8,7 @@
 -- It also clears what a special move leaves behind: other half-done sequences, which would swallow the next
 -- Defend (see control.has_leftover).
 --
--- And it plays the moves of the slide controls (see touch_gamepad.slide): a finger that went from Defend over Attack or
+-- And it plays the moves of the slide controls (see touch_gamepad.slide): a finger that went over Defend and Attack or
 -- Jump. While it is on its way the fighter keeps defending and everything is put in order, so that the move starts with
 -- the first keys the match reads after the finger lifts.
 --
@@ -82,7 +82,7 @@ local function find_move(state, held, can)
     end
 end
 
-local function play(state, raw, can)
+local function play(state, raw, can, sliding)
     state.frame = state.frame + 1
     local held = {}
     for _, letter in ipairs(letters) do
@@ -91,7 +91,7 @@ local function play(state, raw, can)
         if state.held[letter] and not held[letter] then state.released[letter] = state.frame end
     end
     state.held = held
-    if not state.move then
+    if not state.move and not sliding then
         state.move = find_move(state, held, can)
         if state.move then state.pressed.f = long_ago end -- one move for each Defend
     end
@@ -145,9 +145,10 @@ local function any(text, wanted) return wanted ~= "" and text:find("[" .. wanted
 local function slide_step(slide, move, last, can, fighter)
     local reached = fighter.sequence(move.hit, move.direction == "l")
     local defend = slide.lifted and "" or "f"
-    if reached == directed and move.hit ~= "ja" then
-        if not slide.lifted then return defend .. move.direction end
-        if any(last, move.action) then return move.direction end
+    if reached == directed and (slide.lifted or move.hit ~= "ja") then
+        local first = move.hit == "ja" and "b" or move.direction
+        if not slide.lifted then return defend .. first end
+        if any(last, move.hit == "ja" and "c" or move.action) then return first end
         return move.direction .. move.action, true
     end
     if reached == defended then
@@ -156,9 +157,8 @@ local function slide_step(slide, move, last, can, fighter)
         if can(move.hit, true) or (move.hit == "ja" and fighter.triple and not can("ja")) then
             return move.direction .. move.action, true
         end
-        -- In another frame (a punch, a roll) the game remembers a move whose button comes after its direction. Defend, Jump,
-        -- Attack would jump first, so it waits.
-        return move.hit == "ja" and "" or move.direction
+        -- In another frame (a punch, a jump, a roll) the game remembers a move whose keys come one after the other.
+        return move.hit == "ja" and "b" or move.direction
     end
     if any(last, "f") then return "" end
     slide.presses = slide.presses + 1
@@ -224,7 +224,7 @@ end
 -- touch_gamepad.slide. Returns the letters to play.
 function combo_assist.update(state, raw, can, leftover, fighter, slide)
     raw = wait_for_move(state, raw, fighter)
-    local played = play(state, raw, can)
+    local played = play(state, raw, can, slide ~= nil or state.slide ~= nil)
     local sliding = not state.final and play_slide(state, raw, can, fighter, slide)
     if state.final then
         sliding, state.final.left = state.final.letters, state.final.left - 1

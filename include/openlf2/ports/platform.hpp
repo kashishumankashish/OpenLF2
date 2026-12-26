@@ -229,6 +229,9 @@ public:
     // Shows or hides the on-screen keyboard where the system has one; `text` of the snapshot
     // only carries typing while it is active.
     virtual void set_text_input(bool active) = 0;
+    // Hands the slide controls to the page around the web build, which draws them over the picture. Only that build asks
+    // for them (InputSnapshot::slide_controls).
+    virtual void show_touch_pad(const std::string&) {}
     // Applies the scaling mode without recreating the window. A mode the renderer cannot do
     // (`supports` is false) is replaced by `nearest`.
     virtual Result<void> set_render_filter(RenderFilter filter) = 0;

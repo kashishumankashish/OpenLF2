@@ -44,6 +44,10 @@ EM_ASYNC_JS(void, wait_animation_frame, (), {
 });
 // The switch for the touch controls on the page (dist/web/index.html) sets Module.slideControls, at any time.
 EM_JS(int, page_wants_slide_controls, (), { return Module['slideControls'] ? 1 : 0; });
+// dist/web/touch-pad.js draws them.
+EM_JS(void, page_shows_touch_pad, (const char* text), {
+    if (typeof Module['touchPad'] === 'function') Module['touchPad'](UTF8ToString(text));
+});
 #endif
 // The open-file dialog's result. SDL may call back on another thread and after the platform is
 // gone, so the slot lives for the whole process.
@@ -662,6 +666,13 @@ public:
         return {static_cast<int>(std::floor(left)), static_cast<int>(std::floor(top)),
                 static_cast<int>(std::ceil(right)), static_cast<int>(std::ceil(bottom))};
     }
+#ifdef __EMSCRIPTEN__
+    void show_touch_pad(const std::string& text) override {
+        if (text == touch_pad_) return;
+        touch_pad_ = text;
+        page_shows_touch_pad(text.c_str());
+    }
+#endif
     void set_text_input(bool active) override {
         if (active == text_input_ || !window_) return;
         text_input_ = active;
@@ -1272,6 +1283,9 @@ private:
     Uint64 rebuild_after_ = 0;
     bool enter_consumed_ = false; // Enter belongs to an Alt+Enter until it is released
     bool text_input_ = false;
+#ifdef __EMSCRIPTEN__
+    std::string touch_pad_; // what the page shows now
+#endif
     // Touch: the finger that acts as the pointer, its last position in viewport coordinates,
     // and whether the pointer last moved by touch rather than by the mouse or a key.
     std::optional<SDL_FingerID> finger_;

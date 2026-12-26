@@ -295,6 +295,10 @@ function flow.draw(state, context)
         state.touch_gamepad.fast_on = speed.fast
         touch_gamepad.draw(state.touch_gamepad, context)
     end
+    -- The page around the web build draws the slide controls itself, above the picture; a question comes first.
+    if state.page_pad then
+        context.touch_pad(gamepad_mode(state) and not state.quit_dialog and touch_gamepad.page_text(state.touch_gamepad) or "off")
+    end
     local status = recording.status_text()
     if status then font.gdi(context, i18n.clip(status, 128), 3, 0x213, recording.status_color())
     elseif state.volume_text then font.gdi(context, state.volume_text, 3, 0x213, 0x00ff00) end
@@ -400,7 +404,10 @@ function flow.update(state, raw, context)
     local available = {}
     for _, chord in ipairs({"da", "dj", "daj"}) do available[chord] = control.chord_available(fighter, chord) end
     touch_gamepad.set_available(state.touch_gamepad, available)
-    if input.slide_controls ~= nil then touch_gamepad.set_slide(state.touch_gamepad, input.slide_controls) end
+    if input.slide_controls ~= nil then
+        state.page_pad = true
+        touch_gamepad.set_slide(state.touch_gamepad, input.slide_controls)
+    end
     local touched, pause_held, fast_held = touch_gamepad.update(state.touch_gamepad,
         active_screen and gamepad_input or {touch_active = false, screen = input.screen}, mode)
     -- The pause button is F1; the match toggles on its press.

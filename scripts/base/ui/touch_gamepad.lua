@@ -51,12 +51,13 @@ local chords = {"da", "dj", "daj"}
 local chord_letters = {da = {"f", "c"}, dj = {"f", "b"}, daj = {"f", "b", "c"}}
 local chord_labels = {da = "D+A", dj = "D+J", daj = "D+J+A"}
 local chord_fill, chord_pressed = {70, 55, 95}, {130, 105, 190}
--- The slide controls have no chord buttons, and Defend and Attack change places: Defend is the big one, where the
--- thumb rests and every slide begins.
-local slide_places = {f = "c", c = "f"}
+-- The slide controls have three buttons of one size and no chords. Defend is where the thumb rests, Attack left of it,
+-- Jump above; between any two there is room for a short slide that passes well clear of the third.
+local slide_places = {f = {right = 188, bottom = 92, radius = 38}, c = {right = 286, bottom = 146, radius = 38},
+    b = {right = 184, bottom = 196, radius = 38}}
 local function build_buttons(layout, screen, slide)
     local function button(action, label, fill, pressed)
-        local config = layout[slide and slide_places[action] or action]
+        local config = (slide and slide_places or layout)[action]
         local letters = chord_letters[action]
         label = label or chord_labels[action]
         return {action = action, letters = letters, label = label, x = screen.right - math.floor(config.right),
@@ -70,16 +71,22 @@ local function build_buttons(layout, screen, slide)
     return list
 end
 local outline = {18, 18, 22}
+local disabled_fill = {34, 34, 38}
 
--- A slide: a finger that comes down on Defend and goes on to Attack, Jump or both without lifting. Defend is held all
--- the way; the move comes out when the finger lifts. Distances are in viewport pixels, from a button's edge.
+-- A slide: a finger that comes down on a button and goes on to others without lifting. With Defend among them it is a
+-- combo, whatever the order, which comes out when the finger lifts; until then Defend is held from the moment it is
+-- reached. Distances are in viewport pixels, from a button's edge.
 local slide_rules = {
     passing = 14,     -- a finger passing this close to a button collects it
     least = 20,       -- but only once it has gone this far from where it came down: a resting thumb rolls a little
-    home = 6,         -- this far inside Defend again, the slide starts over: the way to take one back
+    home = 6,         -- this far inside the button it started on again, the slide starts over: the way to take one back
     direction = 8,    -- frames a direction still counts after the stick was let go
 }
-local disabled_fill = {34, 34, 38}
+-- Attack and Jump may be the start of a slide to Defend, and a punch or a jump would come before its move. So their press
+-- waits this many frames, and as long as the finger is on its way. It does not wait when there is no such move, when
+-- another finger holds Defend, or right after the same button (hitting it again and again).
+local press_patience = {c = 1, b = 2}
+local press_limits = {step = 1.4, distance = 2, longest = 10, again = 12}
 
 -- The run pulse: release/press/release/press, mimicking a human double-tap within the dash
 -- window. Each step holds two frames since input is only re-read every other frame.
@@ -144,19 +151,26 @@ end
 
 function gamepad.create(layout, digipad)
     local state = {layout = layout, digipad = digipad == true, held = {}, available = {}, visible = false, run_pulse_step = 0,
-        keys = {}, known = {}, fingers = {}, slide_style = false}
+        keys = {}, known = {}, fingers = {}, slide_style = false, queue = {}, queue_wait = 0,
+        clock = 0, pressed_at = {}}
     fit(state, default_screen)
     return state
 end
 
--- Switches between the usual controls and the slide controls (a stick wherever the thumb lands, a big Defend, moves by
--- sliding). Fingers that are down start over.
+-- Forgets every finger and key.
+local function release_all(state)
+    state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
+    state.queue, state.queue_wait = {}, 0
+end
+
+-- Switches between the usual controls and the slide controls (a stick wherever the thumb lands, moves by sliding from
+-- button to button), which the page around the web build draws, see page_text. Fingers that are down start over.
 function gamepad.set_slide(state, slide)
     slide = slide == true
     if state.slide_style == slide then return end
     local screen = state.screen
     state.slide_style, state.screen = slide, nil
-    state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
+    release_all(state)
     state.run_armed, state.run_pulse, state.heading, state.lifted = nil, nil, nil, nil
     fit(state, screen)
 end
@@ -193,49 +207,80 @@ local function passing_gap(button, ax, ay, bx, by)
     local x, y = ax + dx * share, ay + dy * share
     return edge_gap(button, x, y), x, y
 end
-local function collect(finger, action)
-    if finger.last == action then return end
-    finger.collected[action], finger.last = true, action
+-- The finger is on another button now.
+local function reach(finger, button)
+    local action = button.action
+    finger.over, finger.age = button, 0
+    finger.visited[action] = true
+    if action == "f" then finger.waiting = {}
+    else
+        finger.last = action
+        if not finger.visited.f then finger.waiting[#finger.waiting + 1] = action end
+    end
 end
 -- Takes a sliding finger on to (x, y); a fast one may cross a whole button between two positions.
 local function slide_to(state, finger, x, y)
     local reached = {}
     for _, button in ipairs(state.buttons) do
-        if button.action ~= "f" then
+        if button ~= finger.over then
             local gap, near_x, near_y = passing_gap(button, finger.x, finger.y, x, y)
-            if gap <= slide_rules.passing and gap < edge_gap(finger.defend, near_x, near_y)
+            if gap <= slide_rules.passing and gap < edge_gap(finger.over, near_x, near_y)
                and (near_x - finger.start_x) ^ 2 + (near_y - finger.start_y) ^ 2 >= slide_rules.least ^ 2 then
-                reached[#reached + 1] = {action = button.action, way = (near_x - finger.x) ^ 2 + (near_y - finger.y) ^ 2}
+                reached[#reached + 1] = {button = button, way = (near_x - finger.x) ^ 2 + (near_y - finger.y) ^ 2}
             end
         end
     end
     table.sort(reached, function(a, b) return a.way < b.way end)
-    for _, button in ipairs(reached) do collect(finger, button.action) end
+    for _, entry in ipairs(reached) do
+        -- Back on the button it started on, a combo is taken back (once well inside, see below).
+        if entry.button ~= finger.home or not finger.visited.f then reach(finger, entry.button) end
+    end
     finger.x, finger.y = x, y
-    if edge_gap(finger.defend, x, y) <= -slide_rules.home then finger.collected, finger.last = {}, nil end
+    if finger.visited.f and finger.over ~= finger.home and edge_gap(finger.home, x, y) <= -slide_rules.home then
+        finger.visited, finger.waiting, finger.last = {[finger.home.action] = true}, {}, nil
+        if finger.home.action ~= "f" then finger.last = finger.home.action end
+        finger.over, finger.quiet = finger.home, true -- its own button is not pressed by that
+    end
 end
 -- The directions a slide goes with, the clearest first: those of the stick, or those it had a moment ago.
 local function slide_directions(state)
     local heading = state.heading
     return heading and heading.age <= slide_rules.direction and heading.letters or {}
 end
+-- Presses what the finger has been on, one button after the other.
+local function press_waiting(state, finger)
+    for _, letter in ipairs(finger.waiting) do state.queue[#state.queue + 1] = letter end
+    finger.waiting = {}
+end
 -- A slide that ends short of a button still means the one it is nearest to.
 local function slide_end(state, finger)
-    if not finger.last and (finger.x - finger.start_x) ^ 2 + (finger.y - finger.start_y) ^ 2 >= slide_rules.least ^ 2 then
+    if (finger.x - finger.start_x) ^ 2 + (finger.y - finger.start_y) ^ 2 >= slide_rules.least ^ 2 then
         local best, best_gap = nil, state.tolerance
         for _, button in ipairs(state.buttons) do
             local gap = edge_gap(button, finger.x, finger.y)
             if gap <= best_gap then best, best_gap = button, gap end
         end
-        if best and best.action ~= "f" then collect(finger, best.action) end
+        if best and best ~= finger.over and (finger.over == finger.home or (best.action == "f" and not finger.visited.f)) then
+            reach(finger, best)
+        end
     end
-    if finger.last then
-        state.lifted = {collected = finger.collected, last = finger.last, directions = {}, lifted = true} -- the stick is read later
+    if finger.visited.f and finger.last then
+        state.lifted = {collected = finger.visited, last = finger.last, directions = {}, lifted = true} -- the stick is read later
     end
+    press_waiting(state, finger)
+end
+-- Whether an Attack or Jump that has just been touched may wait for a slide to Defend.
+local function may_wait(state, finger, letter)
+    if not (state.available.daj or state.available[letter == "c" and "da" or "dj"]) then return false end
+    if state.clock - (state.pressed_at[letter] or -1000) <= press_limits.again then return false end
+    for _, other in pairs(state.fingers) do
+        if other ~= finger and other.visited and other.visited.f then return false end
+    end
+    return true
 end
 -- What each finger does with the slide controls is settled where it came down: "stick" in the left half, "slide" on
--- Defend during a match, "button" on any other button, where it works as with the usual controls. A finger that came
--- down beside the buttons takes on the first one it meets.
+-- Defend, Attack or Jump during a match, "button" on any other button and in the menus, where it works as with the usual
+-- controls. A finger that came down beside the buttons takes on the first one it meets.
 local function follow_finger(state, touch, trail, mode)
     local finger = state.fingers[touch.id]
     if not finger then
@@ -248,15 +293,31 @@ local function follow_finger(state, touch, trail, mode)
     if not finger.role then
         local met = target_at(state, finger, mode) or target_at(state, touch, mode)
         if not met then finger.x, finger.y = touch.x, touch.y; return nil end
-        finger.role = met.action == "f" and mode == "match" and "slide" or "button"
+        finger.role = met.action and mode == "match" and "slide" or "button"
         if finger.role == "slide" then
-            finger.defend, finger.collected, finger.start_x, finger.start_y = met, {}, finger.x, finger.y
+            finger.home, finger.start_x, finger.start_y = met, finger.x, finger.y
+            finger.visited, finger.waiting = {}, {}
+            reach(finger, met)
         end
     end
     if finger.role == "button" then return target_at(state, touch, mode) end
+    local from_x, from_y = finger.x, finger.y
     for _, point in ipairs(trail) do slide_to(state, finger, point.x, point.y) end
     slide_to(state, finger, touch.x, touch.y)
-    return finger.defend
+    if finger.visited.f then
+        for _, button in ipairs(state.buttons) do
+            if button.action == "f" then return button end
+        end
+    end
+    local letter = finger.waiting[1]
+    if letter then
+        local moving = (finger.x - from_x) ^ 2 + (finger.y - from_y) ^ 2 >= press_limits.step ^ 2
+            and (finger.x - finger.start_x) ^ 2 + (finger.y - finger.start_y) ^ 2 >= press_limits.distance ^ 2
+        local patience = moving and press_limits.longest or press_patience[letter]
+        if finger.age >= patience or not may_wait(state, finger, letter) then press_waiting(state, finger) end
+    end
+    finger.age = finger.age + 1
+    return nil
 end
 -- The fingers that lifted since the last frame; `trails` holds the last bit of their way.
 local function lift_fingers(state, by_id, trails)
@@ -270,12 +331,12 @@ local function lift_fingers(state, by_id, trails)
         end
     end
 end
--- The slide under way, or the one that ended this frame: {collected = {c, b}, last, directions, lifted}, or nil.
+-- The combo under way, or the one that ended this frame: {collected = {c, b}, last, directions, lifted}, or nil.
 function gamepad.slide(state)
     if state.lifted then return state.lifted end
     for _, finger in pairs(state.fingers) do
-        if finger.role == "slide" and finger.last then
-            return {collected = finger.collected, last = finger.last, directions = slide_directions(state), lifted = false}
+        if finger.role == "slide" and finger.visited.f and finger.last then
+            return {collected = finger.visited, last = finger.last, directions = slide_directions(state), lifted = false}
         end
     end
     return nil
@@ -293,7 +354,7 @@ function gamepad.update(state, input, mode)
     state.visible = input.touch_active == true
     state.lifted = nil
     if not state.visible then
-        state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
+        release_all(state)
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         return "", false, false
@@ -322,7 +383,7 @@ function gamepad.update(state, input, mode)
     local fast_held = pressed[state.fast] == true
     state.pause_held, state.fast_held, state.mode = pause_held, fast_held, mode
     if mode == "pause" then
-        state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
+        release_all(state)
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         state.run_armed, state.run_pulse = nil, nil
@@ -410,6 +471,22 @@ function gamepad.update(state, input, mode)
         if state.run_pulse_step > #state.run_pulse then state.run_pulse = nil end
     end
 
+    -- The slide controls' Attack and Jump: pressed when their turn comes, and held while the finger stays there.
+    if state.slide_style then
+        state.clock = state.clock + 1
+        for _, finger in pairs(state.fingers) do
+            if finger.role == "slide" and not finger.visited.f and not finger.quiet and #finger.waiting == 0 and #state.queue == 0
+               and edge_gap(finger.over, finger.x, finger.y) <= state.tolerance then
+                held[finger.over.action] = true
+            end
+        end
+        if state.queue_wait > 0 then state.queue_wait = state.queue_wait - 1 end
+        if state.queue_wait == 0 and state.queue[1] then
+            local letter = table.remove(state.queue, 1)
+            held[letter], presses[letter] = true, true
+            state.pressed_at[letter], state.queue_wait = state.clock, steady_frames
+        end
+    end
     -- Any finger on a button holds it; multiple fingers can hold multiple buttons plus the stick.
     -- A disabled chord still catches fingers near it but does nothing.
     for _, button in ipairs(buttons) do
@@ -498,37 +575,28 @@ local function draw_digipad(state, context, base_color, held_color)
     if held.d or held.r then highlight(x, y, half, half) end
 end
 
--- What a slide has collected so far: the chord it stands for, and whether the fighter has a move for it. Without a
--- Defend, Jump, Attack move the last button counts.
-local function slide_chord(state, slide)
-    if slide.collected.b and slide.collected.c and state.available.daj then return "daj", true end
-    local chord = slide.last == "c" and "da" or "dj"
-    return chord, state.available[chord] == true
-end
--- A row of dots from Defend over the collected buttons, in the order they were reached.
-local function draw_slide(state, context, slide)
-    local places = {}
-    for _, button in ipairs(state.buttons) do places[button.action] = button end
-    local from = places.f
-    local other = slide.last == "c" and "b" or "c"
-    for _, action in ipairs(slide.collected[other] and {other, slide.last} or {slide.last}) do
-        local to = places[action]
-        local dx, dy = to.x - from.x, to.y - from.y
-        local distance = math.sqrt(dx * dx + dy * dy)
-        local first, last = from.radius + 2, distance - to.radius - 2
-        local count = math.max(1, math.floor((last - first) / 11))
-        for dot = 1, count do
-            local share = (first + (last - first) * (dot - 0.5) / count) / distance
-            disc(context, from.x + dx * share, from.y + dy * share, 5, outline[1], outline[2], outline[3])
-            disc(context, from.x + dx * share, from.y + dy * share, 4, chord_pressed[1], chord_pressed[2], chord_pressed[3])
-        end
-        from = to
+-- The slide controls for the page (dist/web/touch-pad.js), which draws them over the picture at the screen's own
+-- resolution and lets the buttons move with the fingers: "off", or the mode and then, each after a ';', the window's edges,
+-- the three buttons, how near a finger has to be to press and to collect one and how far it has to go for that, the pause and
+-- the fast-forward button (and whether that is on), the stick's radius, reach and leash, and the chords there is a move for.
+function gamepad.page_text(state)
+    if not state.slide_style or not state.visible then return "off" end
+    local screen, stick = state.screen, state.stick
+    local parts = {state.mode, table.concat({screen.left, screen.top, screen.right, screen.bottom}, ",")}
+    for _, button in ipairs(state.buttons) do
+        parts[#parts + 1] = table.concat({button.action, button.x, button.y, button.radius}, ",")
     end
+    parts[#parts + 1] = table.concat({state.tolerance, slide_rules.passing, slide_rules.least, slide_rules.home}, ",")
+    parts[#parts + 1] = table.concat({state.pause.x, state.pause.y, state.pause.radius}, ",")
+    parts[#parts + 1] = table.concat({state.fast.x, state.fast.y, state.fast.radius, state.fast_on and 1 or 0}, ",")
+    parts[#parts + 1] = table.concat({stick.radius, math.floor(stick.travel), math.floor(stick.leash)}, ",")
+    parts[#parts + 1] = (state.available.da and "1" or "0") .. (state.available.dj and "1" or "0") .. (state.available.daj and "1" or "0")
+    return table.concat(parts, ";")
 end
 
 -- Call only while state.visible; the caller hides it while paused or off the match screen.
 function gamepad.draw(state, context)
-    if not state.visible then return end
+    if not state.visible or state.slide_style then return end
     local stick, buttons = state.stick, state.buttons
     local button_context = {fill = function(x, y, width, height, red, green, blue)
         context.fill(x, y, width, height, red, green, blue, 168)
@@ -548,9 +616,7 @@ function gamepad.draw(state, context)
     local stick_context = {fill = function(x, y, width, height, red, green, blue)
         context.fill(x, y, width, height, red, green, blue, 84)
     end}
-    if state.slide_style and not engaged then
-        -- Nothing to show: the stick appears under the thumb.
-    elseif stick.fixed then
+    if stick.fixed then
         draw_digipad(state, stick_context, base_color, knob_color)
     else
         disc(stick_context, state.base_x, state.base_y, stick.radius, outline[1], outline[2], outline[3])
@@ -558,25 +624,12 @@ function gamepad.draw(state, context)
         disc(stick_context, state.knob_x, state.knob_y, stick.knob, outline[1], outline[2], outline[3])
         disc(stick_context, state.knob_x, state.knob_y, stick.knob_inner, knob_color[1], knob_color[2], knob_color[3])
     end
-    local slide = not state.lifted and gamepad.slide(state) or nil
-    local chord, possible
-    if slide then
-        chord, possible = slide_chord(state, slide)
-        if possible then draw_slide(state, button_context, slide) end
-    end
     for _, button in ipairs(buttons) do
         local disabled = button.letters and not state.available[button.action]
         local color = disabled and disabled_fill or (state.held[button.action] and button.pressed) or button.fill
-        local label = button.label
-        if slide and possible and slide.collected[button.action] then color = chord_pressed end
-        local label_color = disabled and 0x606060 or nil
-        if slide and button.action == "f" then
-            label = chord_labels[chord]
-            if not possible then label_color = 0x9098a8 end
-        end
         disc(button_context, button.x, button.y, button.radius, outline[1], outline[2], outline[3])
         disc(button_context, button.x, button.y, button.radius - 6, color[1], color[2], color[3])
-        font.draw(context, label, button.x, button.y - 8, nil, label_color, "center")
+        font.draw(context, button.label, button.x, button.y - 8, nil, disabled and 0x606060 or nil, "center")
     end
     context.overlay(false)
 end

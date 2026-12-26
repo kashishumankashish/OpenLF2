@@ -187,7 +187,7 @@ int create_bridge_slot(lua_State* state) {
 enum class FrameOpcode {
     viewport = 1, sprite, fill, overlay, render_area, clip, sound, rumble,
     music, speed, render_filter, text_input, replay_drop, fullscreen, action, text, file_dialog, world_sprite,
-    motion_begin, motion_end, smooth_motion
+    motion_begin, motion_end, smooth_motion, touch_pad
 };
 class FrameReader {
 public:
@@ -265,7 +265,7 @@ Result<ScriptFrame> decode_frame(lua_State* state, int table, int count) {
             group.reset();
         };
         while (reader.remaining()) {
-            const auto opcode = static_cast<FrameOpcode>(reader.integer(1, 21));
+            const auto opcode = static_cast<FrameOpcode>(reader.integer(1, static_cast<int>(FrameOpcode::touch_pad)));
             const bool grouping = opcode == FrameOpcode::motion_begin || opcode == FrameOpcode::motion_end;
             if (!grouping && ++commands > 4096) throw std::runtime_error("too many frame commands");
             switch (opcode) {
@@ -344,6 +344,10 @@ Result<ScriptFrame> decode_frame(lua_State* state, int table, int count) {
                 frame.render_filter = static_cast<RenderFilter>(reader.integer(0, 2));
                 break;
             case FrameOpcode::text_input: set_flag(frame.text_input); break;
+            case FrameOpcode::touch_pad:
+                if (frame.touch_pad) throw std::runtime_error("duplicate touch pad");
+                frame.touch_pad = std::string(reader.text());
+                break;
             case FrameOpcode::replay_drop: set_flag(frame.replay_drop); break;
             case FrameOpcode::fullscreen: set_flag(frame.fullscreen); break;
             case FrameOpcode::smooth_motion: set_flag(frame.smooth_motion); break;

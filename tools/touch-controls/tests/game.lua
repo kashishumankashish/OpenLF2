@@ -26,12 +26,12 @@ game.screen = {left = -172, top = 0, right = 967, bottom = 550}
 -- The buttons' places with the slide controls there, and the usual ones.
 local function from_right(x, y) return {game.screen.right - x, game.screen.bottom - y} end
 local pause, fast = {game.screen.right - 30, 30}, {game.screen.left + 30, 30}
-game.slide = {f = from_right(188, 92), c = from_right(282, 150), b = from_right(180, 186), stick = {-40, 400}, pause = pause, fast = fast}
+game.slide = {f = from_right(188, 92), c = from_right(286, 146), b = from_right(184, 196), stick = {-40, 400}, pause = pause, fast = fast}
 game.usual = {c = from_right(188, 92), f = from_right(282, 150), b = from_right(180, 186), da = from_right(72, 250),
     dj = from_right(72, 165), daj = from_right(72, 80), stick = {game.screen.left + 160, 390}, pause = pause, fast = fast}
 
 local context = {}
-for _, name in ipairs({"sound", "action", "rumble", "fill", "text", "music", "speed", "replay_drop"}) do context[name] = function() end end
+for _, name in ipairs({"sound", "action", "rumble", "fill", "text", "music", "speed", "replay_drop", "touch_pad"}) do context[name] = function() end end
 local player = {}
 player.__index = player
 
@@ -48,6 +48,11 @@ function game.fight(name, options)
     local self = setmetatable({state = state, fingers = {}, trail = {}, letters = {}, slide = not options.usual, count = 0}, player)
     local step = match.step
     self.me = state.match.match.items[0]
+    -- The stand-in's jump leaves the ground and comes down again, as the game's own do.
+    local crouch, air, landing = self.me.record.frame(211), self.me.record.frame(212), self.me.record.frame(215)
+    if crouch.next == 999 then crouch.next = 212 end
+    if air.next == 212 then air.next = 999 end
+    if landing.next == 216 then landing.next, landing.state = 219, 15 end
     for _ = 1, 12 + (options.phase or 0) do self:frame() end
     local me, other = self.me, state.match.match.items[1]
     for _, value in ipairs({me, other}) do

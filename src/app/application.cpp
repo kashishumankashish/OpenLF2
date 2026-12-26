@@ -1320,6 +1320,7 @@ Result<void> run(const Configuration& config) {
             if (!applied) return std::unexpected(applied.error());
         }
         if (frame->text_input) platform->set_text_input(*frame->text_input);
+        if (frame->touch_pad) platform->show_touch_pad(*frame->touch_pad);
         if (frame->smooth_motion) smooth = *frame->smooth_motion;
         accept_replay_drop = frame->replay_drop.value_or(false);
         if (dropped_file) {

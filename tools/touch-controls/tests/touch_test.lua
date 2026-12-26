@@ -74,27 +74,52 @@ test("the stick's finger presses no button on its way, and a finger on a button 
 end)
 
 -- ---- The buttons ---------------------------------------------------------------------------------------------------
-test("Defend is where Attack was, Attack where Defend was, Jump stays, and the three chord buttons are gone", function()
+test("three buttons of one size: Defend bottom right, Attack left of it, Jump above, and no chord buttons", function()
     local fight = game.fight("hellfire-rider")
     local seen = {}
     for _, button in ipairs(fight.state.touch_gamepad.buttons) do
         seen[button.action] = true
         equal(button.x .. " " .. button.y, slide[button.action][1] .. " " .. slide[button.action][2], button.action)
-        equal(button.radius, button.action == "f" and 44 or 32, button.action)
+        equal(button.radius, 38, button.action)
     end
     assert(seen.f and seen.c and seen.b and not seen.da and not seen.dj and not seen.daj)
 end)
 
-test("Attack, Jump and Defend act in the frame they are touched, also as the shortest tap", function()
-    for _, letter in ipairs({"c", "b", "f"}) do
+test("Defend acts in the frame it is touched, Attack one later, Jump two, also as the shortest tap", function()
+    for letter, wait in pairs({f = 0, c = 1, b = 2}) do
         local fight = game.fight("hellfire-rider")
         fight:touch(2, slide[letter])
-        fight:frame()
-        equal(fight.letters[1], letter)
-        fight:lift(2)
         fight:frame(4)
-        equal(fight:keys(), letter .. " ", letter)
+        for frame = 1, 4 do equal(fight.letters[frame], frame > wait and letter or "", letter .. " in frame " .. frame) end
+        fight = game.fight("hellfire-rider")
+        fight:touch(2, slide[letter])
+        fight:frame()
+        fight:lift(2)
+        fight:frame(5)
+        equal(fight.letters[letter == "f" and 1 or 2], letter, "a tap over in a frame")
+        equal(fight:keys():gsub("^ ", ""), letter .. " ", letter)
     end
+end)
+
+test("hitting Attack again and again, or without a move to wait for, or beside a held Defend, waits for nothing", function()
+    local fight = game.fight("hellfire-rider")
+    for tap = 1, 4 do
+        fight:touch(2, slide.c)
+        fight:frame(2)
+        fight:lift(2)
+        fight:frame(3)
+        equal(fight.letters[tap * 5 - 4], tap > 1 and "c" or "", "tap " .. tap)
+    end
+    fight = game.fight("original1")
+    fight:touch(2, slide.b)
+    fight:frame()
+    equal(fight.letters[1], "b", "no move")
+    fight = game.fight("hellfire-rider")
+    fight:touch(2, slide.f)
+    fight:frame(3)
+    fight:touch(3, slide.c)
+    fight:frame()
+    assert(fight.letters[4]:find("c"), "beside Defend: " .. fight:keys())
 end)
 
 test("Defend blocks at once and all along the slide", function()
@@ -123,17 +148,19 @@ test("a tap or a hold on Defend is only Defend, though the thumb rolls a little"
     end
 end)
 
-test("a finger that starts on Attack or Jump presses what it is on, as with the usual controls", function()
-    local fight = game.fight("hellfire-rider")
-    fight:touch(2, slide.c)
-    fight:frame(3)
-    fight:touch(2, slide.b)
-    fight:frame(3)
-    fight:touch(2, slide.f)
-    fight:frame(3)
-    fight:lift(2)
-    fight:frame(3)
-    equal(fight:keys(), "c b f ")
+test("Attack slid to Jump, or the other way, is no combo: both are pressed, one after the other", function()
+    for _, way in ipairs({{"c", "b"}, {"b", "c"}}) do
+        for _, stay in ipairs({0, 6}) do
+            local fight = game.fight("hellfire-rider")
+            fight:touch(2, slide[way[1]])
+            fight:frame(1 + stay)
+            fight:swipe(2, {slide[way[2]]}, 25)
+            fight:frame(stay)
+            fight:lift(2)
+            equal(fight:await_move(12), nil)
+            equal(fight:keys():gsub("^ ", ""):gsub("  +", " "), way[1] .. " " .. way[2] .. " ")
+        end
+    end
 end)
 
 -- ---- The slides ----------------------------------------------------------------------------------------------------
@@ -151,26 +178,33 @@ test("every fighter's every move comes out of its slide, whatever the timing", f
             for _, hit in ipairs({"Fa", "Ua", "Da", "Fj", "Uj", "Dj", "ja"}) do
                 if game.fight(name):start_of(hit) then
                     moves = moves + 1
-                    local button = hit:sub(2) == "a" and slide.c or slide.b
-                    local other = button == slide.c and slide.b or slide.c
-                    local way = hit == "ja" and {other, button} or {button}
+                    local routes = hit == "ja" and {"fbc", "fcb", "cfb", "cbf", "bfc", "bcf"} or (hit:sub(2) == "a" and {"fc", "cf"} or {"fb", "bf"})
                     for _, direction in ipairs(({F = {"r", "l"}, U = {"u"}, D = {"d"}, j = {"r", ""}})[hit:sub(1, 1)]) do
                         -- When the stick is pushed: before Defend, on Defend, or on the way; two speeds; both read phases.
                         for _, order in ipairs({"before", "with", "after"}) do
                             for _, speed in ipairs({18, 90}) do
-                                for phase = 0, 1 do
+                                for number = 1, #routes * 2 do
+                                    local phase, route = number % 2, routes[math.ceil(number / 2)]
                                     local fight = game.fight(name, {phase = phase, left = phase == 1})
-                                    local text = table.concat({name, hit, direction, order, speed, phase}, " ")
+                                    local text = table.concat({name, hit, route, direction, order, speed, phase}, " ")
                                     local function push() if direction ~= "" then fight:touch(1, slide.stick) fight:touch(1, beside(slide.stick, direction)) end end
+                                    local early
+                                    fight.watch = function() -- a punch or a jump
+                                        local state = fight.me.frame < 235 and fight.me.record.frame(fight.me.frame).state
+                                        if state == 3 or state == 4 then early = fight.me.frame end
+                                    end
                                     if order == "before" then push() fight:frame(5) end
                                     if order == "with" then push() end
-                                    fight:touch(2, slide.f)
-                                    fight:frame(order == "after" and 4 or 1)
+                                    fight:touch(2, slide[route:sub(1, 1)])
+                                    fight:frame(order == "after" and route:sub(1, 1) == "f" and 4 or 1)
                                     if order == "after" then push() end
+                                    local way = {}
+                                    for letter in route:sub(2):gmatch(".") do way[#way + 1] = slide[letter] end
                                     fight:swipe(2, way, speed)
                                     fight:lift(2)
                                     local move, frames = fight:await_move(16)
                                     equal(move, hit, text .. " [" .. fight:keys() .. "]")
+                                    equal(early, nil, text .. ": the button it started on came first")
                                     if hit:sub(1, 1) == "F" then equal(fight.me.facing, direction == "l" and 1 or 0, text) end
                                     slowest, fights = math.max(slowest, frames), fights + 1
                                 end
@@ -218,10 +252,40 @@ test("nothing comes out before the finger lifts, however long it stays, and the 
     equal(fight:await_move(6), "Fa")
 end)
 
+test("a slow drag that began with a punch or a jump still brings its move, right after it", function()
+    for _, name in ipairs({"hellfire-rider", "web-slinger", "arc-striker", "portal-scientist"}) do
+        for _, case in ipairs({{"cf", "Fa"}, {"bf", "Fj"}, {"cbf", "ja"}, {"bfc", "ja"}, {"bcf", "ja"}}) do
+            if game.fight(name):start_of(case[2]) then
+                local fight = game.fight(name)
+                steer(fight, "r")
+                fight:touch(2, slide[case[1]:sub(1, 1)])
+                fight:frame(6)
+                local first = fight.me.frame
+                assert(first >= 60, name .. " " .. case[1] .. ": nothing at first, frame " .. first)
+                local way = {}
+                for letter in case[1]:sub(2):gmatch(".") do way[#way + 1] = slide[letter] end
+                fight:swipe(2, way, 14)
+                fight:lift(2)
+                local move, frames = fight:await_move(75)
+                if DEBUG then print(name, case[1], frames) end
+                equal(move, case[2], name .. " " .. case[1] .. " [" .. fight:keys() .. "]")
+            end
+        end
+    end
+end)
+
 test("a slide back onto Defend is taken back, and the finger can slide again", function()
     local fight = slide_through({slide.c, slide.f}, "r")
     equal(fight:await_move(20), nil)
     equal(slide_through({slide.c, slide.f, slide.b}, "r"):await_move(6), "Fj")
+    fight = game.fight("hellfire-rider") -- the same from Attack, which is not pressed either
+    fight:touch(2, slide.c)
+    fight:frame()
+    fight:swipe(2, {slide.f, slide.c}, 25)
+    fight:frame(5)
+    fight:lift(2)
+    equal(fight:await_move(20), nil)
+    assert(not fight:keys():find("c"), fight:keys())
 end)
 
 test("a slide that ends between two buttons means the nearest, and a swipe may go past or bend", function()

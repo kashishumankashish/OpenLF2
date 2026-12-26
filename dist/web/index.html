@@ -78,9 +78,9 @@
     </label>
     <ul id="slide-help" hidden>
       <li>Touch anywhere on the left half: the joystick appears under your thumb.</li>
-      <li>Defend is the big button. Slide from it to Attack, to Jump or over both, then lift your finger: D+A, D+J or D+J+A.</li>
-      <li>Hold the joystick up, down or sideways while you slide to pick the move. Without it, the move goes forward.</li>
-      <li>Slide back onto Defend to cancel.</li>
+      <li>Drag one button onto another, then lift your finger. Defend with Attack is D+A, Defend with Jump is D+J, and all three are D+J+A, whichever you start with.</li>
+      <li>Hold the joystick up, down or sideways while you drag to pick the move. Without it, the move goes forward.</li>
+      <li>Drag back to where you started to cancel.</li>
     </ul>
   </fieldset>
   <fieldset id="mods" hidden>
@@ -111,6 +111,7 @@
 <script src="installer-store.js"></script>
 <script src="sprite-packer.js"></script>
 <script src="custom-sprites.js"></script>
+<script src="touch-pad.js"></script>
 <script>
   const installer = document.getElementById('installer');
   const start = document.getElementById('start');
@@ -258,8 +259,10 @@
       return true;
     }
   });
+  const touchPad = createTouchPad(stage, canvas);
   var Module = {
     canvas: canvas,
+    touchPad: text => touchPad.show(text), // the slide controls, whenever they change
     print: message,
     printErr: message,
     onAbort: reason => { status.textContent = 'Game stopped: ' + reason; },

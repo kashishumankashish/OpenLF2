@@ -61,6 +61,8 @@ struct ScriptFrame {
     std::vector<SoundCommand> sounds;
     std::vector<MusicCommand> music;
     std::vector<RumbleCommand> rumbles;
+    // The slide controls as the page around the web build should show them; see base/ui/touch_gamepad's page_text.
+    std::optional<std::string> touch_pad;
     std::vector<std::string> actions;
     std::optional<FileDialogText> file_dialog; // for a "replay" action in this frame
 };

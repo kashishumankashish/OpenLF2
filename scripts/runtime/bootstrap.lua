@@ -109,7 +109,7 @@ local FrameOpcode = {
     clip = 6, sound = 7, rumble = 8, music = 9, speed = 10,
     render_filter = 11, text_input = 12, replay_drop = 13, fullscreen = 14, action = 15, text = 16, file_dialog = 17, world_sprite = 18,
 
-    motion_begin = 19, motion_end = 20, smooth_motion = 21,
+    motion_begin = 19, motion_end = 20, smooth_motion = 21, touch_pad = 22,
 }
 local RumbleTarget = {gamepad = 0, phone = 1}
 local MusicKind = {play = 0, stop = 1, resume = 2, volume = 3}
@@ -177,6 +177,8 @@ local function render(input)
         command(FrameOpcode.render_filter, RenderFilter[filter] or INVALID_ENUM)
     end
     function context.text_input(active) command(FrameOpcode.text_input, active) end
+    -- The slide controls for the page around the web build (see base/ui/touch_gamepad).
+    function context.touch_pad(text) command(FrameOpcode.touch_pad, text) end
     function context.replay_drop(active) command(FrameOpcode.replay_drop, active) end
     function context.fullscreen(active) command(FrameOpcode.fullscreen, active) end
     -- Smooth motion (OpenLF2 extension): the host may show pictures between two frames, moving every motion group.
