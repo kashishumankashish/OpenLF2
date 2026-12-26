@@ -24,6 +24,7 @@ python3 tools/pack_sprites.py my-strips --fighter my-hero --size standard
 | --- | --- | --- |
 | `small` | 55 pixels | 120 x 120 |
 | `standard` | 75 pixels, like the original fighters | 120 x 120 |
+| `large` | 88 pixels | 120 x 120 |
 | `giant` | 100 pixels | 160 x 160 |
 
 - **The size** is measured on the first sprite of `move.png`; everything else keeps its proportion to it.

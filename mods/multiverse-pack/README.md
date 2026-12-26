@@ -1,13 +1,13 @@
 # Fighter pack
 
-One mod for the whole roster of 21. Most fighters are one config file and one packed sprite sheet, with moves from a
+One mod for the whole roster of 22. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
-from Random: once for Wolverine, 2 Wanda, 3 Tolliver, 4 Thor, 5 Stitch, 6 Spiderman, 7 Saitama, 8 Rick Sanchez, 9
-Luffy, 10 Light Yagami, 11 Iron Man, 12 Hulk, 13 Heisenberg, 14 Harry Potter, 15 Ghost Rider, 16 Eren Yeager, 17
-Doctor Strange, 18 Deadpool, 19 Captain America, 20 Batman, 21 Ash Ketchum. On a
+from Random: once for Wolverine, 2 Wanda, 3 Tolliver, 4 Tobin Wicks, 5 Thor, 6 Stitch, 7 Spiderman, 8 Saitama, 9 Rick
+Sanchez, 10 Luffy, 11 Light Yagami, 12 Iron Man, 13 Hulk, 14 Heisenberg, 15 Harry Potter, 16 Ghost Rider, 17 Eren
+Yeager, 18 Doctor Strange, 19 Deadpool, 20 Captain America, 21 Batman, 22 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
-press **Page** for more. A slot left on **Random** can become any of the 21 as well as one of the original fighters.
+press **Page** for more. A slot left on **Random** can become any of the 22 as well as one of the original fighters.
 
 ## The fighters
 
@@ -126,6 +126,48 @@ as large a target as he is and takes the same damage, with quicker, longer and h
 | Falling Bell | Defend, down, Attack | 60 | A huge bell comes down in front of it, wide across the stage, and throws everyone there high |
 | Horn Bolt | Defend, forward or down, Jump | 25 | Gone and there again 190 pixels ahead, or 90 across the stage |
 | Last Stroke | Defend, Jump, Attack | 0 | A slow wind-up that any hit stops, then a black bell rolls down the lane and goes off for 165; no guard stops it. Then he is himself again and worn out for over a second |
+
+**Tobin Wicks** (`lamplighter`), a pine marten who lights street lamps. The four panes of his brass lantern hold the light of four
+far stars, and whoever lives there takes his place when he turns one. Quick and hard to catch, but his own blows are weak.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Shoves and a kick | Attack, three times | 0 | Four fifths of a common fighter's damage |
+| Cobble Skid | Run, then Attack | 0 | A long, low slide that chest-high blows and shots go over |
+| Tuck and Tumble | Defend, forward or down, Jump | 0 | A roll ahead or across the stage. Nothing can hit him on the way, but before and after it |
+| Turn the Pane: Calder | Defend, forward, Attack | 150 | A flash pushes everyone near away without hurting, and he is the fire form |
+| Turn the Pane: Whisk | Defend, up, Attack | 150 | The same, the speed form |
+| Turn the Pane: Dunmore | Defend, down, Attack | 150 | The same, the heavy form |
+| Turn the Pane: Agate | Defend, Jump, Attack | 150 | The same, the crystal form |
+
+A form keeps the health and MP he had; nothing is healed. It lasts until its 400 MP move, whatever is left of the MP: then the lantern
+flashes red and he is himself again, tired for a second and open to any blow. A hit during the wind-up stops the move, and he stays in
+the form. With no MP a form still has its blows and its running attack, and the MP come back as they do for everyone.
+
+| Move of a form | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Quick Turn | Defend, forward / up / down, Jump | 250 | Straight into Calder / Whisk / Dunmore, also out of a blow or a move, but not out of the 400 MP move. The direction of the form he is in leads to Agate |
+| **Calder**, an ember salamander | | | Strong from afar, common speed and guard |
+| Coal Slide | Run, then Attack | 0 | A fiery glide that leaves embers for a moment |
+| Spit Sparks | Defend, forward, Attack | 100 | A fireball; tap Attack for a second and a third |
+| Chimney | Defend, down, Attack | 150 | A column of molten rock just ahead throws everyone in it up |
+| Kiln Break | Defend, Jump, Attack | 400 | A slow glow, then a wide ring of fire all around |
+| **Whisk**, a jerboa | | | The fastest of the pack; blows hit twice and lightly, and the guard breaks early |
+| Long Tail | Run, then Attack | 0 | A long sweep that trips |
+| Ghost Miles | Defend, forward, Attack | 125 | Many quick hits down the lane, and pictures of him that hurt |
+| Dust Devil | Defend, down, Attack | 150 | Spins, drags everyone near in and throws them up |
+| Nine Places at Once | Defend, Jump, Attack | 400 | Back and forth through everyone on the lane, six times |
+| **Dunmore**, a stag beetle with four arms | | | Slow and wide, hard single blows, a guard of 80, and light hits do not stagger him |
+| Horn First | Run, then Attack | 0 | A charge that blows do not stop |
+| Double Applause | Defend, forward, Attack | 150 | A wide wave of air that blows everyone back and bursts shots |
+| Knock on the Floor | Defend, down, Attack | 150 | The ground bursts up on both sides, wide across the stage |
+| The Anvil | Defend, Jump, Attack | 400 | Over a second of wind-up, then a blow no guard stops |
+| **Agate**, a tortoise full of quartz | | | Slow to run, longer blows, a guard of 75, and blocked blows cost half |
+| Lance Step | Run, then Attack | 0 | A thrust with a blade of quartz |
+| Splinter Volley | Defend, forward, Attack | 100 | Five fast splinters |
+| Return to Sender | Defend, up, Attack | 125 | A pane of quartz sends shots back to whoever fired them and pushes attackers away |
+| Quartz Hedge | Defend, down, Attack | 150 | Four rows of spikes ahead, one after the other |
+| Cathedral | Defend, Jump, Attack | 400 | A field of spires, wide across the stage, that hits several times and wears down guards |
 
 **Luffy** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
 
@@ -259,7 +301,7 @@ him while he winds up a special or charges.
 ```lua
 return {
     name = "My Hero",
-    size = "standard",                                   -- small, standard or giant
+    size = "standard",                                   -- small, standard, large or giant
     hp = 500,                                            -- 500 if left out
     power = 1,                                           -- how hard his common attacks hit
     guard = 31,                                          -- how much blocking he takes before his guard breaks
@@ -273,6 +315,11 @@ return {
     lunge = {times = 1.5, push = 22, fall = 30},         -- optional: another blow while running, see lib/lunge.lua
     voice = {hit = "fx-slap", block = "fx-thud"},        -- optional: his own sounds for blows and guard, see lib/voice.lua
     encore = {every = 3, cells = {"kick"}, damage = 10},  -- optional: an echo of him with his blows, see lib/echo.lua
+    run_attack = {kind = "rush", name = "Skid", mp = 0}, -- optional: a whole move while running, instead of `lunge`
+    blows = {light = {effect = 23}, heavy = {fall = 70}}, -- optional: what his common blows do, see lib/blows.lua
+    girth = 1.15,                                        -- optional: as wide a target as this
+    brace = 70,                                          -- optional: how much it takes to stagger him
+    tired = {cells = {"crouch", "crouch"}, time = 30},   -- optional: how he comes back from a `finale`, see lib/shift.lua
     exit = {sit = "lying", panic = "hurt", run = {"run"}}, -- optional: beaten, he runs off the screen, see lib/exit.lua
     moves = {
         {keys = "Fa", kind = "boomerang", name = "Boomerang", mp = 35, damage = 25},
@@ -320,6 +367,12 @@ Each file in `lib/` starts with a list of all its settings.
 | `transform` | Turns into one of his `forms` until the MP run out | `form`, `pillar`, `dear`, `tank`, `outburst`, `worn` |
 | `peal` | An uppercut, echoes of himself that juggle, and a heel from above | `rise`, `echoes`, `heel` |
 | `swap` | Gone in smoke and a short way off; something falls where he stood | `way`, `distance`, `left`, `trail` |
+| `shift` | Turns into one of his `forms` for good, with the health and MP he has | `form`, `cancel`, `flash` |
+| `finale` | For a form he shifted into: one of the other kinds, then he is himself again and tired | `first`, `flash` |
+| `roll` | A dodge ahead or across the stage; nothing can hit him on the way | `way` |
+| `zips` | Back and forth down the lane, through everyone | `passes`, `beats`, `speed`, `finish` |
+| `prism` | A shield in front of him that sends shots back and pushes attackers away | `hold`, `damage`, `push` |
+| `clap` | A wide wave of air that can burst shots | `wave` |
 | `overload` | For a form: a slow ball no guard stops, and the form is over | `windup`, `growing`, `ball`, `burst` |
 
 - **Extras** some kinds take: a rush can leave clouds behind (`leaves`) and stop shots (`shield`); a shot can turn towards the
@@ -328,6 +381,7 @@ Each file in `lib/` starts with a list of all its settings.
 - **A cut-in** (`cutin = {file, w, h, rows}`) shows a wide picture over his head while he winds up, see `lib/cutin.lua`.
 - **Forms** have their own `size`, `sheet`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
   `steady` (hits do not interrupt him). Pack their sheet with `--fighter my-hero --form giant`.
+  With `lasting = true` a form uses up no MP and only a `shift` or a `finale` ends it.
 - **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`. With `art = "my-hero"` one uses
   that fighter's pictures and needs none of its own, like `fighters/echo-double.lua`; `count = 2` in an `ally` calls two at once.
 - **Own pictures** for what a move throws or places: `sprite = {file = "my-hook", w = 39, h = 39, rows = 4}` for
@@ -346,7 +400,8 @@ Each file in `lib/` starts with a list of all its settings.
 - `package.manifest` uses folder patterns such as `fighters/*.lua`, so new files are found by themselves.
 
 The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py`,
-`newcomers.py`, `latecomers.py`, `off_duty_hero.py` and `echo_ringer.py`. No original game assets are included.
+`newcomers.py`, `latecomers.py`, `off_duty_hero.py`,
+`echo_ringer.py` and `lamplighter.py`. No original game assets are included.
 
 `tools/multiverse-pack/tests/run.sh` plays every move and the touch picker with the game's own scripts, without a window and
 without the original game files.

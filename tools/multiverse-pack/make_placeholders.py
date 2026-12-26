@@ -590,4 +590,6 @@ if __name__ == "__main__":
     off_duty_hero.make()
     import echo_ringer
     echo_ringer.make()
+    import lamplighter
+    lamplighter.make()
     print("wrote", ", ".join(sorted(path.name for path in OUT.iterdir())))

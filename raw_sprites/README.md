@@ -34,8 +34,8 @@ file and the problem.
 
 ## Size
 
-The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` (55 pixels), `standard` (75) or `giant`
-(100). Change it there. The three with data files of their own have fixed sizes: Iron Man 52 pixels, Spiderman
+The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` (55 pixels), `standard` (75), `large` (88) or
+`giant` (100). Change it there. The three with data files of their own have fixed sizes: Iron Man 52 pixels, Spiderman
 75, Hulk 70.
 
 ## What 06_fx.png replaces
@@ -53,6 +53,11 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `gamma-titan` | Shockwave Clap |
 | `hellfire-rider` | Grease Fire |
 | `jack-box` | nothing, he has no specials |
+| `lamplighter-agate` | the splinters of Splinter Volley |
+| `lamplighter-calder` | the embers of Coal Slide |
+| `lamplighter-dunmore` | the wave of Double Applause |
+| `lamplighter-whisk` | the whirlwind of Dust Devil |
+| `lamplighter` | the flash when he turns a pane or changes form |
 | `monster-trainer` | Volt Dash |
 | `mystic-sorcerer` | Urchin Volley |
 | `notebook-strategist` | Shadow Slash |
@@ -67,5 +72,6 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `wand-duelist` | Red Bolt |
 | `web-slinger` | Web Shot |
 
-`jack-box` is Rick Sanchez's helper and `titan-shifter-giant` is what Eren Yeager turns into; `echo-ringer-beast` is what Tolliver does. A folder with a new
+`jack-box` is Rick Sanchez's helper and `titan-shifter-giant` is what Eren Yeager turns into; `echo-ringer-beast` is what Tolliver does,
+and `lamplighter-calder`, `-whisk`, `-dunmore` and `-agate` are the four forms of Tobin Wicks. A folder with a new
 name makes a new fighter with one simple move.
