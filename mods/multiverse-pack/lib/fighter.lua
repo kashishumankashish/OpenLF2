@@ -5,6 +5,7 @@
 -- the player's own game files, shown with the 16 cells (or the 70 of lib/full.lua), and the special moves the config lists.
 local block = require("multiverse-pack/lib/block")
 local data = require("multiverse-pack/lib/data")
+local echo = require("multiverse-pack/lib/echo")
 local erratic = require("multiverse-pack/lib/erratic")
 local exit = require("multiverse-pack/lib/exit")
 local float = require("multiverse-pack/lib/float")
@@ -147,8 +148,9 @@ function fighter.build(registry, common, config, options)
     for name, method in pairs(kit_methods) do kit[name] = method end
 
     local result = data.copy(common)
-    result.name, result.head = options.title, data.asset(options.owner .. "-face", "bmp")
-    result.small = data.asset(options.owner .. "-small", "bmp")
+    local art = config.art or options.owner -- a helper may look like another fighter
+    result.name, result.head = options.title, data.asset(art .. "-face", "bmp")
+    result.small = data.asset(art .. "-small", "bmp")
     result.sheets = {data.sheet({file = options.sheet, w = size.cell, h = size.cell, columns = layout.columns,
         rows = layout.rows})}
     result.max_hp, result.guard_limit = options.max_hp, config.guard
@@ -183,6 +185,7 @@ function fighter.build(registry, common, config, options)
         kit.plans[#kit.plans + 1] = tactics.plan(move, settings.id)
     end
     if form and not starts.ja then starts.ja = form.leave end
+    if config.encore then ticks[#ticks + 1] = echo.encore(kit, config.encore) end
     if config.exit then ticks[#ticks + 1] = exit.tick(kit, config.exit, options.sheet) end
 
     result.frames = {}
@@ -208,7 +211,7 @@ function fighter.build(registry, common, config, options)
         end
     end
     result.pack = {ticks = ticks, plans = kit.plans, scale = size.scale, move_frames = kit.move_frames, form = options.is_form and config or nil,
-        intro = form and form.intro, voice = config.voice}
+        intro = form and form.intro, aura = form and form.aura, worn = kit.worn, voice = config.voice}
     result.token_checksum = common.token_checksum + data.checksum(config)
     return result
 end

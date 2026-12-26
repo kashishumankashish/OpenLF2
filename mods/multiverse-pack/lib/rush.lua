@@ -20,13 +20,15 @@
 --   bounce = 0       hops all the way, this fast
 --   leaves = {every_beats = 3, ...}  leaves a cloud on the ground every so many beats, see lib/hazard.lua
 --   shield = true    enemy shots burst on him
---   trail = {file, w, h, rows}, trail_y = -28          a picture that goes with him, its cells in turn
+--   echo = {cells = {...}, x = 30, wait = 2}            someone like him helps while he winds up, see lib/echo.lua
+--   trail = {file, w, h, rows}, trail_x = 0, trail_y = -28          a picture that goes with him, its cells in turn
 --   wire = {range = 260, speed = 24, limb = {file, w, h, rows}}    first throws a line and is then pulled to the nearest enemy in
 --                    front, or along the whole line. The limb is drawn like the one of `reach`.
 --                    wire.cell = "cast" while he throws it; wire.beats: how many beats it is seen for, if not all of them;
 --                    wire.muzzle, wire.pull = {x, y}: pixels in front of him and above the ground where the line starts
 --                    while he throws it and while it pulls him (12 and 42). They are for the picture only.
 local attach = require("multiverse-pack/lib/attach")
+local echo = require("multiverse-pack/lib/echo")
 local hazard = require("multiverse-pack/lib/hazard")
 local world = require("multiverse-pack/lib/world")
 local rush = {}
@@ -41,7 +43,7 @@ function rush.build(kit, move)
     local cells = move.cells or {"dash"}
     local finish = move.finish
     local drawn, thrown = {}, {}
-    local trail_at = {y = (move.trail_y or -28) * kit.lift}
+    local trail_at = {x = (move.trail_x or 0) * kit.scale, y = (move.trail_y or -28) * kit.lift}
     local trail = move.trail
         and attach.object(kit, "trail", move.name .. " trail", move.trail, move.id, drawn, trail_at)
     local wire, line = move.wire, nil
@@ -74,6 +76,13 @@ function rush.build(kit, move)
     local function hop(_, value) value.y, value.vy = -0.1, -move.bounce + 0.0 end
 
     local list = {{cell = move.cell or "crouch", wait = move.windup or 2, mp = move.mp}}
+    if move.echo then
+        local helper = echo.object(kit, "helper", {cells = move.echo.cells, wait = move.echo.wait, ends = "puff"})
+        list[1].event = function(match, value)
+            world.spawn(match, value, helper.id, {x = (move.echo.x or 30) * kit.scale, y = -value.y, z = -1, frame = 1, facing = 1 - value.facing})
+            world.sound(match, value, move.echo.sound)
+        end
+    end
     if wire then
         for third = 1, 3 do
             list[#list + 1] = {cell = wire.cell or "cast", wait = third == 3 and 2 or 1, event = third == 1 and function(match, value)

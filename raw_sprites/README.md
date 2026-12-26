@@ -47,6 +47,8 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `chaos-mage` | Homing Needles |
 | `chaos-merc` | Dual Pistols |
 | `crystal-chemist` | Volatile Crystal |
+| `echo-ringer-beast` | the marks of its common blows |
+| `echo-ringer` | the first ring of The Great Toll |
 | `feral-claws` | Cross Rake |
 | `gamma-titan` | Shockwave Clap |
 | `hellfire-rider` | Grease Fire |
@@ -65,5 +67,5 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `wand-duelist` | Red Bolt |
 | `web-slinger` | Web Shot |
 
-`jack-box` is Rick Sanchez's helper and `titan-shifter-giant` is what Eren Yeager turns into. A folder with a new
+`jack-box` is Rick Sanchez's helper and `titan-shifter-giant` is what Eren Yeager turns into; `echo-ringer-beast` is what Tolliver does. A folder with a new
 name makes a new fighter with one simple move.

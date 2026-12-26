@@ -24,6 +24,8 @@ for script in sorted([*PACK.glob("fighters/*.lua"), *PACK.glob("lib/*.lua")]):
         if not (PACK / "assets" / f"{name}.wav").is_file():
             problems.append(f"{script.name}: assets/{name}.wav is missing")
 for script in sorted(PACK.glob("fighters/*.lua")):
+    if re.search(r'^\s*art = "', script.read_text(encoding="utf-8"), re.M):  # a helper with another fighter's pictures
+        continue
     name, giant = script.stem, 'size = "giant"' in script.read_text(encoding="utf-8")
     layout = PACK / "layouts" / f"{name}.json"
     columns, rows = (4, 4) if not layout.is_file() else map(json.loads(layout.read_text(encoding="utf-8")).get, ("columns", "rows"))

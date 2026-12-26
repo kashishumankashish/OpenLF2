@@ -39,4 +39,7 @@ return {
     upheave = require("multiverse-pack/lib/upheave").build,
     hops = require("multiverse-pack/lib/hops").build,
     finisher = require("multiverse-pack/lib/finisher").build,
+    peal = require("multiverse-pack/lib/peal").build,
+    swap = require("multiverse-pack/lib/swap").build,
+    overload = require("multiverse-pack/lib/overload").build,
 }

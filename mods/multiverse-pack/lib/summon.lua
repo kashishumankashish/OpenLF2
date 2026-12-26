@@ -11,6 +11,7 @@
 --   cell = "crouch", release = "cast"    the fighter's sprites; or cells = {up to four of them}, see data.release
 -- kind = "ally": another fighter of the pack, played by the computer on the same team.
 --   fighter = name of its file in fighters/, seconds = 10, hp = 120, limit = 1
+--   count = 1        how many come at once, on either side of him
 --   hits             gone after being hit this many times
 local bolt = require("multiverse-pack/lib/bolt")
 local data = require("multiverse-pack/lib/data")
@@ -114,9 +115,9 @@ function summon.ally_tick(match, value, memory)
 end
 
 function summon.ally(kit, move)
-    return cast(kit, move, function(match, value, memory)
+    local function call(match, value, memory, x, z)
         local id = require("multiverse-pack/registry").fighter_id(move.fighter)
-        local ally = world.spawn(match, value, id, {x = move.ahead or 50, z = 2})
+        local ally = world.spawn(match, value, id, {x = x, z = z})
         if not ally then return end
         ally.hp, ally.dark_hp, ally.max_hp = move.hp or 120, move.hp or 120, move.hp or 120
         ally.follow, ally.blink, ally.human = world.index(match, value), 20, false
@@ -125,6 +126,11 @@ function summon.ally(kit, move)
         remembered.hits_left, remembered.last_hp = move.hits, ally.hp
         kit.keep(match, memory, move.id, ally, move.limit or 1, function(old) world.memory(old).leaves_at = 0 end)
         smoke.at(match, ally, move.sound or "fx-puff")
+    end
+    return cast(kit, move, function(match, value, memory)
+        for number = 1, move.count or 1 do
+            call(match, value, memory, (number % 2 == 1 and 1 or -1) * (move.ahead or 50), 2)
+        end
     end)
 end
 
