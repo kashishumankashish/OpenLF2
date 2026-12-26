@@ -104,6 +104,7 @@ LAYOUT_POSES = {
     "hold": ("cast", "kick"), "held": ("hurt",), "hurt": ("hurt",), "hurt-behind": ("hurt",), "dizzy": ("hurt",),
     "fall-back": ("falling",), "fall-face": ("falling",), "lying-back": ("lying",), "lying-face": ("lying",),
     "frozen": ("hurt",), "burning": ("hurt",),
+    "unused": ("idle",),              # a helper has no special moves
     # Iron Man
     "arc-bolt": ("guard", "cast"), "thruster-dash-start": ("crouch",), "thruster-dash": ("dash",),
     "micro-missiles": ("cast",), "ground-slam": ("power", "crouch"), "jet-boost-start": ("crouch",),

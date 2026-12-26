@@ -59,7 +59,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | --- | --- | --- | --- |
 | Laser Pistol | Defend, forward, Attack | 10 | Two quick shots, cheap enough to keep firing |
 | Portal Blink | Defend, forward, Jump | 45 | Through a green portal, out behind the nearest enemy with a kick |
-| Helper Box | Defend, down, Attack | 80 | A blue jack-in-the-box fights at his side for 10 seconds or until it was hit 4 times |
+| Helper Box | Defend, down, Attack | 80 | A thin blue fellow with a wide grin comes out of a box and fights at his side for 10 seconds or until it was hit 4 times |
 | Portal Drop | Defend, up, Attack | 60 | An anvil falls out of a portal above the nearest enemy |
 | Flask / Portal Cannon | Defend, Jump, Attack | 0 or 200 | Below 80 percent MP he drinks and gets 200 MP; from 80 percent on he fires a wide green beam |
 
@@ -384,6 +384,7 @@ Each file in `lib/` starts with a list of all its settings.
   With `lasting = true` a form uses up no MP and only a `shift` or a `finale` ends it.
 - **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`. With `art = "my-hero"` one uses
   that fighter's pictures and needs none of its own, like `fighters/echo-double.lua`; `count = 2` in an `ally` calls two at once.
+  `box = {file, w, h}` puts a picture down that he comes out of, see `lib/summon.lua`.
 - **Own pictures** for what a move throws or places: `sprite = {file = "my-hook", w = 39, h = 39, rows = 4}` for
   `assets/my-hook.bmp`. The cells stand below each other with one empty pixel after each.
 - **A new kind** is a file in `lib/`, a line in `lib/moves.lua` and one in `lib/tactics.lua`, or the computer never uses it.

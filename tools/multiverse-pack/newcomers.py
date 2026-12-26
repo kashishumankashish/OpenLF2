@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 OpenLF2 contributors
-"""Placeholder art of Jack in the Box and Luffy, and of what they, Light Yagami, Rick Sanchez, Batman and Heisenberg
-throw, call and open. Used by make_placeholders.py. All of it is original."""
+"""Placeholder art of Luffy, and of what he, Light Yagami, Rick Sanchez, Batman and Heisenberg throw
+and open. Used by make_placeholders.py. All of it is original."""
 import math
 
 import numpy as np
@@ -18,55 +18,6 @@ WHITE, SILVER, STEEL = (250, 250, 246), (200, 206, 218), (128, 136, 156)
 
 def along(p, up, height, forward=0.0):
     return point(point(p, up, height), up - 90, forward)
-
-
-def jack(pose):
-    """A wind-up box on two feet: a blue crate with a crank, a spring neck, a round wooden head in a knitted cap, boxing
-    gloves on springs."""
-    blue, dark, glove, wood, brass = (62, 124, 232), (38, 78, 168), (104, 190, 255), (236, 196, 146), (232, 184, 76)
-    s, j = body(8.0, pose, {"leg": 4.4, "arm": 6.4, "torso": 12, "shoulder": 3})
-    with_angles(j, pose)
-    hip, up = j["hip"], j["up"]
-
-    def spring(a, b, size, color):
-        steps = 7
-        for step in range(steps):
-            t0, t1 = step / steps, (step + 1) / steps
-            turn = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) + 90
-            p, q = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in (t0, t1)]
-            side = size if step % 2 else -size
-            s.limb(point(p, turn, -side), point(q, turn, side), 1.2, color)
-
-    def boxer(name, color):
-        shoulder, elbow, hand = j[name]
-        base = along(shoulder, up, -4)
-        end = (hand[0] + base[0] - shoulder[0], hand[1] + base[1] - shoulder[1])
-        spring(base, end, 1.6, SILVER)
-        s.dot(end, 7, color, 6.4)
-        s.dot(point(end, j[name + "_angle"] + 100, 2.4), 3.4, color)
-
-    boxer("far", (66, 138, 214))
-    legs(s, j, "leg2", STEEL, 2.6, dark)
-    legs(s, j, "leg", SILVER, 2.6, blue)
-    s.shape(hip, up, [(-8, -1), (8, -1), (8, 11), (-8, 11)], blue)
-    s.shape(hip, up, [(-8, -1), (-4.6, -1), (-4.6, 11), (-8, 11)], dark)
-    s.shape(hip, up, [(-8.8, 9.4), (8.8, 9.4), (8.8, 11.6), (-8.8, 11.6)], brass)
-    s.shape(hip, up, [(1.8, 1.4), (5, 4.6), (1.8, 7.8), (-1.4, 4.6)], brass)         # a diamond on the front
-    s.limb(along(hip, up, 4, -8), along(hip, up, 4, -11), 1.4, brass)
-    s.limb(along(hip, up, 4, -11), along(hip, up, 8, -11.4), 1.4, brass)
-    s.dot(along(hip, up, 8, -11.4), 2.6, (206, 70, 70))
-    tilt = j["head_up"]
-    head = point(point(hip, up, 11), tilt, 9)
-    spring(point(hip, up, 11.4), head, 2.4, SILVER)
-    s.dot(head, 10, wood)
-    s.shape(head, tilt, [(-5.4, 1.4), (5.4, 1.4), (3.6, 6), (-1, 8), (-6, 5)], blue)
-    s.limb(along(head, tilt, 6.6, -1), along(head, tilt, 3, -8), 3, blue, 1.6)
-    s.dot(along(head, tilt, 2, -8.6), 3.4, WHITE)
-    for side in (1, 3.8):
-        s.dot(along(head, tilt, -0.6, side), 1.8, INK)
-    s.dot(along(head, tilt, -2, 5), 2.2, (226, 110, 96))
-    boxer("near", glove)
-    return turned(s, pose)
 
 
 def rubber_pirate(pose):
@@ -581,7 +532,7 @@ def effects():
     save("fx-fist", pictures)
 
 
-# Rick Sanchez, Batman, Ash Ketchum, Light Yagami and Heisenberg are not here: they have art of their own, which a stand-in
+# Rick Sanchez and his helper, Batman, Ash Ketchum, Light Yagami and Heisenberg are not here: they have art of their own, which a stand-in
 # must not replace.
 # What Ash Ketchum calls is not drawn above for the same reason.
-FIGHTERS = {"jack-box": jack, "rubber-pirate": rubber_pirate}
+FIGHTERS = {"rubber-pirate": rubber_pirate}

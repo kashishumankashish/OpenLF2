@@ -582,7 +582,7 @@ if __name__ == "__main__":
     sounds()
     import newcomers
     for name, draw in newcomers.FIGHTERS.items():
-        pack(write_strips(name, draw), "--fighter", name, *(["--size", "small"] if name == "jack-box" else []))
+        pack(write_strips(name, draw), "--fighter", name)
     newcomers.effects()
     import latecomers
     latecomers.make()

@@ -269,6 +269,35 @@ test("House Warming goes from the rush into the leap", function()
     assert(count == 2, count) assert(lost(enemy) > 100, lost(enemy))
 end)
 
+test("Helper Box: the box stands there first, the helper comes out of it, and it goes; a hit before the call takes it away", function()
+    local function there(state, name)
+        for index = 1, 399 do
+            local value = state.items[index]
+            if value and value.record.data.name == name and value.frame ~= 399 then return value end
+        end
+    end
+    for _, facing in ipairs({0, 1}) do
+        local state, me = begin("portal-scientist", {300})
+        me.facing = facing
+        use(state, "Da")
+        step(state) step(state)
+        local box = there(state, "Helper Box box")
+        assert(box and not there(state, "Jack") and (box.x - me.x) * (facing == 0 and 1 or -1) == 40)
+        assert(#box.record.frame(box.frame).bodies == 0 and #box.record.frame(box.frame).interactions == 0)
+        run(state, 8)
+        local helper = there(state, "Jack")
+        assert(helper and there(state, "Helper Box box") and helper.z > box.z and helper.max_hp == 300)
+        run(state, 14)
+        assert(there(state, "Jack") and not there(state, "Helper Box box"))
+    end
+    local state, me = begin("portal-scientist", {300})
+    use(state, "Da")
+    step(state) step(state)
+    me.frame, me.wait_counter = 220, 0
+    run(state, 3)
+    assert(not there(state, "Helper Box box") and not there(state, "Jack"))
+end)
+
 test("Red Bolt makes the enemy drop what he holds", function()
     local state, me, enemy = begin("wand-duelist", {200})
     local item = objects.create(state, registry.fighter_id("jack-box"), 1, 0, 2, 900, 0, 480, 0.0, 0.0, 0.0, 0)

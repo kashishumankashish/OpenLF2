@@ -13,6 +13,8 @@
 --   fighter = name of its file in fighters/, seconds = 10, hp = 120, limit = 1
 --   count = 1        how many come at once, on either side of him
 --   hits             gone after being hit this many times
+--   box = {file, w, h, x = 40, stays = 16}   a picture of one cell that stands in front of him while he calls and `stays`
+--                    frames longer. Nothing can touch it. It goes at once when he is interrupted before the call.
 local bolt = require("multiverse-pack/lib/bolt")
 local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
@@ -114,7 +116,28 @@ function summon.ally_tick(match, value, memory)
     if state ~= states.catching and state ~= states.caught then dismiss(match, value) end -- not out of a hold
 end
 
+-- The picture an ally comes out of. Returns the event that puts it down.
+local function box_event(kit, move)
+    local box = move.box
+    local function watch(match, value, memory)
+        local caster = memory.caster
+        memory.opened = memory.opened or world.memory(caster).box_open == value
+        local calling = world.alive(match, caster) and caster.record.data.pack.move_frames[caster.frame] == move.id
+        if not memory.opened and not calling then return world.remove(value) end
+        if memory.opened then
+            memory.stays = (memory.stays or box.stays or 16) - 1
+            if memory.stays < 0 then world.remove(value) end
+        end
+    end
+    local frames = data.sequence(0, {{picture = 0, state = 3005, wait = 30, center = {math.floor(box.w / 2), box.h - 3}}}, 0)
+    local object = kit:object("box", data.object(move.name .. " box", box, frames, {watch}))
+    return function(match, value, memory)
+        memory.box = world.spawn(match, value, object.id, {x = box.x or 40})
+    end
+end
+
 function summon.ally(kit, move)
+    local put_down = move.box and box_event(kit, move)
     local function call(match, value, memory, x, z)
         local id = require("multiverse-pack/registry").fighter_id(move.fighter)
         local ally = world.spawn(match, value, id, {x = x, z = z})
@@ -127,11 +150,15 @@ function summon.ally(kit, move)
         kit.keep(match, memory, move.id, ally, move.limit or 1, function(old) world.memory(old).leaves_at = 0 end)
         smoke.at(match, ally, move.sound or "fx-puff")
     end
-    return cast(kit, move, function(match, value, memory)
+    move.cell = move.cell or "crouch"
+    local list = data.release(move, function(match, value, memory)
+        memory.box_open = memory.box
         for number = 1, move.count or 1 do
             call(match, value, memory, (number % 2 == 1 and 1 or -1) * (move.ahead or 50), 2)
         end
     end)
+    list[1].event = put_down
+    return kit:frames(list)
 end
 
 return summon

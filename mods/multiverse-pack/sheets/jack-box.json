@@ -7,8 +7,8 @@
   120,
   120
  ],
- "columns": 4,
- "rows": 4,
+ "columns": 10,
+ "rows": 7,
  "center": [
   59,
   119
@@ -17,114 +17,492 @@
  "cells": {
   "0": {
    "name": "idle",
-   "strip": "move.png",
+   "strip": "cell_0.png",
    "x": 0,
    "y": 0,
    "anchor": "feet"
   },
   "1": {
-   "name": "step 1",
-   "strip": "move.png",
+   "name": "idle",
+   "strip": "cell_1.png",
    "x": 120,
    "y": 0,
-   "anchor": "body"
+   "anchor": "feet"
   },
   "2": {
-   "name": "step 2",
-   "strip": "move.png",
+   "name": "idle",
+   "strip": "cell_2.png",
    "x": 240,
    "y": 0,
-   "anchor": "body"
+   "anchor": "feet"
   },
   "3": {
-   "name": "run",
-   "strip": "move.png",
+   "name": "idle",
+   "strip": "cell_3.png",
    "x": 360,
    "y": 0,
-   "anchor": "body"
+   "anchor": "feet"
   },
   "4": {
-   "name": "jump",
-   "strip": "action.png",
-   "x": 0,
-   "y": 120,
+   "name": "walk",
+   "strip": "cell_4.png",
+   "x": 480,
+   "y": 0,
    "anchor": "body"
   },
   "5": {
-   "name": "guard",
-   "strip": "action.png",
-   "x": 120,
-   "y": 120,
-   "anchor": "feet"
+   "name": "walk",
+   "strip": "cell_5.png",
+   "x": 600,
+   "y": 0,
+   "anchor": "body"
   },
   "6": {
-   "name": "punch",
-   "strip": "action.png",
-   "x": 240,
-   "y": 120,
-   "anchor": "feet"
+   "name": "walk",
+   "strip": "cell_6.png",
+   "x": 720,
+   "y": 0,
+   "anchor": "body"
   },
   "7": {
-   "name": "kick",
-   "strip": "action.png",
-   "x": 360,
-   "y": 120,
-   "anchor": "feet"
+   "name": "walk",
+   "strip": "cell_7.png",
+   "x": 840,
+   "y": 0,
+   "anchor": "body"
   },
   "8": {
-   "name": "hurt",
-   "strip": "hurt.png",
-   "x": 0,
-   "y": 240,
+   "name": "guard",
+   "strip": "cell_8.png",
+   "x": 960,
+   "y": 0,
    "anchor": "feet"
   },
   "9": {
-   "name": "falling",
-   "strip": "hurt.png",
+   "name": "guard-broken",
+   "strip": "cell_9.png",
+   "x": 1080,
+   "y": 0,
+   "anchor": "feet"
+  },
+  "10": {
+   "name": "run",
+   "strip": "cell_10.png",
+   "x": 0,
+   "y": 120,
+   "anchor": "body"
+  },
+  "11": {
+   "name": "run",
+   "strip": "cell_11.png",
+   "x": 120,
+   "y": 120,
+   "anchor": "body"
+  },
+  "12": {
+   "name": "run",
+   "strip": "cell_12.png",
+   "x": 240,
+   "y": 120,
+   "anchor": "body"
+  },
+  "13": {
+   "name": "brake",
+   "strip": "cell_13.png",
+   "x": 360,
+   "y": 120,
+   "anchor": "feet"
+  },
+  "14": {
+   "name": "crouch",
+   "strip": "cell_14.png",
+   "x": 480,
+   "y": 120,
+   "anchor": "feet"
+  },
+  "15": {
+   "name": "roll",
+   "strip": "cell_15.png",
+   "x": 600,
+   "y": 120,
+   "anchor": "body"
+  },
+  "16": {
+   "name": "roll",
+   "strip": "cell_16.png",
+   "x": 720,
+   "y": 120,
+   "anchor": "body"
+  },
+  "17": {
+   "name": "roll",
+   "strip": "cell_17.png",
+   "x": 840,
+   "y": 120,
+   "anchor": "body"
+  },
+  "18": {
+   "name": "heavy-carry",
+   "strip": "cell_18.png",
+   "x": 960,
+   "y": 120,
+   "anchor": "feet"
+  },
+  "19": {
+   "name": "heavy-carry",
+   "strip": "cell_19.png",
+   "x": 1080,
+   "y": 120,
+   "anchor": "feet"
+  },
+  "20": {
+   "name": "jump-start",
+   "strip": "cell_20.png",
+   "x": 0,
+   "y": 240,
+   "anchor": "feet"
+  },
+  "21": {
+   "name": "jump",
+   "strip": "cell_21.png",
    "x": 120,
    "y": 240,
    "anchor": "body"
   },
-  "10": {
-   "name": "lying",
-   "strip": "hurt.png",
+  "22": {
+   "name": "jump",
+   "strip": "cell_22.png",
    "x": 240,
    "y": 240,
    "anchor": "body"
   },
-  "11": {
-   "name": "crouch",
-   "strip": "hurt.png",
+  "23": {
+   "name": "dash-jump",
+   "strip": "cell_23.png",
    "x": 360,
+   "y": 240,
+   "anchor": "body"
+  },
+  "24": {
+   "name": "dash-jump",
+   "strip": "cell_24.png",
+   "x": 480,
+   "y": 240,
+   "anchor": "body"
+  },
+  "25": {
+   "name": "air-kick",
+   "strip": "cell_25.png",
+   "x": 600,
+   "y": 240,
+   "anchor": "body"
+  },
+  "26": {
+   "name": "air-kick",
+   "strip": "cell_26.png",
+   "x": 720,
+   "y": 240,
+   "anchor": "body"
+  },
+  "27": {
+   "name": "air-guard",
+   "strip": "cell_27.png",
+   "x": 840,
+   "y": 240,
+   "anchor": "body"
+  },
+  "28": {
+   "name": "pick-up",
+   "strip": "cell_28.png",
+   "x": 960,
    "y": 240,
    "anchor": "feet"
   },
-  "12": {
-   "name": "cast",
-   "strip": "special.png",
+  "29": {
+   "name": "drink",
+   "strip": "cell_29.png",
+   "x": 1080,
+   "y": 240,
+   "anchor": "feet"
+  },
+  "30": {
+   "name": "punch",
+   "strip": "cell_30.png",
    "x": 0,
    "y": 360,
    "anchor": "feet"
   },
-  "13": {
-   "name": "dash",
-   "strip": "special.png",
+  "31": {
+   "name": "punch",
+   "strip": "cell_31.png",
    "x": 120,
    "y": 360,
-   "anchor": "body"
+   "anchor": "feet"
   },
-  "14": {
-   "name": "rise",
-   "strip": "special.png",
+  "32": {
+   "name": "punch",
+   "strip": "cell_32.png",
    "x": 240,
    "y": 360,
-   "anchor": "body"
+   "anchor": "feet"
   },
-  "15": {
-   "name": "power",
-   "strip": "special.png",
+  "33": {
+   "name": "punch",
+   "strip": "cell_33.png",
    "x": 360,
    "y": 360,
+   "anchor": "feet"
+  },
+  "34": {
+   "name": "kick",
+   "strip": "cell_34.png",
+   "x": 480,
+   "y": 360,
+   "anchor": "feet"
+  },
+  "35": {
+   "name": "kick",
+   "strip": "cell_35.png",
+   "x": 600,
+   "y": 360,
+   "anchor": "feet"
+  },
+  "36": {
+   "name": "kick",
+   "strip": "cell_36.png",
+   "x": 720,
+   "y": 360,
+   "anchor": "feet"
+  },
+  "37": {
+   "name": "running-strike",
+   "strip": "cell_37.png",
+   "x": 840,
+   "y": 360,
+   "anchor": "body"
+  },
+  "38": {
+   "name": "running-strike",
+   "strip": "cell_38.png",
+   "x": 960,
+   "y": 360,
+   "anchor": "body"
+  },
+  "39": {
+   "name": "swing",
+   "strip": "cell_39.png",
+   "x": 1080,
+   "y": 360,
+   "anchor": "feet"
+  },
+  "40": {
+   "name": "unused",
+   "strip": "cell_40.png",
+   "x": 0,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "41": {
+   "name": "unused",
+   "strip": "cell_41.png",
+   "x": 120,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "42": {
+   "name": "unused",
+   "strip": "cell_42.png",
+   "x": 240,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "43": {
+   "name": "unused",
+   "strip": "cell_43.png",
+   "x": 360,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "44": {
+   "name": "unused",
+   "strip": "cell_44.png",
+   "x": 480,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "45": {
+   "name": "unused",
+   "strip": "cell_45.png",
+   "x": 600,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "46": {
+   "name": "unused",
+   "strip": "cell_46.png",
+   "x": 720,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "47": {
+   "name": "unused",
+   "strip": "cell_47.png",
+   "x": 840,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "48": {
+   "name": "unused",
+   "strip": "cell_48.png",
+   "x": 960,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "49": {
+   "name": "unused",
+   "strip": "cell_49.png",
+   "x": 1080,
+   "y": 480,
+   "anchor": "feet"
+  },
+  "50": {
+   "name": "unused",
+   "strip": "cell_50.png",
+   "x": 0,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "51": {
+   "name": "unused",
+   "strip": "cell_51.png",
+   "x": 120,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "52": {
+   "name": "unused",
+   "strip": "cell_52.png",
+   "x": 240,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "53": {
+   "name": "hold",
+   "strip": "cell_53.png",
+   "x": 360,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "54": {
+   "name": "hold",
+   "strip": "cell_54.png",
+   "x": 480,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "55": {
+   "name": "held",
+   "strip": "cell_55.png",
+   "x": 600,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "56": {
+   "name": "hurt",
+   "strip": "cell_56.png",
+   "x": 720,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "57": {
+   "name": "hurt",
+   "strip": "cell_57.png",
+   "x": 840,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "58": {
+   "name": "hurt-behind",
+   "strip": "cell_58.png",
+   "x": 960,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "59": {
+   "name": "dizzy",
+   "strip": "cell_59.png",
+   "x": 1080,
+   "y": 600,
+   "anchor": "feet"
+  },
+  "60": {
+   "name": "fall-back",
+   "strip": "cell_60.png",
+   "x": 0,
+   "y": 720,
+   "anchor": "body"
+  },
+  "61": {
+   "name": "fall-back",
+   "strip": "cell_61.png",
+   "x": 120,
+   "y": 720,
+   "anchor": "body"
+  },
+  "62": {
+   "name": "fall-back",
+   "strip": "cell_62.png",
+   "x": 240,
+   "y": 720,
+   "anchor": "body"
+  },
+  "63": {
+   "name": "fall-back",
+   "strip": "cell_63.png",
+   "x": 360,
+   "y": 720,
+   "anchor": "body"
+  },
+  "64": {
+   "name": "fall-face",
+   "strip": "cell_64.png",
+   "x": 480,
+   "y": 720,
+   "anchor": "body"
+  },
+  "65": {
+   "name": "fall-face",
+   "strip": "cell_65.png",
+   "x": 600,
+   "y": 720,
+   "anchor": "body"
+  },
+  "66": {
+   "name": "lying-back",
+   "strip": "cell_66.png",
+   "x": 720,
+   "y": 720,
+   "anchor": "body"
+  },
+  "67": {
+   "name": "lying-face",
+   "strip": "cell_67.png",
+   "x": 840,
+   "y": 720,
+   "anchor": "body"
+  },
+  "68": {
+   "name": "frozen",
+   "strip": "cell_68.png",
+   "x": 960,
+   "y": 720,
+   "anchor": "body"
+  },
+  "69": {
+   "name": "burning",
+   "strip": "cell_69.png",
+   "x": 1080,
+   "y": 720,
    "anchor": "feet"
   }
  },

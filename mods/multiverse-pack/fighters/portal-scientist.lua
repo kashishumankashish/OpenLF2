@@ -21,7 +21,7 @@ return {
             cell = "blink-in", arrive = "blink-out", strike_cell = "kick", strike = {damage = 38, push = 10, lift = -7, reach = 48},
             gate = {file = "fx-gate", w = 59, h = 89, rows = 4}},
         {keys = "Da", kind = "ally", name = "Helper Box", mp = 80, fighter = "jack-box", seconds = 10, hp = 300, hits = 4,
-            cell = "box-ready", release = "box-call", sound = "fx-portal"},
+            cell = "box-ready", release = "box-call", sound = "fx-portal", box = {file = "fx-helper-box", w = 39, h = 39}},
         {keys = "Ua", kind = "drop", name = "Portal Drop", mp = 60, range = 520, height = 230, follow = 12, sound = "fx-portal",
             cell = "drop-ready", release = "drop-call",
             sprite = {file = "fx-anvil", w = 59, h = 49, rows = 1}, gate = {file = "fx-hole", w = 99, h = 39, rows = 4},
