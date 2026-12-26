@@ -25,7 +25,7 @@ return {
         {keys = "Da", kind = "hazard", name = "Toxic Flask", mp = 60, seconds = 4.5, every = 20, damage = 9, ahead = 95, depth = 34,
             sprite = {file = "fx-gas", w = 159, h = 79, rows = 4}, toss = {sprite = {file = "fx-flask", w = 19, h = 25, rows = 4}, hand = {36, 43}},
             cell = "flask-back", release = "flask-thrown"},
-        {keys = "Ua", kind = "burst", name = "Frisbee Disc", mp = 25, shots = 1, height = 40, sound = "fx-throw", recover = 5,
+        {keys = "Ua", kind = "burst", name = "Pizza Throw", mp = 25, shots = 1, height = 40, sound = "fx-throw", recover = 5,
             cell = "disc-hold", cells = {"disc-flung"}, release = "disc-flung",
             shot = {damage = 40, speed = 13, rise = 8.5, push = 5, fall = 70, life = 45, effect = 1, hit_sound = "fx-slash",
                 sprite = {file = "fx-disc", w = 45, h = 19, rows = 3}}},
