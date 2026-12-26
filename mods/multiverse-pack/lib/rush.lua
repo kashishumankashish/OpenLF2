@@ -22,8 +22,7 @@
 --   shield = true    enemy shots burst on him
 --   low = true       stays close to the ground, so that blows and shots at chest height go over him
 --   images = {every_beats = 2, ...}  leaves pictures of himself behind that hurt, see lib/hops.lua
---   echo = {cells = {...}, x = 30, wait = 2}            someone like him helps while he winds up, see lib/echo.lua; the trail
---                    is there from then on
+--   echo = {cells = {...}, x = 30, wait = 2}            someone like him helps while he winds up, see lib/echo.lua
 --   trail = {file, w, h, rows}, trail_x = 0, trail_y = -28          a picture that goes with him, its cells in turn
 --   wire = {range = 260, speed = 24, limb = {file, w, h, rows}}    first throws a line and is then pulled to the nearest enemy in
 --                    front, or along the whole line. The limb is drawn like the one of `reach`.
@@ -87,7 +86,6 @@ function rush.build(kit, move)
         list[1].event = function(match, value)
             world.spawn(match, value, helper.id, {x = (move.echo.x or 30) * kit.scale, y = -value.y, z = -1, frame = 1, facing = 1 - value.facing})
             world.sound(match, value, move.echo.sound)
-            if trail then attach.show(match, value, trail, trail_at) end
         end
     end
     if wire then
@@ -121,7 +119,7 @@ function rush.build(kit, move)
             memory.line = far
         end
         if move.bounce then hop(match, value) end
-        if trail and not move.echo then attach.show(match, value, trail, trail_at) end
+        if trail then attach.show(match, value, trail, trail_at) end
         world.sound(match, value, move.sound or "fx-throw")
     end
     if patch then
@@ -154,7 +152,6 @@ function rush.build(kit, move)
         memory.line, value.vx = nil, value.vx * 0.3
     end}
     local first = kit:frames(list)
-    if move.echo then drawn[first] = 0 end
     for beat = 1, beats do
         if trail then drawn[first + before + beat - 1] = (beat - 1) % move.trail.rows end
         if wire and beat <= (wire.beats or beats) then

@@ -48,7 +48,7 @@ The build uses `size` in `mods/multiverse-pack/fighters/<fighter>.lua`: `small` 
 | `chaos-merc` | Dual Pistols |
 | `crystal-chemist` | Volatile Crystal |
 | `echo-ringer-beast` | the marks of its common blows |
-| `echo-ringer` | the burst of Unleash |
+| `echo-ringer` | the first ring of The Great Toll |
 | `feral-claws` | Cross Rake |
 | `gamma-titan` | Shockwave Clap |
 | `hellfire-rider` | Grease Fire |

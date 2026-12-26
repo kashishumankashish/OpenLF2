@@ -1381,7 +1381,7 @@ test("Two Echoes: two frail helpers for the computer, gone at the first hit, who
     assert(#echoes(state) == 0, "they stay for ever")
 end)
 
-test("Ringing Drill stays on whoever it meets and throws him off at the end; Echo Juggle keeps him in the air", function()
+test("Ringing Drill stays on whoever it meets and throws him off at the end; Change Ringing keeps him in the air", function()
     local hits, last, damage = 0, 500, 0
     local _, me, enemy = special(ringer, "Fa", {60}, 90, function(_, _, _, foe)
         if foe.hp < last then hits, damage = hits + 1, damage + last - foe.hp end
@@ -1416,7 +1416,7 @@ test("every third blow brings an echo along, but not for the beast", function()
     assert(seen[3] == 0, "an echo beside the beast")
 end)
 
-test("Log Swap: gone for a moment, a log falls where he stood, and he needs a moment after it", function()
+test("Dropped Bell: gone for a moment, a bell falls where he stood, and he needs a moment after it", function()
     local state, me = begin(ringer, {60})
     use(state, "Fj")
     local unseen, bell, still = 0, 0, 0
@@ -1435,7 +1435,7 @@ test("Log Swap: gone for a moment, a log falls where he stood, and he needs a mo
     assert(count_objects(state, "-left") == 0)
 end)
 
-test("Unleash costs everything, or 300 below 35 percent health; it pushes off, heals nothing and ends by itself", function()
+test("The Great Toll costs everything, or 300 below 35 percent health; it pushes off, heals nothing and ends by itself", function()
     local state, me, enemy = begin(ringer, {60})
     me.hp, me.dark_hp = 200, 200
     use(state, "ja")
@@ -1471,7 +1471,7 @@ test("the beast is no larger a target, and has the reach and the blows of its br
     state, me, enemy = as_beast({230})
     use(state, "Fa")
     run(state, 40)
-    assert(lost(enemy) >= 35, "Long Claw is short: " .. lost(enemy))
+    assert(lost(enemy) >= 35, "Chain Clapper is short: " .. lost(enemy))
     local other
     state, me, enemy, other = as_beast({60, 90})
     other.z, other.z_int = 438.0, 438

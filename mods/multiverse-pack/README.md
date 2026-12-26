@@ -111,20 +111,20 @@ trickster of ordinary health; his echoes step out of him and fight along.
 | Blows | Attack, three times | 0 | An echo of him kicks along with every third blow |
 | Lunge | Run, then Attack | 0 | Darts forward and knocks down |
 | Ringing Drill | Defend, forward, Attack | 150 | An echo helps him wind up, then he charges, grinds on whoever he meets and throws him off |
-| Echo Juggle | Defend, up, Attack | 125 | An uppercut, two echoes that keep the enemy in the air, and a heel from above |
+| Change Ringing | Defend, up, Attack | 125 | An uppercut, two echoes that keep the enemy in the air, and a heel from above |
 | Two Echoes | Defend, down, Attack | 250 | Two echoes fight for 12 seconds. They have 20 HP, go at the first hit and cannot call others |
-| Log Swap | Defend, forward or down, Jump | 100 | Gone in smoke, a wooden log falls in his place; he steps out 150 pixels ahead, or 70 across the stage |
-| Unleash | Defend, Jump, Attack | 500, or 300 below 35 percent health | A burst of energy throws everyone near back and he becomes a horned beast. It heals nothing |
+| Dropped Bell | Defend, forward or down, Jump | 100 | Gone in smoke, a bell falls in his place; he steps out 150 pixels ahead, or 70 across the stage |
+| The Great Toll | Defend, Jump, Attack | 500, or 300 below 35 percent health | Throws everyone near back and becomes a horned bell beast. It heals nothing |
 
 The beast starts with 60 percent of the price as its MP, loses 16 a second and gets none back, so it lasts about 17 seconds at most. It is
 as large a target as he is and takes the same damage, with quicker, longer and harder blows.
 
 | Move of the beast | Keys | MP | What it does |
 | --- | --- | --- | --- |
-| Long Claw | Defend, forward, Attack | 40 | Its clawed arm stretches 250 pixels far |
+| Chain Clapper | Defend, forward, Attack | 40 | A clapper on a chain, 250 pixels far |
 | Bellow | Defend, up, Attack | 50 | A wave all around that throws everyone back and bursts enemy shots |
-| Paw Slam | Defend, down, Attack | 60 | A giant paw comes down in front of it, wide across the stage, and throws everyone there high |
-| Wild Blink | Defend, forward or down, Jump | 25 | Gone and there again 190 pixels ahead, or 90 across the stage, with a red and gold trail |
+| Falling Bell | Defend, down, Attack | 60 | A huge bell comes down in front of it, wide across the stage, and throws everyone there high |
+| Horn Bolt | Defend, forward or down, Jump | 25 | Gone and there again 190 pixels ahead, or 90 across the stage |
 | Last Stroke | Defend, Jump, Attack | 0 | A slow wind-up that any hit stops, then a black bell rolls down the lane and goes off for 165; no guard stops it. Then he is himself again and worn out for over a second |
 
 **Tobin Wicks** (`lamplighter`), a pine marten who lights street lamps. The four panes of his brass lantern hold the light of four

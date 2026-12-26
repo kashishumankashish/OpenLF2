@@ -317,14 +317,14 @@
    "anchor": "feet"
   },
   "43": {
-   "name": "long-claw",
+   "name": "chain-clapper",
    "strip": "cells_40-44.png",
    "x": 360,
    "y": 480,
    "anchor": "feet"
   },
   "44": {
-   "name": "long-claw",
+   "name": "chain-clapper",
    "strip": "cells_40-44.png",
    "x": 480,
    "y": 480,
@@ -345,28 +345,28 @@
    "anchor": "feet"
   },
   "47": {
-   "name": "paw-slam",
+   "name": "falling-bell",
    "strip": "cells_45-50.png",
    "x": 840,
    "y": 480,
    "anchor": "feet"
   },
   "48": {
-   "name": "paw-slam",
+   "name": "falling-bell",
    "strip": "cells_45-50.png",
    "x": 960,
    "y": 480,
    "anchor": "feet"
   },
   "49": {
-   "name": "wild-blink",
+   "name": "horn-bolt",
    "strip": "cells_45-50.png",
    "x": 1080,
    "y": 480,
    "anchor": "feet"
   },
   "50": {
-   "name": "wild-blink",
+   "name": "horn-bolt",
    "strip": "cells_45-50.png",
    "x": 0,
    "y": 600,
