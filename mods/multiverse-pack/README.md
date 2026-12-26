@@ -77,7 +77,7 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
-| Shadow Slash | Defend, forward, Attack | 40 | A tall ink spirit claws over his shoulder, 140 pixels far |
+| Shadow Slash | Defend, forward, Attack | 40 | A tall spirit rises from a pool of ink behind him and claws over his shoulder, 140 pixels far |
 | Tactical Sidestep | Defend, forward, Jump | 15 | A quick dash in which nothing can hit him |
 | Apple Toss | Defend, down, Attack | 20 | Stuns for a moment, and gives 45 MP back if it hits |
 | Repel Aura | Defend, up, Attack | 40 | A wave of ink that throws everyone close away |

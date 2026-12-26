@@ -393,44 +393,7 @@ def effects():
         pictures.append(cell.finished(0.5))
     save("fx-ink", pictures)
 
-    def spirit(cell, rise, claw, far):
-        """A tall heron made of ink: a long neck over the fighter's shoulder and one great feathered claw."""
-        base, top = (92, 137), 137 - rise
-        cell.poly([(66, 137), (118, 137), (106, top + 44), (96, top + 26), (76, top + 28), (62, top + 60)], shadow)
-        for feather in range(4):
-            cell.poly([(70 + feather * 4, top + 44 + feather * 14), (38 + feather * 6, top + 70 + feather * 18), (76, top + 66 + feather * 15)], shadow)
-        neck = curve([(88, top + 34), (74, top + 20), (92, top + 10), (108, top + 14)])
-        cell.line(neck, 13, shadow, 9)
-        cell.poly([(104, top + 7), (150, top + 21), (106, top + 21)], shadow)
-        cell.poly([(108, top + 12), (138, top + 19), (108, top + 18)], violet)
-        cell.oval(108, top + 12, 3.4, 2.6, (255, 90, 90))
-        for plume in range(3):
-            cell.line([(98, top + 9), (72 - plume * 3, top - 1 + plume * 8)], 3, violet, 0.6)
-        if claw:
-            hand = (base[0] + far, claw)
-            cell.line(curve([(94, top + 46), (94 + far * 0.55, claw - 24), hand]), 11, shadow, 8)
-            for spread in (-26, -8, 10, 28):
-                angle = math.radians(spread + 24)
-                cell.line([hand, (hand[0] + math.cos(angle) * 20, hand[1] + math.sin(angle) * 20),
-                           (hand[0] + math.cos(angle + 0.6) * 34, hand[1] + math.sin(angle + 0.6) * 34)], 6, shadow, 1)
-                cell.line([hand, (hand[0] + math.cos(angle) * 16, hand[1] + math.sin(angle) * 16)], 2, dusk, 1)
-
-    pictures = []
-    for rise, claw, far, cut in ((84, None, 0, 0), (126, 30, 30, 0), (130, 74, 106, 1), (112, 96, 70, 0)):
-        cell = Cell(259, 139)
-        if cut:
-            for scratch in range(3):
-                cell.line(curve([(150 + scratch * 14, 14 + scratch * 6), (218 + scratch * 12, 48), (222 + scratch * 10, 112)]), 6, dusk, 1)
-        spirit(cell, rise, claw, far)
-        pictures.append(cell.finished(0))
-    # A thin violet edge instead of the dark outline, so that it shows on dark ground.
-    edged = []
-    for picture in pictures:
-        rim = Image.new("RGBA", picture.size, dusk + (255,))
-        rim.putalpha(picture.getchannel("A").filter(ImageFilter.MaxFilter(3)))
-        rim.alpha_composite(picture)
-        edged.append(rim)
-    save("fx-spirit", edged)
+    # fx-spirit, the figure of Shadow Slash, is not here: it has art of its own, which a stand-in must not replace.
     pictures = []
     for phase in range(2):
         cell = Cell(99, 69)
