@@ -8,6 +8,7 @@
 --   hot = 2          how many of the cells hurt, from the first one
 --   wait = 2         frames each cell stays, less one
 --   width, height    of the area that hurts, if it is not most of the picture
+--   every = 60       frames until it can hit the same enemy again
 --   sound = "fx-boom"
 --   clears = true    enemy shots that come near burst while it lasts
 --
@@ -32,7 +33,7 @@ function blast.object(kit, name, settings)
             frame.hits_with = {{box = {-width / 2, -height, width, height + 4}, damage = settings.damage or 30,
                 -- Effect 23 pushes away from the middle, to either side, if the push is negative.
                 push = -(settings.push or 9), effect = 23, lift = settings.lift or -7, fall = settings.fall or 70,
-                guard = settings.guard or 40, depth = settings.depth or 24, rest = 60}}
+                guard = settings.guard or 40, depth = settings.depth or 24, rest = settings.every or 60}}
         end
         list[cell + 1] = frame
     end

@@ -4,6 +4,7 @@
 -- Builds a fighter's record from its config: the common moves (walking, punches, falling, holding ...) of a fighter in
 -- the player's own game files, shown with the 16 cells (or the 70 of lib/full.lua), and the special moves the config lists.
 local block = require("multiverse-pack/lib/block")
+local blows = require("multiverse-pack/lib/blows")
 local data = require("multiverse-pack/lib/data")
 local erratic = require("multiverse-pack/lib/erratic")
 local exit = require("multiverse-pack/lib/exit")
@@ -14,6 +15,7 @@ local lean = require("multiverse-pack/lib/lean")
 local lunge = require("multiverse-pack/lib/lunge")
 local moves = require("multiverse-pack/lib/moves")
 local regen = require("multiverse-pack/lib/regen")
+local shift = require("multiverse-pack/lib/shift")
 local summon = require("multiverse-pack/lib/summon")
 local tactics = require("multiverse-pack/lib/tactics")
 local transform = require("multiverse-pack/lib/transform")
@@ -25,11 +27,13 @@ local is_combo = {}
 for _, field in ipairs(combo_fields) do is_combo[field] = true end
 -- The frames a special move can start from: standing, walking, guarding.
 local special_frames = {0, 1, 2, 3, 5, 6, 7, 8, 110, 111}
+local run_attack_frame = 85 -- where the game goes for Attack while running
+local first_blow, last_blow = 60, 79 -- the common combo on the ground
 local standing_states = {[0] = true, true, true, true} -- standing, walking, running, attacking
 
 -- Moves a common frame, made for 79 x 79 cells, into this size.
--- longer: how far his blows reach, 1.3 is a third more
-local function resize(frame, center, scale, power, longer)
+-- longer: how far his blows reach, 1.3 is a third more; girth: how wide he himself is to hit
+local function resize(frame, center, scale, power, longer, girth)
     local from_x, from_y = frame.center_x, frame.center_y
     local function place(point)
         local copy = data.copy(point)
@@ -46,6 +50,13 @@ local function resize(frame, center, scale, power, longer)
         return copies, data.bounds(copies)
     end
     frame.bodies, frame.body_bounds = areas(frame.bodies)
+    if girth ~= 1 then
+        for _, area in ipairs(frame.bodies) do
+            local more = data.round(area.width * (girth - 1) / 2)
+            area.x, area.width = area.x - more, area.width + more * 2
+        end
+        frame.body_bounds = data.bounds(frame.bodies)
+    end
     frame.interactions = areas(frame.interactions)
     for _, attack in ipairs(frame.interactions) do
         if attack.kind == 0 then attack.injury = data.round(attack.injury * power)
@@ -59,7 +70,7 @@ local function resize(frame, center, scale, power, longer)
     frame.center_x, frame.center_y = center[1], center[2]
 end
 
-local function common_frame(index, original, layout, center, scale, power, longer)
+local function common_frame(index, original, layout, center, scale, power, longer, girth)
     local frame = data.copy(original)
     frame.picture = layout.common[index] or 0
     frame.hits = data.copy(original.hits)
@@ -72,7 +83,7 @@ local function common_frame(index, original, layout, center, scale, power, longe
         frame.opoint = data.copy(frame.opoint)
         frame.opoint.kind = 0
     end
-    resize(frame, center, scale, power, longer)
+    resize(frame, center, scale, power, longer, girth)
     return frame
 end
 
@@ -97,7 +108,7 @@ function kit_methods:frames(list)
         if fields.invisible then frame.picture = -1
         else
             frame.picture = fields.unseen and -1 or self.layout.cell(fields.cell)
-            frame.body = not fields.untouched and (fields.body or {-17 * self.scale, -63 * self.scale, 34 * self.scale, 62 * self.scale}) or nil
+            frame.body = not fields.untouched and (fields.body or {-17 * self.scale * self.girth, -63 * self.scale, 34 * self.scale * self.girth, 62 * self.scale}) or nil
         end
         prepared[index] = frame
     end
@@ -141,7 +152,7 @@ function fighter.build(registry, common, config, options)
     assert(config.sheet == nil or config.sheet == "full", options.name .. ': sheet is "full" or left out')
     local layout = config.sheet == "full" and full.layout(config.cells, options.name, config.idle) or lean
     local center = {math.floor(size.cell / 2), size.cell}
-    local kit = {registry = registry, layout = layout, name = options.name, owner = options.owner, sheet = options.sheet, cell = size.cell, scale = size.scale,
+    local kit = {registry = registry, layout = layout, name = options.name, owner = options.owner, sheet = options.sheet, cell = size.cell, scale = size.scale, girth = config.girth or 1,
         lift = size.scale * lean.lift, plans = {}, center = center, own = {}, move_frames = {}, move_id = "form", next_frame = data.first_own_frame, keep = keep}
     -- Copied, since modules of the game have no metatables.
     for name, method in pairs(kit_methods) do kit[name] = method end
@@ -163,13 +174,23 @@ function fighter.build(registry, common, config, options)
     if config.erratic then ticks[#ticks + 1] = erratic.tick(config.erratic) end
     if config.block then ticks[#ticks + 1] = block.tick(config.block) end
     if options.regen then ticks[#ticks + 1] = regen.tick(options.regen) end
-    local form
-    if options.is_form then
+    local form, lasting, tired -- lasting: a form of lib/shift.lua, which has a way in but does not end by itself
+    if options.is_form and config.lasting then lasting = {intro = shift.arrive(kit, config)}
+    elseif options.is_form then
         form = transform.setup_form(kit, config)
         ticks[#ticks + 1] = form.tick
     end
 
-    local starts = {}
+    if config.tired then tired = shift.tired(kit, config.tired) end
+    local charge
+    if config.run_attack then
+        local settings = data.copy(config.run_attack)
+        settings.id = "charge"
+        kit.move_id = settings.id
+        charge = assert(moves[settings.kind], options.name .. ": there is no kind of move called " .. tostring(settings.kind))(kit, settings)
+    end
+
+    local starts, cancels, ends = {}, {}, {}
     for number, move in ipairs(config.moves or {}) do
         local label = options.name .. ", move " .. number
         assert(is_combo[move.keys], label .. ": keys is one of Fa, Ua, Da, Fj, Uj, Dj, ja")
@@ -178,7 +199,10 @@ function fighter.build(registry, common, config, options)
         local settings = data.copy(move)
         settings.id, settings.name = "move" .. number, move.name or move.kind
         kit.move_id = settings.id
+        local from = kit.next_frame
         starts[move.keys] = build(kit, settings)
+        if move.cancel then cancels[move.keys] = starts[move.keys] end
+        if move.cancel or move.kind == "finale" then ends[#ends + 1] = {from, kit.next_frame - 1} end
         -- When the computer uses it.
         kit.plans[#kit.plans + 1] = tactics.plan(move, settings.id)
     end
@@ -189,17 +213,31 @@ function fighter.build(registry, common, config, options)
     for index, frame in pairs(common.frames) do
         if index < data.first_own_frame then
             result.frames[index] = common_frame(index, frame, layout, center, size.scale, config.power or 1,
-                config.melee_reach or 1)
+                config.melee_reach or 1, config.girth or 1)
         end
     end
+    if config.blows then blows.frames(result.frames, config.blows) end
     if config.lunge then lunge.frames(result.frames, config.lunge) end
     if config.float then float.frames(result.frames, config.float, layout.cells.run) end
     for index, frame in pairs(kit.own) do result.frames[index] = frame end
+    if charge then
+        result.frames[run_attack_frame] = data.copy(kit.own[charge])
+        kit.move_frames[run_attack_frame] = "charge"
+    end
     result.frames[data.removed_frame] = data.frame({state = 9998, next = data.removed_frame, picture = -1})
     for _, index in ipairs(special_frames) do
         local frame = result.frames[index]
         if frame then
             for field, target in pairs(starts) do frame.hits[field] = target end
+        end
+    end
+    for field, target in pairs(cancels) do
+        local function allow(frame) if frame then frame.hits[field] = target end end
+        for index = first_blow, last_blow do allow(result.frames[index]) end
+        for index in pairs(kit.own) do
+            local open = kit.move_frames[index] ~= "form"
+            for _, range in ipairs(ends) do open = open and (index < range[1] or index > range[2]) end
+            if open then allow(result.frames[index]) end
         end
     end
     if config.steady then
@@ -208,7 +246,7 @@ function fighter.build(registry, common, config, options)
         end
     end
     result.pack = {ticks = ticks, plans = kit.plans, scale = size.scale, move_frames = kit.move_frames, form = options.is_form and config or nil,
-        intro = form and form.intro, voice = config.voice}
+        intro = form and form.intro or lasting and lasting.intro, tired = tired, voice = config.voice}
     result.token_checksum = common.token_checksum + data.checksum(config)
     return result
 end

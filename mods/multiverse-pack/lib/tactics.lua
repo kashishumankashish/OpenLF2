@@ -11,6 +11,7 @@
 --   around       true: which way the fighter faces does not matter
 --   when         function(match, value, enemy, distance): anything else that has to be true
 local constants = require("base/game/constants")
+local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
 local tactics = {}
 local states = constants.frame_states
@@ -162,7 +163,7 @@ function rules.barrage(move) return {near = 0, far = (move.reach or 70) - 8, dep
 
 function rules.upheave(move)
     local first, half = move.ahead or 50, (move.debris.width or move.debris.sprite.w * 0.86) / 2
-    return {near = math.max(0, first - half), far = first + ((move.count or 3) - 1) * (move.step or 60) + half * 0.6,
+    return {near = move.both and 0 or math.max(0, first - half), around = move.both, far = first + ((move.count or 3) - 1) * (move.step or 60) + half * 0.6,
         depth = (move.debris.depth or 24) * 0.7, when = on_ground}
 end
 
@@ -187,6 +188,52 @@ end
 function rules.transform() return {near = 0, far = 400, depth = whole_stage, around = true, when = function(_, value)
     return value.mp >= 250 -- or it is over at once
 end} end
+
+-- The form whose distance this is. Another one out of a form only now and then, and only with MP to spare for its moves.
+function rules.shift(move)
+    local settled = 12 * 30
+    return {near = move.near or 0, far = move.far or 400, depth = whole_stage, around = true, when = move.cancel and function(_, value)
+        local memory = world.memory(value)
+        return value.mp >= move.mp + 100 and memory.age - (memory.shifted or 0) >= settled
+    end or nil}
+end
+
+function rules.finale(move, id)
+    local first = data.copy(move.first)
+    first.mp = move.mp
+    local plan = tactics.plan(first, id)
+    plan.weight, plan.when = 3, on_ground
+    return plan
+end
+
+function rules.roll(move) -- away from a blow
+    return {near = 0, far = 90, depth = 18, around = true, weight = move.way == "across" and 1 or 2, when = function(_, _, enemy)
+        return world.state(enemy) == states.attacking
+    end}
+end
+
+function rules.zips(move) return {near = 0, far = (move.beats or 5) * (move.speed or 32) * 2, depth = 60, around = true, when = on_ground} end
+
+function rules.prism(move)
+    local balls = constants.record_kinds.ball
+    return {near = 0, far = 700, depth = whole_stage, weight = 4, when = function(match, value, enemy, distance)
+        if distance < 70 and world.state(enemy) == states.attacking then return true end
+        for index = constants.first_spawned_slot, constants.item_slots - 1 do -- a shot on its way
+            local other = match.items[index]
+            if other and other.record.kind == balls and other.team ~= value.team and world.state(other) == states.flying_ball
+                and math.abs(other.z - value.z) <= (move.depth or 24) then
+                local ahead = (other.x - value.x) * world.direction(value)
+                if ahead > 0 and ahead < 60 + 8 * math.abs(other.vx) and other.vx * world.direction(value) < 0 then return true end
+            end
+        end
+        return false
+    end}
+end
+
+function rules.clap(move)
+    local wave = move.wave
+    return {near = 0, far = (move.ahead or 40) + (wave.speed or 20) * (wave.seconds or 0.5) * 27, depth = (wave.depth or 70) * 0.8, weight = 2, when = on_ground}
+end
 
 local function fits(plan, match, value, enemy)
     local ahead = (enemy.x - value.x) * world.direction(value)

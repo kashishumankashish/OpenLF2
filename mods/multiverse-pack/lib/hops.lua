@@ -15,8 +15,8 @@ local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
 local hops = {}
 
-function hops.build(kit, move)
-    local image, cell = move.image or {}, move.cell or "dash"
+-- Pictures of him in this cell that stay behind and hurt. lib/rush.lua and lib/zips.lua leave them too.
+function hops.image(kit, move, image, cell)
     local half, life = (image.reach or 20) * kit.scale, image.life or 14
     local list = {}
     for beat = 1, life do -- there in one frame, not in the next: as good as see-through
@@ -24,9 +24,13 @@ function hops.build(kit, move)
             hits_with = {{box = {-half, -60 * kit.scale, half * 2, 58 * kit.scale}, damage = image.damage or 12, push = image.push or 4,
                 fall = image.fall or 25, guard = image.guard or 12, rest = 30}}}
     end
-    local object = kit:object("image", data.object(move.name .. " image", {file = kit.sheet, w = kit.cell, h = kit.cell,
+    return kit:object("image", data.object(move.name .. " image", {file = kit.sheet, w = kit.cell, h = kit.cell,
         columns = kit.layout.columns, rows = kit.layout.rows}, (data.sequence(1, list, 1000)), {}, move.hit_sound))
+end
 
+function hops.build(kit, move)
+    local cell = move.cell or "dash"
+    local object = hops.image(kit, move, move.image or {}, cell)
     local face = cutin.object(kit, move)
     local frames = cutin.frames(face, {cell = move.start or cell, mp = move.mp}, move.windup or 5)
     local parts, across = #frames, move.way == "across"

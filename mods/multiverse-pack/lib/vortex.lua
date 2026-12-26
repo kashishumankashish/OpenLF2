@@ -9,7 +9,7 @@
 --   pull = 6         pixels a frame
 --   sprite = {file, w, h, rows}      its cells in turn
 --   burst = {...}    how it goes off, see lib/blast.lua
---   cell = "cast", release = "power"
+--   cell = "cast", release = "power"; cells = {"cast", "guard"}: his own while it pulls, in turn; turn = 5: how long each stays, less one
 local blast = require("multiverse-pack/lib/blast")
 local constants = require("base/game/constants")
 local data = require("multiverse-pack/lib/data")
@@ -38,10 +38,11 @@ function vortex.build(kit, move)
         list[cell + 1] = {picture = cell, state = 3005, wait = 2, center = {math.floor(sprite.w / 2), sprite.h - 3}}
     end
     local object = kit:object("vortex", data.object(move.name, sprite, (data.sequence(1, list, 1)), {draw_in}))
-    local steps = math.floor(life / 6)
+    local cells, turn = move.cells or {"cast", "guard"}, move.turn or 5
+    local steps = math.floor(life / (turn + 1))
     local frames = {{cell = move.cell or "cast", wait = 3, mp = move.mp}}
     for step = 1, steps do
-        frames[#frames + 1] = {cell = step % 2 == 1 and "cast" or "guard", wait = 5, event = step == 1 and function(match, value)
+        frames[#frames + 1] = {cell = cells[(step - 1) % #cells + 1], wait = turn, event = step == 1 and function(match, value)
             world.spawn(match, value, object.id, {x = move.ahead or 110, z = 2, frame = 1})
             world.sound(match, value, move.sound or "fx-portal")
         end or nil}

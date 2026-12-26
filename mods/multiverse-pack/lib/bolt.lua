@@ -16,6 +16,7 @@
 --   keys, mp, name, shots = 3, between = 2 (frames), spread = 0 (up and down the stage)
 --   shot = {the settings above}, height = 34, cells = {"cast", "punch"}
 --   cell, release    before the first shot and after the last one, if not the first of `cells`
+--   taps = 1         only this many by themselves; each of the others needs a tap on Attack, and costs nothing more
 --   muzzle = {x, y}  pixels in front of him and above the ground where the shots start, in place of `height`
 local data = require("multiverse-pack/lib/data")
 local grip = require("multiverse-pack/lib/grip")
@@ -74,17 +75,28 @@ function bolt.build(kit, move)
     local start = {x = 26 * kit.scale, y = -(move.height or 34) * kit.lift}
     local step = 5 -- every other shot starts this much lower
     if move.muzzle then start, step = {x = move.muzzle[1] * kit.scale, y = -move.muzzle[2] * kit.scale}, 0 end
+    local first, stop
+    local function listen(_, value, memory) -- the computer always taps
+        if not value.human or value.keys.attack and not value.previous_keys.attack then memory.tapped = true end
+    end
     local frames = {{cell = move.cell or cells[1], wait = move.windup or 2, mp = move.mp}}
+    if move.taps then frames[1].event = function(_, _, memory) memory.tapped = false end end
     for number = 1, move.shots or 3 do
-        frames[#frames + 1] = {cell = cells[(number - 1) % #cells + 1], wait = move.between or 2,
-            event = function(match, value)
+        frames[#frames + 1] = {cell = cells[(number - 1) % #cells + 1], wait = move.between or 2, tick = move.taps and listen or nil,
+            event = function(match, value, memory)
+                if move.taps and number > move.taps then
+                    if not memory.tapped then return world.show(value, stop) end
+                    memory.tapped = false
+                end
                 world.spawn(match, value, object.id, {x = start.x, y = start.y + (number % 2) * step,
                     vx = shot.speed or 13, vy = -(shot.rise or 0), vz = (number % 3 - 1) * spread})
                 world.sound(match, value, move.sound or "fx-shot")
             end}
     end
     frames[#frames + 1] = {cell = move.release or cells[1], wait = move.recover or 3}
-    return kit:frames(frames)
+    first = kit:frames(frames)
+    stop = first + #frames - 1
+    return first
 end
 
 return bolt

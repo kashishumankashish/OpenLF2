@@ -9,7 +9,7 @@
 --   damage = 200, push = 22, lift = -9, reach = 78, height = 60, depth = 0 (the game's usual one)
 --   pause = 6        frames both stand still, if it hits
 --   wave = {sprite = {file, w, h, rows}, damage = 45, push = 26, lift = -7, depth = 70, speed = 20, seconds = 0.5, guard = 50}
---                    whoever took the punch does not take the wave as well
+--                    whoever took the punch does not take the wave as well; clears = true: enemy shots burst on it
 --   dust = {sprite = ..., count = 3}     clouds on the ground behind it
 --   cutin = {file, w, h, rows}           see lib/cutin.lua
 --   sound = "fx-boom", yawn = a sound for the end
@@ -39,7 +39,8 @@ function finisher.wave(kit, wave)
             box = {-sprite.w * 0.4, -sprite.h * 0.9, sprite.w * 0.8, sprite.h * 0.9}, damage = wave.damage or 45, push = wave.push or 26,
             lift = wave.lift or -7, fall = 70, guard = wave.guard or 50, depth = wave.depth or 70, rest = 60}}}
     end
-    local function go(_, value, memory)
+    local function go(match, value, memory)
+        if wave.clears then world.clear_shots(match, value, sprite.w * 0.5 + (wave.speed or 20), {height = sprite.h, depth = wave.depth}) end
         value.vx = world.direction(value) * (wave.speed or 20) + 0.0
         if memory.age > (wave.seconds or 0.5) * 30 then world.remove(value) end
     end

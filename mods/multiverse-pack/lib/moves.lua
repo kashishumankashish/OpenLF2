@@ -7,6 +7,7 @@ local summon = require("multiverse-pack/lib/summon")
 local blast = require("multiverse-pack/lib/blast")
 local drink = require("multiverse-pack/lib/drink")
 local rush = require("multiverse-pack/lib/rush")
+local shift = require("multiverse-pack/lib/shift")
 return {
     boomerang = require("multiverse-pack/lib/boomerang").build,
     teleport = require("multiverse-pack/lib/teleport").build,
@@ -39,4 +40,10 @@ return {
     upheave = require("multiverse-pack/lib/upheave").build,
     hops = require("multiverse-pack/lib/hops").build,
     finisher = require("multiverse-pack/lib/finisher").build,
+    shift = shift.build,
+    finale = shift.finale,
+    roll = require("multiverse-pack/lib/roll").build,
+    zips = require("multiverse-pack/lib/zips").build,
+    prism = require("multiverse-pack/lib/prism").build,
+    clap = require("multiverse-pack/lib/clap").build,
 }

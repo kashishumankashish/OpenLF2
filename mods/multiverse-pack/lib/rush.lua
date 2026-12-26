@@ -20,6 +20,8 @@
 --   bounce = 0       hops all the way, this fast
 --   leaves = {every_beats = 3, ...}  leaves a cloud on the ground every so many beats, see lib/hazard.lua
 --   shield = true    enemy shots burst on him
+--   low = true       stays close to the ground, so that blows and shots at chest height go over him
+--   images = {every_beats = 2, ...}  leaves pictures of himself behind that hurt, see lib/hops.lua
 --   trail = {file, w, h, rows}, trail_y = -28          a picture that goes with him, its cells in turn
 --   wire = {range = 260, speed = 24, limb = {file, w, h, rows}}    first throws a line and is then pulled to the nearest enemy in
 --                    front, or along the whole line. The limb is drawn like the one of `reach`.
@@ -28,6 +30,7 @@
 --                    while he throws it and while it pulls him (12 and 42). They are for the picture only.
 local attach = require("multiverse-pack/lib/attach")
 local hazard = require("multiverse-pack/lib/hazard")
+local hops = require("multiverse-pack/lib/hops")
 local world = require("multiverse-pack/lib/world")
 local rush = {}
 
@@ -53,6 +56,8 @@ function rush.build(kit, move)
 
     local leaves = move.leaves
     local patch = leaves and hazard.object(kit, "patch", leaves)
+    local image = move.images and hops.image(kit, move, move.images, cells[1])
+    local flat = move.low and {-20 * kit.scale, -34 * kit.scale, 40 * kit.scale, 33 * kit.scale} or nil
 
     local function drive(match, value, memory)
         if move.shield then
@@ -89,7 +94,7 @@ function rush.build(kit, move)
         local hit = last or move
         list[#list + 1] = {cell = cell ~= "none" and cell or "crouch", unseen = cell == "none" or nil,
             wait = move.wait or 1, tick = drive, resist = move.resist, land = move.bounce and hop or nil,
-            untouched = move.dodge, hits_with = not move.dodge and {{box = area(kit, move), damage = hit.damage or 12, push = hit.push or 3, lift = hit.lift or 0,
+            untouched = move.dodge, body = flat, hits_with = not move.dodge and {{box = area(kit, move), damage = hit.damage or 12, push = hit.push or 3, lift = hit.lift or 0,
                 fall = hit.fall or (last and 70 or 5), guard = hit.guard or 12, depth = move.depth or 22,
                 rest = last and 20 or move.every or 8, effect = move.effect}} or nil}
     end
@@ -114,6 +119,15 @@ function rush.build(kit, move)
             list[before + beat].event = function(match, value, memory)
                 if other then other(match, value, memory) end
                 hazard.place(kit, match, value, patch, leaves, move.id .. "-patch", -24)
+            end
+        end
+    end
+    if image then
+        for beat = 2, beats, move.images.every_beats or 2 do
+            local other = list[before + beat].event
+            list[before + beat].event = function(match, value, memory)
+                if other then other(match, value, memory) end
+                world.spawn(match, value, image.id, {frame = 1, z = -1})
             end
         end
     end
