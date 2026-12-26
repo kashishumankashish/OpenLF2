@@ -240,6 +240,13 @@ function fighter.build(registry, common, config, options)
             if open then allow(result.frames[index]) end
         end
     end
+    if config.brace then -- his own attacks go through light blows, but not the ones that end a form
+        for index in pairs(kit.own) do
+            local frame, open = result.frames[index], kit.move_frames[index] ~= "form"
+            for _, range in ipairs(ends) do open = open and (index < range[1] or index > range[2]) end
+            if open and not frame.resist then frame.resist = config.brace end
+        end
+    end
     if config.steady then
         for index, frame in pairs(result.frames) do
             if standing_states[frame.state] then frame.resist = 100 end

@@ -259,13 +259,14 @@ function tactics.plan(move, id)
     return plan
 end
 
--- In a form that only ends with a finale he would spend his MP as they come and never have enough for it. So after a while he
--- saves up, for the finale or now and then for another form, and fights with common blows until then.
-local spending_time = 10 * 30
+-- In a form that only ends with a finale he would spend his MP as they come and never have enough for it. So once he is hurt,
+-- when MP come back fast, and has some already, he saves up for the finale or now and then for another form. Until then he
+-- fights with common blows.
+local spending_time, hurt, begun = 10 * 30, 300, 240
 local function saving_for(value, pack)
     local memory, ends = world.memory(value), false
     for _, plan in ipairs(pack.plans) do ends = ends or plan.goal == "finale" end
-    if not ends or memory.age - (memory.shifted or 0) < spending_time then return nil end
+    if not ends or value.hp > hurt or value.mp < begun or memory.age - (memory.shifted or 0) < spending_time then return nil end
     if memory.goal_since ~= memory.shifted then
         memory.goal_since, memory.goal = memory.shifted, engine.random(3) == 0 and "shift" or "finale"
     end
