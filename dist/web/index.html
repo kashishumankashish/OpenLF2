@@ -26,6 +26,16 @@
     #mods { margin: .5rem 0; padding: .5rem .75rem; max-width: 768px; border: 1px solid #3a3f52; border-radius: .4rem; }
     #mods label { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; }
     #mods small { display: block; opacity: .75; }
+    #touch-controls { margin: .5rem 0; padding: .5rem .75rem; max-width: 768px; border: 1px solid #3a3f52; border-radius: .4rem; }
+    #touch-controls label { display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .4rem 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    #touch-controls small { display: block; opacity: .75; }
+    #slide-controls { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 3.25rem; height: 1.9rem; margin: 0; border-radius: 1rem; background: #4b5168; cursor: pointer; transition: background .15s; }
+    #slide-controls::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #f1f3f7; transition: transform .15s; }
+    #slide-controls:checked { background: #4f7fe0; }
+    #slide-controls:checked::after { transform: translateX(1.35rem); }
+    #slide-controls:focus-visible { outline: 2px solid #a9c7ff; outline-offset: 2px; }
+    #slide-help { margin: .2rem 0 .4rem; padding-left: 1.2rem; font-size: .9rem; }
+    #slide-help[hidden] { display: none; }
     #sprites { margin: .5rem 0; padding: .5rem .75rem; max-width: 768px; border: 1px solid #3a3f52; border-radius: .4rem; }
     #sprites summary { padding: .4rem 0; cursor: pointer; }
     #sprites select { font: inherit; padding: .4rem; max-width: 100%; }
@@ -60,6 +70,19 @@
     <button id="start" disabled>Start game</button>
     <button id="fullscreen" disabled>Fullscreen</button>
   </div>
+  <fieldset id="touch-controls">
+    <legend>Touch controls</legend>
+    <label for="slide-controls">
+      <span>New slide controls<small>Off: the cross and the D+A, D+J, D+J+A buttons. You can switch while the game runs.</small></span>
+      <input id="slide-controls" type="checkbox" role="switch">
+    </label>
+    <ul id="slide-help" hidden>
+      <li>Touch anywhere on the left half: the joystick appears under your thumb.</li>
+      <li>Defend is the big button. Slide from it to Attack, to Jump or over both, then lift your finger: D+A, D+J or D+J+A.</li>
+      <li>Hold the joystick up, down or sideways while you slide to pick the move. Without it, the move goes forward.</li>
+      <li>Slide back onto Defend to cancel.</li>
+    </ul>
+  </fieldset>
   <fieldset id="mods" hidden>
     <legend>Mods</legend>
     <div id="modlist"></div>
@@ -211,6 +234,20 @@
     }
     document.getElementById('mods').hidden = !available.length;
   }
+  // The touch controls: the choice is remembered, and the running game reads Module.slideControls every frame.
+  const slideKey = 'openlf2-slide-controls';
+  const slideControls = document.getElementById('slide-controls');
+  try { slideControls.checked = localStorage.getItem(slideKey) === '1'; }
+  catch (error) { message('Saved touch controls unavailable: ' + error); }
+  function showSlideControls() {
+    Module.slideControls = slideControls.checked;
+    document.getElementById('slide-help').hidden = !slideControls.checked;
+  }
+  slideControls.addEventListener('change', () => {
+    showSlideControls();
+    try { localStorage.setItem(slideKey, slideControls.checked ? '1' : '0'); }
+    catch (error) { message('Could not save the touch controls: ' + error); }
+  });
   const sprites = customSprites({
     message,
     isRunning: () => started,
@@ -243,6 +280,7 @@
       });
     }
   };
+  showSlideControls();
   async function launch(file, saveSelection) {
     if (!ready || started) return;
     started = true;

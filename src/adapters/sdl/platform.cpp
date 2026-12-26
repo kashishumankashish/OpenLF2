@@ -42,6 +42,8 @@ EM_ASYNC_JS(void, wait_animation_frame, (), {
         if (animated) requestAnimationFrame(() => { clearTimeout(timer); resolve(); });
     });
 });
+// The switch for the touch controls on the page (dist/web/index.html) sets Module.slideControls, at any time.
+EM_JS(int, page_wants_slide_controls, (), { return Module['slideControls'] ? 1 : 0; });
 #endif
 // The open-file dialog's result. SDL may call back on another thread and after the platform is
 // gone, so the slot lives for the whole process.
@@ -533,6 +535,9 @@ public:
         previous_gamepad_ = input.gamepad;
         previous_pads_ = input.pads;
         input.touch_active = pointer_from_touch_;
+#ifdef __EMSCRIPTEN__
+        input.slide_controls = page_wants_slide_controls() != 0;
+#endif
         input.screen = screen_extent();
         input.touches.reserve(input.touches.size() + touches_.size());
         for (const auto& [finger, point] : touches_) input.touches.push_back(point);
@@ -1112,6 +1117,9 @@ private:
             && y < static_cast<float>(viewport_.height);
         if (type == SDL_EVENT_FINGER_UP || type == SDL_EVENT_FINGER_CANCELED || !converted) {
             if (const auto entry = touches_.find(finger.fingerID); entry != touches_.end()) {
+                if (type == SDL_EVENT_FINGER_UP && converted) {
+                    input.touch_trail.push_back(TouchPoint{entry->second.id, static_cast<int>(std::floor(x)), static_cast<int>(std::floor(y))});
+                }
                 // A tap that began and ended within this poll is reported once; it would otherwise never be seen.
                 if (entry->second.id >= first_new_touch_) input.touches.push_back(entry->second);
                 touches_.erase(entry);
@@ -1119,7 +1127,9 @@ private:
         } else {
             auto entry = touches_.find(finger.fingerID);
             const int id = entry != touches_.end() ? entry->second.id : next_touch_id_++;
-            touches_[finger.fingerID] = TouchPoint{id, static_cast<int>(std::floor(x)), static_cast<int>(std::floor(y))};
+            const TouchPoint point{id, static_cast<int>(std::floor(x)), static_cast<int>(std::floor(y))};
+            touches_[finger.fingerID] = point;
+            input.touch_trail.push_back(point);
             pointer_from_touch_ = true;
         }
         if (inside) {

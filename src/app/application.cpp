@@ -1089,6 +1089,9 @@ Result<void> run(const Configuration& config) {
     // Fingers no script frame has seen yet: a quick tap can be over before the next one. Ids only grow.
     std::vector<TouchPoint> new_touches;
     int last_touch_id = 0;
+    // Where fingers went since the last script frame; the oldest positions go first when there are too many.
+    std::vector<TouchPoint> touch_trail;
+    constexpr std::size_t max_touch_trail = 64;
     const auto save_window = [&] {
         const auto placement = platform->window_placement();
         if (!placement) return;
@@ -1141,6 +1144,10 @@ Result<void> run(const Configuration& config) {
                                             [&](const TouchPoint& other) { return other.id == touch.id; });
             if (known != new_touches.end()) *known = touch;
             else if (new_touches.size() < 16) new_touches.push_back(touch);
+        }
+        touch_trail.insert(touch_trail.end(), input.touch_trail.begin(), input.touch_trail.end());
+        if (touch_trail.size() > max_touch_trail) {
+            touch_trail.erase(touch_trail.begin(), touch_trail.end() - static_cast<std::ptrdiff_t>(max_touch_trail));
         }
         if (input.quit) break;
         // Drain a queued frame immediately when returning to current-frame
@@ -1248,6 +1255,18 @@ Result<void> run(const Configuration& config) {
             for (const auto& touch : touches) last_touch_id = std::max(last_touch_id, touch.id);
             new_touches.clear();
         }
+        // Then " q" and where fingers went since the last script frame, in the same form and in order, and " o" with '1' or
+        // '0' when the page around the web build chooses between the slide controls and the usual on-screen gamepad.
+        if (!touch_trail.empty()) {
+            held += " q";
+            for (std::size_t index = 0; index < touch_trail.size(); ++index) {
+                const auto& point = touch_trail[index];
+                if (index > 0) held += ',';
+                held += std::to_string(point.id) + ':' + std::to_string(point.x) + ':' + std::to_string(point.y);
+            }
+            if (!draining) touch_trail.clear();
+        }
+        if (input.slide_controls) held += *input.slide_controls ? " o1" : " o0";
         // Then " e" and the window edges in viewport coordinates (left,top,right,bottom), beyond the
         // viewport when the picture is letterboxed.
         if (input.screen.right > input.screen.left && input.screen.bottom > input.screen.top) {

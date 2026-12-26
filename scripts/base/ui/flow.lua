@@ -392,13 +392,15 @@ function flow.update(state, raw, context)
     end
     state.touch_owner = claimed
     if #free ~= #(gamepad_input.touches or {}) then
-        gamepad_input = {touch_active = gamepad_input.touch_active, screen = gamepad_input.screen, touches = free}
+        gamepad_input = {touch_active = gamepad_input.touch_active, screen = gamepad_input.screen, touches = free,
+            trail = gamepad_input.trail}
     end
     -- Chord buttons are enabled by what player 1's fighter can do right now.
     local fighter = state.active == "match" and state.match and state.match.match and state.match.match.items[0] or nil
     local available = {}
     for _, chord in ipairs({"da", "dj", "daj"}) do available[chord] = control.chord_available(fighter, chord) end
     touch_gamepad.set_available(state.touch_gamepad, available)
+    if input.slide_controls ~= nil then touch_gamepad.set_slide(state.touch_gamepad, input.slide_controls) end
     local touched, pause_held, fast_held = touch_gamepad.update(state.touch_gamepad,
         active_screen and gamepad_input or {touch_active = false, screen = input.screen}, mode)
     -- The pause button is F1; the match toggles on its press.
@@ -414,17 +416,23 @@ function flow.update(state, raw, context)
     end
     -- Special moves with the direction pressed first, for the players at this machine. While a network frame waits
     -- for the peer, its keys are already sent.
+    local slide = touch_gamepad.slide(state.touch_gamepad)
     if mode ~= "match" then
-        state.combo_assist = nil
-    elseif not (state.session and state.session.pending) then
+        state.combo_assist, state.lifted_slide = nil, nil
+    elseif state.session and state.session.pending then
+        if slide and slide.lifted then state.lifted_slide = slide end
+    else
+        slide, state.lifted_slide = slide or state.lifted_slide, nil
         state.combo_assist = state.combo_assist or {}
         local first = state.session and not state.session.host and 4 or 0
         for slot = 0, 3 do
             local player = state.combo_assist[slot] or combo_assist.create()
             state.combo_assist[slot] = player
             local item = state.match.match.items[first + slot]
+            local fighter = item and {left = item.facing == constants.facings.left, triple = control.chord_available(item, "daj"),
+                sequence = function(hit, left) return control.sequence_state(item, hit, left) end}
             input[slot] = combo_assist.update(player, input[slot], function(hit, now) return control.has_move(item, hit, now) end,
-                control.has_leftover(item))
+                control.has_leftover(item), fighter, slot == 0 and slide or nil)
         end
     end
     local local_keys = input.keys

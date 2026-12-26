@@ -174,6 +174,12 @@ struct InputSnapshot {
     // Every finger held down this poll, or down and up again within it, in viewport coordinates (letterbox bars included, so
     // coordinates can be negative or past the viewport size).
     std::vector<TouchPoint> touches;
+    // Every position a finger had since the previous poll, in order, its last one when it lifted included: a fast swipe
+    // is over in a few script frames, and `touches` alone would miss its end.
+    std::vector<TouchPoint> touch_trail;
+    // What the page around the web build asks for: the slide controls (true) or the usual on-screen gamepad (false).
+    // Empty everywhere else.
+    std::optional<bool> slide_controls;
     // True from the first touch until the mouse/keyboard is used again; drives touch-only UI.
     bool touch_active = false;
     // Printable ASCII typed since the previous poll that no key-down event accounted for: the

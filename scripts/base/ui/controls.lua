@@ -213,8 +213,8 @@ end
 
 -- Parses the frame's raw input: live host frames ("k" + key/mouse/touch/controller state) or
 -- shorthand traces ('/' per player slot, "@x_y", "#n", "%x", "^x", "&n_x_y"). Returns per-slot
--- held letters (u d l r c b f), functions, keys, pointer_x/y, button, gamepad, pads, touches,
--- touch_active, filters and fps.
+-- held letters (u d l r c b f), functions, keys, pointer_x/y, button, gamepad, pads, touches, trail,
+-- slide_controls, touch_active, filters and fps.
 function controls.read(settings, raw)
     local input = {functions = "", keys = {}, button = false, text = "", gamepad = {}, pads = {},
         touches = {}, touch_active = false}
@@ -258,6 +258,14 @@ function controls.read(settings, raw)
                 input.touches[#input.touches + 1] = {id = tonumber(id), x = tonumber(tx), y = tonumber(ty)}
             end
         end
+        -- " q": where fingers went since the last frame, as id:x:y in order; also the last bit of one that lifted. " o": the
+        -- page asks for the slide controls (1) or the usual ones (0).
+        input.trail = {}
+        for id, tx, ty in (raw:match(" q([%d:,-]*)") or ""):gmatch("(%d+):(%-?%d+):(%-?%d+)") do
+            input.trail[#input.trail + 1] = {id = tonumber(id), x = tonumber(tx), y = tonumber(ty)}
+        end
+        local slide_controls = raw:match(" o([01])")
+        if slide_controls then input.slide_controls = slide_controls == "1" end
         -- " e": the window's edges in viewport coordinates (live only): left,top,right,bottom.
         local left, top, right, bottom = raw:match(" e(%-?%d+),(%-?%d+),(%-?%d+),(%-?%d+)")
         if left then

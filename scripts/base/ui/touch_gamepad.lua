@@ -19,7 +19,7 @@ local gamepad = {}
 -- Position and size come from the configured layout (options.gamepad), measured from the
 -- window's edges (`screen`: their viewport coordinates, beyond 0..794 / 0..550 in letterbox
 -- bars); distances below are authored for radius 56 and scale with it.
-local function build_stick(config, screen, digipad)
+local function build_stick(config, screen, digipad, slide)
     local x, y = screen.left + math.floor(config.left), screen.bottom - math.floor(config.bottom)
     local radius = math.floor(config.radius)
     local scale = radius / 56
@@ -29,6 +29,14 @@ local function build_stick(config, screen, digipad)
         return {zone = {left = x - radius * 1.4, top = y - radius * 1.4, right = x + radius * 1.4, bottom = y + radius * 1.4},
             default_x = x, default_y = y, radius = radius, travel = radius, deadzone = 14 * scale, threshold = 0.4,
             run_distance = math.huge, run_rearm_distance = 0, knob = 0, knob_inner = 0, fixed = true}
+    end
+    if slide then
+        -- Under the thumb wherever it comes down in the left half. The base follows a thumb that goes further than
+        -- `leash`, so that turning around never needs a long way back.
+        return {zone = {left = -math.huge, top = -math.huge, right = (screen.left + screen.right) / 2, bottom = math.huge},
+            default_x = x, default_y = y, radius = radius, travel = 60 * scale, leash = 68 * scale,
+            deadzone = 14 * scale, threshold = 0.4, run_distance = 51 * scale, run_rearm_distance = 30 * scale,
+            knob = math.floor(24 * scale), knob_inner = math.floor(18 * scale)}
     end
     return {zone = {left = screen.left, top = y - 150 * scale, right = x + 205 * scale, bottom = y + 80 * scale},
         default_x = x, default_y = y, radius = radius, travel = 60 * scale,
@@ -43,9 +51,12 @@ local chords = {"da", "dj", "daj"}
 local chord_letters = {da = {"f", "c"}, dj = {"f", "b"}, daj = {"f", "b", "c"}}
 local chord_labels = {da = "D+A", dj = "D+J", daj = "D+J+A"}
 local chord_fill, chord_pressed = {70, 55, 95}, {130, 105, 190}
-local function build_buttons(layout, screen)
+-- The slide controls have no chord buttons, and Defend and Attack change places: Defend is the big one, where the
+-- thumb rests and every slide begins.
+local slide_places = {f = "c", c = "f"}
+local function build_buttons(layout, screen, slide)
     local function button(action, label, fill, pressed)
-        local config = layout[action]
+        local config = layout[slide and slide_places[action] or action]
         local letters = chord_letters[action]
         label = label or chord_labels[action]
         return {action = action, letters = letters, label = label, x = screen.right - math.floor(config.right),
@@ -54,10 +65,20 @@ local function build_buttons(layout, screen)
     end
     local list = {button("c", "ATK", {90, 45, 40}, {170, 80, 65}), button("b", "JUMP", {40, 80, 50}, {80, 160, 100}),
         button("f", "DEF", {40, 55, 90}, {75, 105, 175})}
+    if slide then return list end
     for _, button_action in ipairs(chords) do list[#list + 1] = button(button_action, nil, chord_fill, chord_pressed) end
     return list
 end
 local outline = {18, 18, 22}
+
+-- A slide: a finger that comes down on Defend and goes on to Attack, Jump or both without lifting. Defend is held all
+-- the way; the move comes out when the finger lifts. Distances are in viewport pixels, from a button's edge.
+local slide_rules = {
+    passing = 14,     -- a finger passing this close to a button collects it
+    least = 20,       -- but only once it has gone this far from where it came down: a resting thumb rolls a little
+    home = 6,         -- this far inside Defend again, the slide starts over: the way to take one back
+    direction = 8,    -- frames a direction still counts after the stick was let go
+}
 local disabled_fill = {34, 34, 38}
 
 -- The run pulse: release/press/release/press, mimicking a human double-tap within the dash
@@ -105,7 +126,8 @@ local function fit(state, screen)
         return
     end
     state.screen = screen
-    state.stick = build_stick(state.digipad and state.layout.dpad or state.layout.stick, screen, state.digipad)
+    local digipad = state.digipad and not state.slide_style
+    state.stick = build_stick(digipad and state.layout.dpad or state.layout.stick, screen, digipad, state.slide_style)
     local pause = state.layout.pause
     state.tolerance = state.layout.touch.tolerance
     state.pause = {x = screen.right - math.floor(pause.right), y = screen.top + math.floor(pause.top),
@@ -113,7 +135,7 @@ local function fit(state, screen)
     local fast = state.layout.fast
     state.fast = {x = screen.left + math.floor(fast.left), y = screen.top + math.floor(fast.top),
         radius = math.floor(fast.radius)}
-    state.buttons = build_buttons(state.layout, screen)
+    state.buttons = build_buttons(state.layout, screen, state.slide_style)
     if not state.finger then
         state.base_x, state.base_y = state.stick.default_x, state.stick.default_y
         state.knob_x, state.knob_y = state.base_x, state.base_y
@@ -122,9 +144,21 @@ end
 
 function gamepad.create(layout, digipad)
     local state = {layout = layout, digipad = digipad == true, held = {}, available = {}, visible = false, run_pulse_step = 0,
-        keys = {}, known = {}}
+        keys = {}, known = {}, fingers = {}, slide_style = false}
     fit(state, default_screen)
     return state
+end
+
+-- Switches between the usual controls and the slide controls (a stick wherever the thumb lands, a big Defend, moves by
+-- sliding). Fingers that are down start over.
+function gamepad.set_slide(state, slide)
+    slide = slide == true
+    if state.slide_style == slide then return end
+    local screen = state.screen
+    state.slide_style, state.screen = slide, nil
+    state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
+    state.run_armed, state.run_pulse, state.heading, state.lifted = nil, nil, nil, nil
+    fit(state, screen)
 end
 
 local function clamp(value, low, high) return math.max(low, math.min(high, value)) end
@@ -150,6 +184,103 @@ local function target_at(state, touch, mode)
     return best
 end
 
+local function edge_gap(button, x, y) return math.sqrt((x - button.x) ^ 2 + (y - button.y) ^ 2) - button.radius end
+-- The nearest a finger came to `button` on its way from (ax, ay) to (bx, by): how far from the edge, and where.
+local function passing_gap(button, ax, ay, bx, by)
+    local dx, dy = bx - ax, by - ay
+    local length = dx * dx + dy * dy
+    local share = length > 0 and clamp(((button.x - ax) * dx + (button.y - ay) * dy) / length, 0, 1) or 0
+    local x, y = ax + dx * share, ay + dy * share
+    return edge_gap(button, x, y), x, y
+end
+local function collect(finger, action)
+    if finger.last == action then return end
+    finger.collected[action], finger.last = true, action
+end
+-- Takes a sliding finger on to (x, y); a fast one may cross a whole button between two positions.
+local function slide_to(state, finger, x, y)
+    local reached = {}
+    for _, button in ipairs(state.buttons) do
+        if button.action ~= "f" then
+            local gap, near_x, near_y = passing_gap(button, finger.x, finger.y, x, y)
+            if gap <= slide_rules.passing and gap < edge_gap(finger.defend, near_x, near_y)
+               and (near_x - finger.start_x) ^ 2 + (near_y - finger.start_y) ^ 2 >= slide_rules.least ^ 2 then
+                reached[#reached + 1] = {action = button.action, way = (near_x - finger.x) ^ 2 + (near_y - finger.y) ^ 2}
+            end
+        end
+    end
+    table.sort(reached, function(a, b) return a.way < b.way end)
+    for _, button in ipairs(reached) do collect(finger, button.action) end
+    finger.x, finger.y = x, y
+    if edge_gap(finger.defend, x, y) <= -slide_rules.home then finger.collected, finger.last = {}, nil end
+end
+-- The directions a slide goes with, the clearest first: those of the stick, or those it had a moment ago.
+local function slide_directions(state)
+    local heading = state.heading
+    return heading and heading.age <= slide_rules.direction and heading.letters or {}
+end
+-- A slide that ends short of a button still means the one it is nearest to.
+local function slide_end(state, finger)
+    if not finger.last and (finger.x - finger.start_x) ^ 2 + (finger.y - finger.start_y) ^ 2 >= slide_rules.least ^ 2 then
+        local best, best_gap = nil, state.tolerance
+        for _, button in ipairs(state.buttons) do
+            local gap = edge_gap(button, finger.x, finger.y)
+            if gap <= best_gap then best, best_gap = button, gap end
+        end
+        if best and best.action ~= "f" then collect(finger, best.action) end
+    end
+    if finger.last then
+        state.lifted = {collected = finger.collected, last = finger.last, directions = {}, lifted = true} -- the stick is read later
+    end
+end
+-- What each finger does with the slide controls is settled where it came down: "stick" in the left half, "slide" on
+-- Defend during a match, "button" on any other button, where it works as with the usual controls. A finger that came
+-- down beside the buttons takes on the first one it meets.
+local function follow_finger(state, touch, trail, mode)
+    local finger = state.fingers[touch.id]
+    if not finger then
+        local first = trail[1] or touch
+        finger = {x = first.x, y = first.y}
+        state.fingers[touch.id] = finger
+        if not target_at(state, first, mode) and inside_zone(state.stick.zone, first.x, first.y) then finger.role = "stick" end
+    end
+    if finger.role == "stick" then return nil end
+    if not finger.role then
+        local met = target_at(state, finger, mode) or target_at(state, touch, mode)
+        if not met then finger.x, finger.y = touch.x, touch.y; return nil end
+        finger.role = met.action == "f" and mode == "match" and "slide" or "button"
+        if finger.role == "slide" then
+            finger.defend, finger.collected, finger.start_x, finger.start_y = met, {}, finger.x, finger.y
+        end
+    end
+    if finger.role == "button" then return target_at(state, touch, mode) end
+    for _, point in ipairs(trail) do slide_to(state, finger, point.x, point.y) end
+    slide_to(state, finger, touch.x, touch.y)
+    return finger.defend
+end
+-- The fingers that lifted since the last frame; `trails` holds the last bit of their way.
+local function lift_fingers(state, by_id, trails)
+    for id, finger in pairs(state.fingers) do
+        if not by_id[id] then
+            if finger.role == "slide" then
+                for _, point in ipairs(trails[id] or {}) do slide_to(state, finger, point.x, point.y) end
+                slide_end(state, finger)
+            end
+            state.fingers[id] = nil
+        end
+    end
+end
+-- The slide under way, or the one that ended this frame: {collected = {c, b}, last, directions, lifted}, or nil.
+function gamepad.slide(state)
+    if state.lifted then return state.lifted end
+    for _, finger in pairs(state.fingers) do
+        if finger.role == "slide" and finger.last then
+            return {collected = finger.collected, last = finger.last, directions = slide_directions(state), lifted = false}
+        end
+    end
+    return nil
+end
+
 -- `mode`: "full" (default: stick and buttons), "match" (the same plus the pause button) or
 -- "pause" (only the pause button is live: the match is paused or replaying).
 -- Returns held letters ("udlrcbf" subset), or "" while hidden, and whether the pause and the fast-forward
@@ -160,16 +291,28 @@ function gamepad.update(state, input, mode)
     local stick, buttons = state.stick, state.buttons
     local screen = state.screen
     state.visible = input.touch_active == true
+    state.lifted = nil
     if not state.visible then
-        state.finger, state.held, state.keys, state.known = nil, {}, {}, {}
+        state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         return "", false, false
     end
     local touches = input.touches or {}
+    local by_id, trails = {}, {}
+    for _, touch in ipairs(touches) do by_id[touch.id] = touch end
+    if state.slide_style then
+        for _, point in ipairs(input.trail or {}) do
+            trails[point.id] = trails[point.id] or {}
+            table.insert(trails[point.id], point)
+        end
+        if mode ~= "pause" then lift_fingers(state, by_id, trails) end
+    end
     local pressed, newly = {}, {}
     for _, touch in ipairs(touches) do
-        local target = target_at(state, touch, mode)
+        local target
+        if state.slide_style and mode ~= "pause" then target = follow_finger(state, touch, trails[touch.id] or {}, mode)
+        else target = target_at(state, touch, mode) end
         if target then
             pressed[target] = true
             if not state.known[touch.id] then newly[target] = true end
@@ -179,27 +322,31 @@ function gamepad.update(state, input, mode)
     local fast_held = pressed[state.fast] == true
     state.pause_held, state.fast_held, state.mode = pause_held, fast_held, mode
     if mode == "pause" then
-        state.finger, state.held, state.keys, state.known = nil, {}, {}, {}
+        state.finger, state.held, state.keys, state.known, state.fingers = nil, {}, {}, {}, {}
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         state.run_armed, state.run_pulse = nil, nil
         return "", pause_held, fast_held
     end
-    local by_id = {}
-    for _, touch in ipairs(touches) do by_id[touch.id] = touch end
 
     local owner = state.finger and by_id[state.finger]
     local new_owner = false
     if not owner then
         state.finger = nil
         for _, touch in ipairs(touches) do
-            if inside_zone(stick.zone, touch.x, touch.y) then
+            local steers
+            if state.slide_style then steers = state.fingers[touch.id].role == "stick"
+            else steers = inside_zone(stick.zone, touch.x, touch.y) end
+            if steers then
                 state.finger, owner = touch.id, touch
                 new_owner = not state.known[touch.id]
                 break
             end
         end
-        if owner and not stick.fixed then
+        if owner and state.slide_style then
+            local first = new_owner and trails[owner.id] and trails[owner.id][1] or owner
+            state.base_x, state.base_y = first.x, first.y
+        elseif owner and not stick.fixed then
             state.base_x = clamp(owner.x, screen.left + stick.radius, screen.right - stick.radius)
             state.base_y = clamp(owner.y, screen.top + stick.radius, screen.bottom - stick.radius)
         end
@@ -208,6 +355,11 @@ function gamepad.update(state, input, mode)
     if owner then
         local dx, dy = owner.x - state.base_x, owner.y - state.base_y
         local distance = math.sqrt(dx * dx + dy * dy)
+        if stick.leash and distance > stick.leash then
+            local share = stick.leash / distance
+            dx, dy, distance = dx * share, dy * share, stick.leash
+            state.base_x, state.base_y = owner.x - dx, owner.y - dy
+        end
         if distance > 0 then
             local travel = math.min(distance, stick.travel)
             state.knob_x, state.knob_y = state.base_x + dx / distance * travel, state.base_y + dy / distance * travel
@@ -225,6 +377,12 @@ function gamepad.update(state, input, mode)
             held.r, held.l = engaged("r", dx / distance), engaged("l", -dx / distance)
             held.d, held.u = engaged("d", dy / distance), engaged("u", -dy / distance)
         end
+        if state.slide_style and (held.l or held.r or held.u or held.d) then
+            local sideways, upright = held.l and "l" or (held.r and "r" or nil), held.u and "u" or (held.d and "d" or nil)
+            local letters = {sideways, upright}
+            if not sideways or (upright and math.abs(dy) > math.abs(dx)) then letters = {upright, sideways} end
+            state.heading = {letters = letters, age = -1}
+        end
         -- Crossing run_distance arms a run pulse for l/r; returning past run_rearm_distance
         -- re-arms it (short of the edge, to avoid jitter).
         local run_letter = held.r and "r" or (held.l and "l" or nil)
@@ -233,13 +391,15 @@ function gamepad.update(state, input, mode)
                 state.run_armed, state.run_pulse, state.run_pulse_step = run_letter, run_pulse_steps, 1
             end
         elseif distance <= stick.run_rearm_distance then
-            state.run_armed = nil
+            state.run_armed, state.run_pulse = nil, nil -- pulled back before the double tap was over
         end
     else
         state.base_x, state.base_y = stick.default_x, stick.default_y
         state.knob_x, state.knob_y = stick.default_x, stick.default_y
         state.run_armed, state.run_pulse = nil, nil
     end
+    if state.heading then state.heading.age = state.heading.age + 1 end
+    if state.lifted then state.lifted.directions = slide_directions(state) end
     local presses = {}
     if new_owner then
         for _, letter in ipairs({"u", "d", "l", "r"}) do presses[letter] = held[letter] end
@@ -338,6 +498,34 @@ local function draw_digipad(state, context, base_color, held_color)
     if held.d or held.r then highlight(x, y, half, half) end
 end
 
+-- What a slide has collected so far: the chord it stands for, and whether the fighter has a move for it. Without a
+-- Defend, Jump, Attack move the last button counts.
+local function slide_chord(state, slide)
+    if slide.collected.b and slide.collected.c and state.available.daj then return "daj", true end
+    local chord = slide.last == "c" and "da" or "dj"
+    return chord, state.available[chord] == true
+end
+-- A row of dots from Defend over the collected buttons, in the order they were reached.
+local function draw_slide(state, context, slide)
+    local places = {}
+    for _, button in ipairs(state.buttons) do places[button.action] = button end
+    local from = places.f
+    local other = slide.last == "c" and "b" or "c"
+    for _, action in ipairs(slide.collected[other] and {other, slide.last} or {slide.last}) do
+        local to = places[action]
+        local dx, dy = to.x - from.x, to.y - from.y
+        local distance = math.sqrt(dx * dx + dy * dy)
+        local first, last = from.radius + 2, distance - to.radius - 2
+        local count = math.max(1, math.floor((last - first) / 11))
+        for dot = 1, count do
+            local share = (first + (last - first) * (dot - 0.5) / count) / distance
+            disc(context, from.x + dx * share, from.y + dy * share, 5, outline[1], outline[2], outline[3])
+            disc(context, from.x + dx * share, from.y + dy * share, 4, chord_pressed[1], chord_pressed[2], chord_pressed[3])
+        end
+        from = to
+    end
+end
+
 -- Call only while state.visible; the caller hides it while paused or off the match screen.
 function gamepad.draw(state, context)
     if not state.visible then return end
@@ -360,7 +548,9 @@ function gamepad.draw(state, context)
     local stick_context = {fill = function(x, y, width, height, red, green, blue)
         context.fill(x, y, width, height, red, green, blue, 84)
     end}
-    if stick.fixed then
+    if state.slide_style and not engaged then
+        -- Nothing to show: the stick appears under the thumb.
+    elseif stick.fixed then
         draw_digipad(state, stick_context, base_color, knob_color)
     else
         disc(stick_context, state.base_x, state.base_y, stick.radius, outline[1], outline[2], outline[3])
@@ -368,12 +558,25 @@ function gamepad.draw(state, context)
         disc(stick_context, state.knob_x, state.knob_y, stick.knob, outline[1], outline[2], outline[3])
         disc(stick_context, state.knob_x, state.knob_y, stick.knob_inner, knob_color[1], knob_color[2], knob_color[3])
     end
+    local slide = not state.lifted and gamepad.slide(state) or nil
+    local chord, possible
+    if slide then
+        chord, possible = slide_chord(state, slide)
+        if possible then draw_slide(state, button_context, slide) end
+    end
     for _, button in ipairs(buttons) do
         local disabled = button.letters and not state.available[button.action]
         local color = disabled and disabled_fill or (state.held[button.action] and button.pressed) or button.fill
+        local label = button.label
+        if slide and possible and slide.collected[button.action] then color = chord_pressed end
+        local label_color = disabled and 0x606060 or nil
+        if slide and button.action == "f" then
+            label = chord_labels[chord]
+            if not possible then label_color = 0x9098a8 end
+        end
         disc(button_context, button.x, button.y, button.radius, outline[1], outline[2], outline[3])
         disc(button_context, button.x, button.y, button.radius - 6, color[1], color[2], color[3])
-        font.draw(context, button.label, button.x, button.y - 8, nil, disabled and 0x606060 or nil, "center")
+        font.draw(context, label, button.x, button.y - 8, nil, label_color, "center")
     end
     context.overlay(false)
 end

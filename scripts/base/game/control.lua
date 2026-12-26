@@ -112,6 +112,13 @@ function control.has_move(value, hit, now)
     if value.record.frame(value.frame).hits[hit] ~= 0 then return true end
     return not now and value.record.frame(character_frames.defend).hits[hit] ~= 0
 end
+-- How far the sequence for a hit field ("Fa", "Uj", "ja" ...) has come: a constants.combo_states value. `left` picks the
+-- left one of the two sideways sequences.
+function control.sequence_state(value, hit, left)
+    for index, spec in ipairs(sequences) do
+        if spec[5] == hit and (spec[6] == nil or (spec[6] == facing_left) == (left == true)) then return value.sequences[index] end
+    end
+end
 -- Whether a special move that has just started left other sequences half done. Starting it clears the key presses, so
 -- the sequences after it in the list never see the last keys, and would swallow the next Defend. Without that they all
 -- wait together: every one for its second key, or for the last key both sequences of one direction or Defend, Jump.

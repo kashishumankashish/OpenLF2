@@ -8,6 +8,10 @@
 -- It also clears what a special move leaves behind: other half-done sequences, which would swallow the next
 -- Defend (see control.has_leftover).
 --
+-- And it plays the moves of the slide controls (see touch_gamepad.slide): a finger that went from Defend over Attack or
+-- Jump. While it is on its way the fighter keeps defending and everything is put in order, so that the move starts with
+-- the first keys the match reads after the finger lifts.
+--
 -- It only rewrites a local player's held letters into the original order, before a recording or a
 -- network peer sees them, so replays and other OpenLF2 versions play them like any other keys.
 local combo_assist = {}
@@ -24,9 +28,14 @@ local letters = {"u", "d", "l", "r", "c", "b", "f"}
 local hit_direction = {r = "F", l = "F", u = "U", d = "D"}
 local hit_action = {c = "a", b = "j"}
 local long_ago = -1000
+-- Slides: how long the stick rests for a finger that stays on Attack or Jump, how long a lifted one may take to get its
+-- move started, and how often Defend is pressed anew when other keys have cut its sequence short.
+local slide_rest, slide_patience, slide_presses = 15, 30, 3
+local slide_memory = 45 -- how long a move that cannot start yet keeps the stick quiet
+local defended, directed, complete = 1, 2, 3 -- constants.combo_states
 
 function combo_assist.create()
-    local state = {frame = 0, held = {}, pressed = {}, released = {}}
+    local state = {frame = 0, held = {}, pressed = {}, released = {}, sent = "", same = 0}
     for _, letter in ipairs(letters) do state.pressed[letter], state.released[letter] = long_ago, long_ago end
     return state
 end
@@ -113,11 +122,115 @@ local function play(state, raw, can)
     return result
 end
 
+-- The move a slide means: {hit, direction, action}, or nil when the fighter has none for it. The stick's clearest direction
+-- with a move wins; without a direction it is the move to where the fighter looks. Attack and Jump together are Defend,
+-- Jump, Attack, or what the last of them means for a fighter without that move.
+local function slide_move(slide, can, fighter)
+    if slide.collected.b and slide.collected.c and (can("ja") or fighter.triple) then
+        return {hit = "ja", direction = "", action = "bc"}
+    end
+    local choices = #slide.directions > 0 and slide.directions or {fighter.left and "l" or "r"}
+    for _, direction in ipairs(choices) do
+        local hit = hit_direction[direction] .. hit_action[slide.last]
+        if can(hit) then return {hit = hit, direction = direction, action = slide.last} end
+    end
+    return nil
+end
+
+local function any(text, wanted) return wanted ~= "" and text:find("[" .. wanted .. "]") ~= nil end
+
+-- One read's letters for a slide, going by how far the match's own sequence has come; `last` is what it read before.
+-- Defend has to be a fresh press with nothing after it, then the direction, then the button; the last two may come together
+-- when the fighter's frame starts the move at once. The second result says that these letters are the move itself.
+local function slide_step(slide, move, last, can, fighter)
+    local reached = fighter.sequence(move.hit, move.direction == "l")
+    local defend = slide.lifted and "" or "f"
+    if reached == directed and move.hit ~= "ja" then
+        if not slide.lifted then return defend .. move.direction end
+        if any(last, move.action) then return move.direction end
+        return move.direction .. move.action, true
+    end
+    if reached == defended then
+        if not slide.lifted then return defend end
+        if any(last, move.direction) or any(last, move.action) then return "" end
+        if can(move.hit, true) or (move.hit == "ja" and fighter.triple and not can("ja")) then
+            return move.direction .. move.action, true
+        end
+        -- In another frame (a punch, a roll) the game remembers a move whose button comes after its direction. Defend, Jump,
+        -- Attack would jump first, so it waits.
+        return move.hit == "ja" and "" or move.direction
+    end
+    if any(last, "f") then return "" end
+    slide.presses = slide.presses + 1
+    return "f"
+end
+
+-- The letters to play while a slide is under way or its move is being started; nil when there is none.
+local function play_slide(state, raw, can, fighter, given)
+    local slide = state.slide
+    if given and fighter then
+        slide = slide or {age = 0, presses = 0}
+        if not slide.lifted then
+            slide.move = slide_move(given, can, fighter)
+            if given.lifted then slide.lifted, slide.age, slide.presses = true, 0, 0 end
+        end
+    elseif not (slide and slide.lifted and fighter) then slide = nil end
+    state.slide = slide
+    if not slide then return nil end
+    if not slide.move then
+        if slide.lifted then state.slide = nil end
+        return nil
+    end
+    if state.move then return nil end -- a move from single presses ends first
+    slide.age = slide.age + 1
+    if slide.lifted and slide.age > slide_patience or slide.presses > slide_presses then
+        if slide.lifted then state.slide = nil end
+        return nil
+    end
+    -- The stick works again for a finger that stays where it is.
+    if not slide.lifted and slide.age > slide_rest then return nil end
+    -- What was played last has to be read first.
+    if state.same < step_frames then return state.sent end
+    local move = slide.move
+    local result, final = slide_step(slide, move, state.sent, can, fighter)
+    if final then
+        state.slide, state.final = nil, {letters = result, left = step_frames}
+        state.pressed.f = long_ago -- one move for each Defend
+        state.waiting = {hit = move.hit, left = move.direction == "l", keep = move.direction, frames = slide_memory}
+    end
+    return result
+end
+
+-- A slide during a roll or a jump: the game remembers the move until it can start, but any fresh press ends that. So the
+-- stick is left out until then, but for the move's own direction as long as it stays held.
+local function wait_for_move(state, raw, fighter)
+    local waiting = state.waiting
+    if not waiting then return raw end
+    waiting.frames = waiting.frames - 1
+    if waiting.frames == 0 or not fighter
+       or (not state.final and fighter.sequence(waiting.hit, waiting.left) ~= complete) then
+        state.waiting = nil
+        return raw
+    end
+    if not raw:find(waiting.keep, 1, true) then waiting.keep = "" end
+    return (raw:gsub("[udlr]", function(letter) return letter == waiting.keep and letter or "" end))
+end
+
 -- raw: the letters a player holds this frame ("udlrcbf" subset). can(hit, now): whether the fighter
 -- has the move named by a frame's hit field ("Fa", "Uj", "ja" ...); with `now`, whether its current
--- frame starts it. leftover: whether such a half-done sequence is waiting. Returns the letters to play.
-function combo_assist.update(state, raw, can, leftover)
+-- frame starts it. leftover: whether such a half-done sequence is waiting.
+-- fighter: what a slide needs to know about the fighter (left: where it looks, triple: whether Defend, Jump, Attack does
+-- something, sequence(hit, left): how far that sequence has come), or nil. slide: the player's slide, see
+-- touch_gamepad.slide. Returns the letters to play.
+function combo_assist.update(state, raw, can, leftover, fighter, slide)
+    raw = wait_for_move(state, raw, fighter)
     local played = play(state, raw, can)
+    local sliding = not state.final and play_slide(state, raw, can, fighter, slide)
+    if state.final then
+        sliding, state.final.left = state.final.letters, state.final.left - 1
+        if state.final.left == 0 then state.final = nil end
+    end
+    if sliding then played, state.clear, leftover = sliding, nil, false end
     if leftover and not state.clear then
         -- Two different directions, one read each, end every sequence: the first ends all but its own, the second those.
         -- They do nothing else during the move that has just started.
@@ -140,6 +253,8 @@ function combo_assist.update(state, raw, can, leftover)
             if #clear == 0 then state.clear = nil end
         end
     end
+    state.same = played == state.sent and state.same + 1 or 1
+    state.sent = played
     return played
 end
 

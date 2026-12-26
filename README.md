@@ -19,7 +19,8 @@ with the original game.
 
 - Keyboard, controller, and touch navigation on every menu — the original's launch
   screens are mouse-only
-- An on-screen gamepad for touch devices
+- An on-screen gamepad for touch devices; the web page can switch it to slide controls: a joystick wherever the thumb
+  lands, and special moves by sliding from Defend to Attack, Jump or both
 - An options page: upscaling filter (including an xBRZ-style shader), fullscreen toggle,
   FPS counter, controller/phone rumble, and an "unlock hidden characters" switch
 - Special moves also work with the direction first: hold (or tap) a direction, then press Defend and
