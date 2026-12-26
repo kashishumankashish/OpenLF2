@@ -10,6 +10,7 @@
 --   cell = "dash", windup = 5, recover = 12
 --   image = {damage = 12, push = 4, fall = 25, guard = 12, life = 14, reach = 20}     what stays behind
 --   cutin = {file, w, h, rows}       see lib/cutin.lua
+-- image.shade = {file, first}: not his own picture, but the two at `first` of this file in turn, each as large as his cells
 local cutin = require("multiverse-pack/lib/cutin")
 local data = require("multiverse-pack/lib/data")
 local world = require("multiverse-pack/lib/world")
@@ -18,14 +19,15 @@ local hops = {}
 -- Pictures of him in this cell that stay behind and hurt. lib/rush.lua and lib/zips.lua leave them too.
 function hops.image(kit, move, image, cell)
     local half, life = (image.reach or 20) * kit.scale, image.life or 14
-    local list = {}
+    local list, shade = {}, image.shade
     for beat = 1, life do -- there in one frame, not in the next: as good as see-through
-        list[beat] = {picture = beat % 2 == 1 and kit.layout.cell(cell) or -1, state = 3005, wait = 0, center = kit.center,
+        local picture = shade and (shade.first or 0) + math.floor(beat / 2) % 2 or kit.layout.cell(cell)
+        list[beat] = {picture = beat % 2 == 1 and picture or -1, state = 3005, wait = 0, center = kit.center,
             hits_with = {{box = {-half, -60 * kit.scale, half * 2, 58 * kit.scale}, damage = image.damage or 12, push = image.push or 4,
                 fall = image.fall or 25, guard = image.guard or 12, rest = 30}}}
     end
-    return kit:object("image", data.object(move.name .. " image", {file = kit.sheet, w = kit.cell, h = kit.cell,
-        columns = kit.layout.columns, rows = kit.layout.rows}, (data.sequence(1, list, 1000)), {}, move.hit_sound))
+    return kit:object("image", data.object(move.name .. " image", {file = shade and shade.file or kit.sheet, w = kit.cell, h = kit.cell,
+        columns = shade and 1 or kit.layout.columns, rows = shade and (shade.first or 0) + 2 or kit.layout.rows}, (data.sequence(1, list, 1000)), {}, move.hit_sound))
 end
 
 function hops.build(kit, move)

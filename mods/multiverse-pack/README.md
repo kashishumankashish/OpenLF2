@@ -135,7 +135,7 @@ far stars, and whoever lives there takes his place when he turns one. Quick and 
 | Shoves and a kick | Attack, three times | 0 | Four fifths of a common fighter's damage |
 | Cobble Skid | Run, then Attack | 0 | A long, low slide that chest-high blows and shots go over |
 | Tuck and Tumble | Defend, forward or down, Jump | 0 | A roll ahead or across the stage. Nothing can hit him on the way, but before and after it |
-| Turn the Pane: Calder | Defend, forward, Attack | 150 | A flash pushes everyone near away without hurting, and he is the fire form |
+| Turn the Pane: Calder | Defend, forward, Attack | 150 | A green flash pushes everyone near away without hurting, and he is the fire form |
 | Turn the Pane: Whisk | Defend, up, Attack | 150 | The same, the speed form |
 | Turn the Pane: Dunmore | Defend, down, Attack | 150 | The same, the heavy form |
 | Turn the Pane: Agate | Defend, Jump, Attack | 150 | The same, the crystal form |
@@ -147,14 +147,14 @@ the form. With no MP a form still has its blows and its running attack, and the 
 | Move of a form | Keys | MP | What it does |
 | --- | --- | --- | --- |
 | Quick Turn | Defend, forward / up / down, Jump | 250 | Straight into Calder / Whisk / Dunmore, also out of a blow or a move, but not out of the 400 MP move. The direction of the form he is in leads to Agate |
-| **Calder**, an ember salamander | | | Strong from afar, common speed and guard |
+| **Calder**, an ember salamander | | | Strong from afar, common speed and guard. The third blow sets on fire |
 | Coal Slide | Run, then Attack | 0 | A fiery glide that leaves embers for a moment |
 | Spit Sparks | Defend, forward, Attack | 100 | A fireball; tap Attack for a second and a third |
 | Chimney | Defend, down, Attack | 150 | A column of molten rock just ahead throws everyone in it up |
 | Kiln Break | Defend, Jump, Attack | 400 | A slow glow, then a wide ring of fire all around |
 | **Whisk**, a jerboa | | | The fastest of the pack; blows hit twice and lightly, and the guard breaks early |
 | Long Tail | Run, then Attack | 0 | A long sweep that trips |
-| Ghost Miles | Defend, forward, Attack | 125 | Many quick hits down the lane, and pictures of him that hurt |
+| Ghost Miles | Defend, forward, Attack | 125 | Many quick hits down the lane, and blue and black pictures of him that hurt |
 | Dust Devil | Defend, down, Attack | 150 | Spins, drags everyone near in and throws them up |
 | Nine Places at Once | Defend, Jump, Attack | 400 | Back and forth through everyone on the lane, six times |
 | **Dunmore**, a stag beetle with four arms | | | Slow and wide, hard single blows, a guard of 80, and light hits do not stagger him |

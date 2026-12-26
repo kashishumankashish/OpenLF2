@@ -1176,6 +1176,26 @@ test("the third fiery blow sets on fire, the first two do not", function()
     end
 end)
 
+test("the speed form leaves blue and black pictures of itself", function()
+    local function seen(state, frames)
+        local cells = {}
+        run(state, frames, function()
+            for index = 0, 399 do
+                local value = state.items[index]
+                local file = value and value.record.data.sheets[1] and value.record.data.sheets[1].path:match("fx%-lamp%-%a+")
+                if file then cells[file .. value.record.frame(value.frame).picture] = true end
+            end
+        end)
+        return cells
+    end
+    for keys, first in pairs({Fa = 0, ja = 2}) do
+        local state = begin_as("whisk", {})
+        use(state, keys)
+        local cells = seen(state, 60)
+        assert(cells["fx-lamp-shade" .. first] and cells["fx-lamp-shade" .. first + 1], keys)
+    end
+end)
+
 test("Dust Devil drags in from both sides, then throws up", function()
     local state, me, before, behind = begin_as("whisk", {170, -170})
     use(state, "Da")
