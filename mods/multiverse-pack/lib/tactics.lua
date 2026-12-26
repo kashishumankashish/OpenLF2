@@ -192,7 +192,7 @@ end} end
 -- The form whose distance this is. Another one out of a form only now and then, and only with MP to spare for its moves.
 function rules.shift(move)
     local settled = 12 * 30
-    return {near = move.near or 0, far = move.far or 400, depth = whole_stage, around = true, when = move.cancel and function(_, value)
+    return {near = move.near or 0, far = move.far or 400, depth = whole_stage, around = true, goal = move.cancel and "shift", when = move.cancel and function(_, value)
         local memory = world.memory(value)
         return value.mp >= move.mp + 100 and memory.age - (memory.shifted or 0) >= settled
     end or nil}
@@ -202,7 +202,7 @@ function rules.finale(move, id)
     local first = data.copy(move.first)
     first.mp = move.mp
     local plan = tactics.plan(first, id)
-    plan.weight, plan.when = 3, on_ground
+    plan.weight, plan.when, plan.goal = 3, on_ground, "finale"
     return plan
 end
 
@@ -259,6 +259,19 @@ function tactics.plan(move, id)
     return plan
 end
 
+-- In a form that only ends with a finale he would spend his MP as they come and never have enough for it. So after a while he
+-- saves up, for the finale or now and then for another form, and fights with common blows until then.
+local spending_time = 10 * 30
+local function saving_for(value, pack)
+    local memory, ends = world.memory(value), false
+    for _, plan in ipairs(pack.plans) do ends = ends or plan.goal == "finale" end
+    if not ends or memory.age - (memory.shifted or 0) < spending_time then return nil end
+    if memory.goal_since ~= memory.shifted then
+        memory.goal_since, memory.goal = memory.shifted, engine.random(3) == 0 and "shift" or "finale"
+    end
+    return memory.goal
+end
+
 local pointless = {[states.falling] = true, [states.lying] = true}
 
 -- Once a frame for every fighter of the pack the computer plays, after the game has chosen his keys.
@@ -278,9 +291,9 @@ function tactics.step(match, value)
         return
     end
     if pointless[world.state(enemy)] then return end
-    local possible, total = {}, 0
+    local possible, total, goal = {}, 0, saving_for(value, pack)
     for _, plan in ipairs(pack.plans) do
-        if hits[plan.keys] ~= 0 and fits(plan, match, value, enemy) then
+        if hits[plan.keys] ~= 0 and (not goal or plan.goal == goal) and fits(plan, match, value, enemy) then
             possible[#possible + 1], total = plan, total + plan.weight
         end
     end

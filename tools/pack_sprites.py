@@ -50,7 +50,7 @@ HEIGHT = 52               # of the standing fighter
 DARKEST = 16              # pure black is transparent in the game, so nothing may be darker than this
 PANEL_BLUE = (50, 77, 154)                          # what the menus put behind the small pictures
 # --size: height of the standing fighter and his cell.
-SIZES = {"small": (55, (120, 120)), "standard": (75, (120, 120)), "giant": (100, (160, 160))}
+SIZES = {"small": (55, (120, 120)), "standard": (75, (120, 120)), "large": (88, (120, 120)), "giant": (100, (160, 160))}
 # The 16-cell sheet: four strips of four sprites, in this order. "lift" is how high the feet are above the ground.
 LEAN = {"columns": 4, "rows": 4, "measure": 0, "groups": [
     {"name": "move", "cells": [0, 1, 2, 3], "shows": ["idle", "step 1", "step 2", "run"],
@@ -142,6 +142,15 @@ LAYOUT_POSES = {
     # Ash Ketchum
     "capsule": ("cast",), "volt-dash": ("guard", "punch"), "shell-spin": ("crouch", "punch"),
     "flame-breath": ("cast",), "vine-whip": ("crouch", "power"), "giant-sky-drop": ("guard", "rise", "rise", "cast"),
+    # The lamplighter and his four forms
+    "cobble-skid": ("crouch",), "star-lantern": ("rise", "cast"), "turn-the-pane": ("cast", "dash", "power", "rise"),
+    "tumble": ("crouch",), "tired": ("crouch",), "arriving": ("crouch", "power"), "coal-slide": ("crouch", "dash"),
+    "spit-sparks": ("guard", "cast"), "chimney": ("power", "crouch"), "kiln-break": ("crouch", "guard", "power"),
+    "quick-turn": ("guard",), "light-out": ("hurt",), "long-tail": ("crouch", "kick", "guard"),
+    "ghost-miles": ("crouch", "dash"), "dust-devil": ("power", "rise", "power"), "nine-places": ("dash",),
+    "horn-first": ("crouch", "dash"), "double-applause": ("power", "cast"), "knock-on-the-floor": ("rise", "crouch"),
+    "the-anvil": ("guard", "rise", "crouch"), "lance-step": ("guard", "punch"), "splinter-volley": ("guard", "cast"),
+    "return-to-sender": ("crouch", "guard"), "quartz-hedge": ("rise", "crouch"), "cathedral": ("power",),
     # Heisenberg
     "volatile-crystal": ("guard", "rise", "cast"), "barrel-roll": ("crouch", "cast"), "toxic-flask": ("guard", "cast"),
     "frisbee-disc": ("guard", "cast"), "auto-turret": ("cast", "crouch", "crouch", "cast"),
@@ -583,7 +592,7 @@ def main():
     parser.add_argument("--raw", action="store_true", help=f"the folder has the strips of {RAW}/: {RAW_NAMES}")
     parser.add_argument("--form", metavar="NAME", help="with --fighter: another form of him, such as giant")
     parser.add_argument("--pack", type=Path, default=PACK, help=f"with --fighter and --all: the pack's folder (default {PACK})")
-    parser.add_argument("--size", choices=tuple(SIZES), help="small 55, standard 75 or giant 100 pixels tall (giant has "
+    parser.add_argument("--size", choices=tuple(SIZES), help="small 55, standard 75, large 88 or giant 100 pixels tall (giant has "
                         "160 x 160 cells); with --fighter the default is what his config says")
     parser.add_argument("--lean", action="store_true", help="use the 16-cell map with --out too")
     parser.add_argument("--layout", type=Path, help="which name fills which cells (default: the mod's own)")
@@ -627,7 +636,7 @@ def pack(args):
         config = args.pack / "fighters" / f"{args.fighter}.lua"
         named = config_size(config, args.form)
         if named and named not in SIZES:
-            sys.exit(f'{config}: size is "small", "standard" or "giant", not "{named}"')
+            sys.exit(f'{config}: size is "small", "standard", "large" or "giant", not "{named}"')
         if named and args.size and named != args.size:
             sys.exit(f'{config} says size = "{named}". Change it there, or leave out --size')
         args.size = args.size or named or ("giant" if args.form else "standard")

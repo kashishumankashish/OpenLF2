@@ -7,6 +7,7 @@
 --   keys, mp, name, cell = "guard", release = "punch", after = "idle"
 --   windup = 32, recover = 34
 --   damage = 200, push = 22, lift = -9, reach = 78, height = 60, depth = 0 (the game's usual one)
+--   top = "rise"     another cell for the last third of the wind-up
 --   pause = 6        frames both stand still, if it hits
 --   wave = {sprite = {file, w, h, rows}, damage = 45, push = 26, lift = -7, depth = 70, speed = 20, seconds = 0.5, guard = 50}
 --                    whoever took the punch does not take the wave as well; clears = true: enemy shots burst on it
@@ -58,6 +59,11 @@ function finisher.build(kit, move)
     local face = cutin.object(kit, move)
     local list = cutin.frames(face, {cell = move.cell or "guard", mp = move.mp}, move.windup or 32)
     local parts = #list
+    if move.top and not face then
+        local whole = list[1].wait
+        list[1].wait = whole - math.floor(whole / 3)
+        list[2] = {cell = move.top, wait = whole - list[1].wait - 1}
+    end
     local reach, high = (move.reach or 78) * kit.scale, (move.height or 60) * kit.scale
     list[#list + 1] = {cell = move.release or "punch", wait = 1, dvx = move.step,
         hits_with = {{box = {0, -high - 6, reach, high}, damage = move.damage or 200, push = move.push or 22, lift = move.lift or -9,

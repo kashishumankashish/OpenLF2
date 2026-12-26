@@ -57,8 +57,8 @@ local function special(name, keys, distances, frames, each, others)
 end
 local function lost(value) return value.max_hp - value.hp end
 
-local roster = 20
-test("the roster has twenty playable fighters, the six new ones among them", function()
+local roster = 21
+test("the roster has twenty-one playable fighters, the six new ones among them", function()
     local playable = registry.playable()
     assert(#playable == roster, #playable)
     for _, name in ipairs(newcomers) do assert(place[name], name) end
@@ -921,6 +921,390 @@ test("the computer plays him, and in stage mode's teams his moves do not hurt hi
         use(friends, keys)
         run(friends, 110)
         assert(lost(friend) == 0, keys)
+    end
+end)
+
+-- ---- The lamplighter and his four forms -----------------------------------------------------------------------------
+local lamp = "lamplighter"
+local form_names = {"calder", "whisk", "dunmore", "agate"}
+local way_in = {calder = "Fa", whisk = "Ua", dunmore = "Da", agate = "ja"}
+-- Which of the five he is, by his sheet: "" for himself.
+local function body_of(value) return value.record.data.sheets[1].path:match("lamplighter%-?(%a*)%.bmp$") end
+local function move_id(value) return value.record.data.pack.move_frames[value.frame] end
+-- As `begin`, but already in one of his forms.
+local function begin_as(form, distances, others)
+    local state, me, enemy, second = begin(lamp, distances, others)
+    if form then me.record, me.frame = objects.record(state, registry.form_id(lamp, form)), 0 end
+    return state, me, enemy, second
+end
+local function found(list, keys) for _, move in ipairs(list) do if move.keys == keys then return move end end end
+
+test("the lamplighter turns into each form with its own keys for 150 MP, and nothing heals or fills up", function()
+    for form, keys in pairs(way_in) do
+        local state, me = begin(lamp, {})
+        me.hp, me.dark_hp = 137, 300
+        use(state, keys)
+        local spent
+        run(state, 14, function(frame) if frame == 2 then spent = 500 - me.mp end end)
+        assert(spent == 150, form .. " costs " .. tostring(spent))
+        assert(body_of(me) == form, form .. ": he is " .. body_of(me))
+        run(state, 20)
+        assert(me.hp <= 137 + 3 and me.dark_hp == 300 and me.max_hp == 500 and me.mp < 420, form .. " " .. me.hp .. " " .. me.mp)
+        assert(me.frame < 235, form .. ": he does not come to a stand")
+        state, me = begin(lamp, {})
+        me.mp = 149
+        use(state, keys)
+        step(state)
+        assert(me.frame < 235, form .. " for less than 150 MP")
+    end
+end)
+
+test("the light of the change pushes everyone near away and does not hurt", function()
+    local state, _, before, behind = begin(lamp, {50, -50})
+    use(state, "Fa")
+    run(state, 30)
+    assert(lost(before) == 0 and lost(behind) == 0, lost(before) .. " " .. lost(behind))
+    assert(before.x > 570 and behind.x < 430, before.x .. " " .. behind.x)
+    local _, _, far = special(lamp, "Fa", {260}, 30)
+    assert(far.x == 760)
+end)
+
+test("a form lasts with no MP left, and no key brings him back for free", function()
+    for _, form in ipairs(form_names) do
+        local state, me = begin_as(form, {})
+        for _, keys in ipairs({"Fa", "Ua", "Da", "Fj", "Uj", "Dj", "ja"}) do
+            me.mp = 0
+            use(state, keys)
+            run(state, 25)
+            assert(body_of(me) == form, form .. " " .. keys)
+        end
+        me.mp = 0
+        run(state, 300)
+        assert(body_of(me) == form and me.mp > 60, form .. ": MP do not come back: " .. me.mp)
+        for _, move in ipairs(config(lamp).forms[form].moves) do
+            assert(move.mp >= 100 and (move.kind ~= "shift" or move.mp == 250) and (move.keys ~= "ja" or move.kind == "finale" and move.mp == 400), move.name)
+        end
+    end
+end)
+
+test("the last move of a form costs 400 MP and brings him back, tired for a moment and open to a blow", function()
+    for _, form in ipairs(form_names) do
+        local state, me = begin_as(form, {80})
+        me.hp = 200
+        use(state, "ja")
+        local back, tired, red
+        run(state, 170, function(frame)
+            if frame == 2 then assert(me.mp <= 102, form .. " " .. me.mp) end
+            if not back and body_of(me) == "" then back = frame end
+            if body_of(me) == "" and me.frame >= 235 then
+                tired = (tired or 0) + 1
+                assert(#me.record.frame(me.frame).bodies == 1, "nothing can hit him")
+            end
+            for _, sound in ipairs(state.sound_order or {}) do red = red or tostring(sound.resource):find("fx-lamp-off", 1, true) ~= nil end
+        end)
+        assert(back, form .. ": he does not come back")
+        assert(tired >= 20 and tired <= 40, form .. ": tired for " .. tostring(tired))
+        assert(red, form .. ": the lantern does not go out")
+        assert(me.frame < 235 and me.hp >= 200 and me.hp <= 220 and me.mp < 300, form .. " " .. me.hp .. " " .. me.mp)
+    end
+end)
+
+test("a hit stops the last move before it goes off, but not the way back once it has", function()
+    for _, form in ipairs(form_names) do
+        local state, me = begin_as(form, {})
+        use(state, "ja")
+        run(state, 10)
+        assert(move_id(me), form)
+        me.frame, me.wait_counter = 220, 0
+        run(state, 60)
+        assert(body_of(me) == form, form .. ": he is back without having done anything")
+        state, me = begin_as(form, {})
+        use(state, "ja")
+        for _ = 1, 60 do
+            step(state)
+            if world.memory(me).spent then break end
+        end
+        assert(world.memory(me).spent, form .. " never goes off")
+        me.frame, me.wait_counter = 220, 0
+        run(state, 90)
+        assert(body_of(me) == "", form .. ": a hit saved him from the way back")
+    end
+end)
+
+test("250 MP turn one form straight into another, also out of a blow or a move, but not out of the last one", function()
+    local quick = {calder = {Uj = "whisk", Dj = "dunmore", Fj = "agate"}, whisk = {Fj = "calder", Dj = "dunmore", Uj = "agate"},
+        dunmore = {Fj = "calder", Uj = "whisk", Dj = "agate"}, agate = {Fj = "calder", Uj = "whisk", Dj = "dunmore"}}
+    for from, ways in pairs(quick) do
+        for keys, to in pairs(ways) do
+            local state, me = begin_as(from, {})
+            me.hp = 90
+            use(state, keys)
+            run(state, 3)
+            assert(me.mp_spent == 250, me.mp_spent)
+            run(state, 12)
+            assert(body_of(me) == to and me.hp < 95, from .. " " .. keys .. " " .. body_of(me))
+            state, me = begin_as(from, {})
+            me.mp = 249
+            use(state, keys)
+            run(state, 12)
+            assert(body_of(me) == from)
+            state, me = begin_as(from, {})
+            me.frame = 61
+            use(state, keys)
+            run(state, 14)
+            assert(body_of(me) == to, "out of a punch: " .. from .. " " .. keys)
+            state, me = begin_as(from, {})
+            use(state, "Fa")
+            run(state, 6)
+            assert(move_id(me), from)
+            use(state, keys)
+            run(state, 14)
+            assert(body_of(me) == to, "out of a move: " .. from .. " " .. keys)
+            state, me = begin_as(from, {})
+            use(state, "ja")
+            run(state, 6)
+            me.mp = 500
+            use(state, keys)
+            run(state, 12)
+            assert(body_of(me) == from, "out of the last move: " .. from .. " " .. keys)
+        end
+    end
+end)
+
+test("every move of the four forms starts, costs what it says, ends, and hurts whom it should reach", function()
+    local reaches = {calder = {Fa = 250, Da = 90, ja = 120}, whisk = {Fa = 180, Da = 150, ja = 250}, dunmore = {Fa = 220, Da = 120, ja = 70},
+        agate = {Fa = 250, Ua = 45, Da = 130, ja = 160}}
+    local prices = {calder = {Fa = 100, Da = 150, ja = 400}, whisk = {Fa = 125, Da = 150, ja = 400}, dunmore = {Fa = 150, Da = 150, ja = 400},
+        agate = {Fa = 100, Ua = 125, Da = 150, ja = 400}}
+    for form, moves in pairs(reaches) do
+        for keys, away in pairs(moves) do
+            assert(found(config(lamp).forms[form].moves, keys).mp == prices[form][keys], form .. " " .. keys)
+            local state, me, enemy = begin_as(form, {away})
+            use(state, keys)
+            local most, spent = 0, nil
+            run(state, 180, function(frame)
+                if frame == 2 then spent = 500 - me.mp end
+                most = math.max(most, lost(enemy))
+            end)
+            assert(spent and math.abs(spent - prices[form][keys]) <= 1, form .. " " .. keys .. " costs " .. tostring(spent))
+            assert(most >= 10 and most <= 290, form .. " " .. keys .. " took " .. most)
+            assert(me.frame < 235, form .. " " .. keys .. " does not end")
+        end
+    end
+end)
+
+test("he and his forms trade speed, weight, reach and guard against each other", function()
+    local state = begin(lamp, {})
+    local data_of = {[""] = state.items[0].record.data}
+    for _, form in ipairs(form_names) do data_of[form] = objects.record(state, registry.form_id(lamp, form)).data end
+    local function speed(form) return data_of[form].movement.running_speed end
+    assert(speed("whisk") > speed("") and speed("") > speed("calder") and speed("calder") > speed("agate") and speed("agate") > speed("dunmore"))
+    local function blow(form) return data_of[form].frames[61].interactions[1] end
+    assert(blow("whisk").injury < blow("").injury and blow("").injury < blow("calder").injury and blow("dunmore").injury > blow("agate").injury)
+    assert(blow("agate").width > blow("calder").width)
+    local function width(form) return data_of[form].frames[0].bodies[1].width end
+    assert(width("dunmore") > width("") * 1.2 and width("agate") == width(""))
+    assert(data_of.dunmore.guard_limit >= 75 and data_of.agate.guard_limit >= 75 and data_of[""].guard_limit == nil and data_of.whisk.guard_limit < 31)
+    for form, data in pairs(data_of) do assert(data.max_hp == nil, form .. " has other health") end
+end)
+
+test("his roll cannot be hit on the way, and can before and after", function()
+    for _, keys in ipairs({"Fj", "Dj"}) do
+        local state, me = begin(lamp, {})
+        use(state, keys)
+        local safe, open = 0, 0
+        for _ = 1, 40 do
+            step(state)
+            if move_id(me) then
+                if #me.record.frame(me.frame).bodies == 0 then safe = safe + 1 else open = open + 1 end
+            end
+        end
+        assert(safe >= 8 and safe <= 14 and open >= 5, safe .. " " .. open)
+        assert(me.mp == 500 and math.abs(me.x - 500) + math.abs(me.z - 400) > 50, me.x .. " " .. me.z)
+    end
+end)
+
+test("running and Attack: the skid goes under a shot at chest height, and each form has a run of its own", function()
+    for _, form in ipairs({false, "calder", "whisk", "dunmore", "agate"}) do
+        local state, me, enemy = begin_as(form, {150})
+        me.frame, me.vx = 9, 10.0
+        step(state, {[0] = "c"}) step(state, {[0] = "c"})
+        assert(move_id(me) == "charge", tostring(form))
+        local embers = 0
+        run(state, 40, function() embers = math.max(embers, count_objects(state, "charge-patch")) end)
+        assert(lost(enemy) > 0 and me.x > 600 and me.mp == 500, tostring(form) .. " " .. me.x)
+        assert((embers >= 2) == (form == "calder"), tostring(form) .. " " .. embers)
+    end
+    local state, me = begin(lamp, {})
+    me.frame = 85
+    run(state, 6)
+    assert(me.record.frame(me.frame).body_bounds.height < 40)
+end)
+
+test("Spit Sparks: one shot, and up to three for as long as Attack is tapped, for the same MP", function()
+    local function volley(tapping)
+        local state, me = begin_as("calder", {})
+        use(state, "Fa")
+        local shots, seen = 0, {}
+        for frame = 1, 50 do
+            step(state, tapping and frame % 4 < 2 and move_id(me) and {[0] = "c"} or nil)
+            for index = 0, 399 do
+                local value = state.items[index]
+                local entry = value and catalog.objects().by_id[value.record.id]
+                if entry and entry.path:find("-shot", 1, true) and not seen[value] then seen[value], shots = true, shots + 1 end
+            end
+        end
+        return shots, me.mp_spent
+    end
+    local few, price = volley(false)
+    local many, same = volley(true)
+    assert(few == 1 and many == 3 and price == 100 and same == 100, few .. " " .. many .. " " .. price .. " " .. same)
+end)
+
+test("the third fiery blow sets on fire, the first two do not", function()
+    local _, _, enemy = begin_as("calder", {})
+    local state, me
+    for _, frame in ipairs({60, 65, 70}) do
+        state, me, enemy = begin_as("calder", {40})
+        me.frame = frame
+        local burning = false
+        run(state, 12, function() burning = burning or enemy.frame >= 203 and enemy.frame <= 206 end)
+        assert(lost(enemy) > 0 and burning == (frame == 70), "frame " .. frame)
+    end
+end)
+
+test("Dust Devil drags in from both sides, then throws up", function()
+    local state, me, before, behind = begin_as("whisk", {170, -170})
+    use(state, "Da")
+    run(state, 28)
+    assert(before.x - me.x < 90 and me.x - behind.x < 90, before.x - me.x .. " " .. me.x - behind.x)
+    local high = 0
+    run(state, 30, function() high = math.min(high, before.y, behind.y) end)
+    assert(high < -50 and lost(before) > 0 and lost(behind) > 0, high)
+end)
+
+test("Double Applause bursts a shot on its way and throws back", function()
+    local state, me, enemy = begin_as("dunmore", {330}, "portal-scientist")
+    enemy.sequences[2] = 3
+    run(state, 2)
+    use(state, "Fa")
+    run(state, 45)
+    assert(lost(me) == 0, lost(me))
+    local _, _, near = begin_as("dunmore", {})
+    state, me, near = begin_as("dunmore", {120})
+    use(state, "Fa")
+    run(state, 60)
+    assert(near.x > 720 and lost(near) > 0, near.x)
+end)
+
+test("Return to Sender: shots fly back and hurt the one who fired them", function()
+    local state, me, enemy = begin_as("agate", {330}, "wand-duelist")
+    enemy.sequences[2] = 3
+    run(state, 9)
+    use(state, "Ua")
+    run(state, 70)
+    assert(lost(me) == 0 and lost(enemy) > 0, lost(me) .. " " .. lost(enemy))
+    -- Without the shield they hit him.
+    state, me, enemy = begin_as("agate", {330}, "wand-duelist")
+    enemy.sequences[2] = 3
+    run(state, 60)
+    assert(lost(me) > 0 and lost(enemy) == 0)
+    -- The later shots of a volley burst on the ones already on their way back, and none gets through.
+    state, me, enemy = begin_as("agate", {330}, "portal-scientist")
+    enemy.sequences[2] = 3
+    run(state, 9)
+    use(state, "Ua")
+    run(state, 70)
+    assert(lost(me) == 0, lost(me))
+    -- Whoever runs into it is pushed away.
+    state, me, enemy = begin_as("agate", {45})
+    use(state, "Ua")
+    run(state, 40)
+    assert(enemy.x > 580 and lost(enemy) > 0 and lost(enemy) < 20, enemy.x .. " " .. lost(enemy))
+end)
+
+test("The Anvil goes through a guard, and Cathedral hits more than once", function()
+    local state, me, enemy = begin_as("dunmore", {70})
+    use(state, "ja")
+    local at
+    run(state, 60, function(frame)
+        if lost(enemy) == 0 then enemy.frame, enemy.wait_counter = 110, 0 elseif not at then at = frame end
+    end)
+    assert(at and at >= 34 and lost(enemy) >= 200, tostring(at) .. " " .. lost(enemy))
+    assert(body_of(me) == "" or move_id(me))
+    local hits, last = 0, 500
+    state, me, enemy = begin_as("agate", {150})
+    use(state, "ja")
+    run(state, 90, function() if enemy.hp < last - 2 then hits = hits + 1 end last = enemy.hp end)
+    assert(hits >= 3, hits)
+end)
+
+test("all the own cells of the five are seen", function()
+    for _, form in ipairs({false, "calder", "whisk", "dunmore", "agate"}) do
+        local shown = {}
+        local function watch(value) if body_of(value) == (form or "") then shown[value.record.frame(value.frame).picture] = true end end
+        local settings = form and config(lamp).forms[form] or config(lamp)
+        for _, move in ipairs(settings.moves) do
+            local state, me = begin_as(form, {})
+            use(state, move.keys)
+            run(state, 130, function() watch(me) end)
+        end
+        local state, me = begin_as(form, {})
+        me.frame = 85
+        run(state, 40, function() watch(me) end)
+        if form then
+            state, me = begin(lamp, {})
+            use(state, way_in[form])
+        else
+            state, me = begin_as("agate", {})
+            use(state, "ja")
+        end
+        run(state, 130, function() watch(me) end)
+        for cell = 40, 52 do assert(shown[cell], (form or "himself") .. ": cell " .. cell) end
+    end
+end)
+
+test("the computer plays him and all four forms, changes for a reason and never in a loop", function()
+    local visited, changes, used = {}, 0, {}
+    for round = 1, 6 do
+        harness.seed(40 + round)
+        local slots = {[0] = {kind = "computer", fighter = place[lamp], team = 1},
+            {kind = "computer", fighter = place[({"wand-duelist", "chaos-merc", "storm-god", "portal-scientist", "feral-claws", "star-sentinel"})[round]], team = 2}}
+        local state = match.create({mode = modes.versus, difficulty = 0, background = 0, fighters = fighters, backgrounds = catalog.backgrounds(), slots = slots})
+        local me, enemy, body, since = state.items[10], state.items[11], "", 0
+        for frame = 1, 3000 do
+            me.hp, me.dark_hp, enemy.hp, enemy.dark_hp = 300, 300, 300, 300
+            step(state)
+            local now = body_of(me)
+            if now ~= body then
+                visited[now], changes = true, changes + 1
+                assert(frame - since > 15, "two changes within " .. frame - since .. " frames")
+                body, since = now, frame
+            end
+            if move_id(me) then used[now .. move_id(me)] = true end
+        end
+        assert(state.items[10] == me)
+    end
+    local count = 0
+    for _ in pairs(used) do count = count + 1 end
+    for _, form in ipairs(form_names) do assert(visited[form], "the computer never becomes " .. form) end
+    assert(changes >= 12 and changes <= 100, changes .. " changes in ten minutes")
+    assert(count >= 14, count)
+end)
+
+test("beaten in a form he goes down as anyone does, and his moves spare his friends", function()
+    for _, form in ipairs(form_names) do
+        local state, me = begin_as(form, {200})
+        me.hp, me.dark_hp, me.frame, me.vy, me.y, me.wait_counter = 0, 0, 180, -4.0, -1.0, 0
+        run(state, 200)
+        assert(world.state(me) == 14 and state.winner == 2, form)
+        for _, move in ipairs(config(lamp).forms[form].moves) do
+            local friends, _, friend = begin_as(form, {60})
+            friend.team = 1
+            use(friends, move.keys)
+            run(friends, 120)
+            assert(lost(friend) == 0, form .. " " .. move.keys)
+        end
     end
 end)
 

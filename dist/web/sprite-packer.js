@@ -8,7 +8,7 @@ const spritePacker = (() => {
   const DARKEST = 16; // pure black is transparent in the game, so nothing may be darker than this
   const TOLERANCE = 0.35; // how far from pure green the screen may be
   const DEFAULT_COLUMNS = 4; // a strip whose sprites cannot be told apart is cut into this many equal parts
-  const SIZES = {small: {height: 55, cell: [120, 120]}, standard: {height: 75, cell: [120, 120]}, giant: {height: 100, cell: [160, 160]}};
+  const SIZES = {small: {height: 55, cell: [120, 120]}, standard: {height: 75, cell: [120, 120]}, large: {height: 88, cell: [120, 120]}, giant: {height: 100, cell: [160, 160]}};
   // The slots, and what the sprites of each show, in this order. idle and walk are loops of any length, fx is an effect.
   const STRIPS = {
     idle: [], walk: [],
@@ -75,6 +75,15 @@ const spritePacker = (() => {
     // Ash Ketchum
     'capsule': ['cast'], 'volt-dash': ['guard', 'punch'], 'shell-spin': ['crouch', 'punch'],
     'flame-breath': ['cast'], 'vine-whip': ['crouch', 'power'], 'giant-sky-drop': ['guard', 'rise', 'rise', 'cast'],
+    // The lamplighter and his four forms
+    'cobble-skid': ['crouch'], 'star-lantern': ['rise', 'cast'], 'turn-the-pane': ['cast', 'dash', 'power', 'rise'],
+    'tumble': ['crouch'], 'tired': ['crouch'], 'arriving': ['crouch', 'power'], 'coal-slide': ['crouch', 'dash'],
+    'spit-sparks': ['guard', 'cast'], 'chimney': ['power', 'crouch'], 'kiln-break': ['crouch', 'guard', 'power'],
+    'quick-turn': ['guard'], 'light-out': ['hurt'], 'long-tail': ['crouch', 'kick', 'guard'],
+    'ghost-miles': ['crouch', 'dash'], 'dust-devil': ['power', 'rise', 'power'], 'nine-places': ['dash'],
+    'horn-first': ['crouch', 'dash'], 'double-applause': ['power', 'cast'], 'knock-on-the-floor': ['rise', 'crouch'],
+    'the-anvil': ['guard', 'rise', 'crouch'], 'lance-step': ['guard', 'punch'], 'splinter-volley': ['guard', 'cast'],
+    'return-to-sender': ['crouch', 'guard'], 'quartz-hedge': ['rise', 'crouch'], 'cathedral': ['power'],
     // Heisenberg
     'volatile-crystal': ['guard', 'rise', 'cast'], 'barrel-roll': ['crouch', 'cast'], 'toxic-flask': ['guard', 'cast'],
     'frisbee-disc': ['guard', 'cast'], 'auto-turret': ['cast', 'crouch', 'crouch', 'cast']

@@ -148,7 +148,7 @@ end
 -- config: a fighter's config, or one of its forms. `sheet`: name of its picture in assets/.
 function fighter.build(registry, common, config, options)
     local size = assert(lean.sizes[config.size or "standard"],
-        options.name .. ': size is "small", "standard" or "giant"')
+        options.name .. ': size is "small", "standard", "large" or "giant"')
     assert(config.sheet == nil or config.sheet == "full", options.name .. ': sheet is "full" or left out')
     local layout = config.sheet == "full" and full.layout(config.cells, options.name, config.idle) or lean
     local center = {math.floor(size.cell / 2), size.cell}

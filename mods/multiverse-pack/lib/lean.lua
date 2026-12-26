@@ -11,11 +11,12 @@ lean.cells = {
     cast = 12, dash = 13, rise = 14, power = 15,      -- special.png
 }
 
--- How large each size is: 55, 75 and 100 pixels standing, the original fighters are about 75. `cell`: the visible part
+-- How large each size is: 55, 75, 88 and 100 pixels standing, the original fighters are about 75. `cell`: the visible part
 -- of a cell; `scale`: hit areas and reach of the common moves.
 lean.sizes = {
     small = {cell = 119, scale = 0.75},
     standard = {cell = 119, scale = 1},
+    large = {cell = 119, scale = 1.15},
     giant = {cell = 159, scale = 1.25},
 }
 -- Heights in the configs, such as `height = 34` for a hand, are for a fighter of 52 pixels; times this, they fit a

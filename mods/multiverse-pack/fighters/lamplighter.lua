@@ -109,12 +109,12 @@ return {
         },
         -- Weight: a stag beetle on two legs, with four arms.
         dunmore = {
-            size = "standard", sheet = "full", lasting = true, arrive = {"arrive", "arrive2"},
+            size = "large", sheet = "full", lasting = true, arrive = {"arrive", "arrive2"},
             cells = {
                 ["arrive"] = 40, ["arrive2"] = 41, ["horn-set"] = 42, ["horn"] = 43, ["arms-wide"] = 44, ["applause"] = 45, ["fists-up"] = 46,
                 ["fists-down"] = 47, ["anvil-ready"] = 48, ["anvil-top"] = 49, ["anvil"] = 50, ["turn"] = 51, ["flicker"] = 52,
             },
-            power = 1.5, guard = 80, girth = 1.35, melee_reach = 1.15, block = {damage = 0.7, strain = 0.8},
+            power = 1.5, guard = 80, girth = 1.15, block = {damage = 0.7, strain = 0.8},
             speed = {walk = 3.6, walk_z = 1.9, run = 7.6, run_z = 1.2, jump = 14.5, jump_far = 7, dash = 8.5, dash_far = 11},
             blows = {light = {push = 7, fall = 35, guard = 26}, heavy = {push = 19, fall = 70, guard = 50}},
             voice = {hit = "fx-lamp-bass", block = "fx-thud"},
@@ -129,7 +129,7 @@ return {
                     debris = {damage = 52, push = 3, lift = -14, fall = 70, guard = 45, depth = 75, width = 84, height = 60, sound = "fx-lamp-bass",
                         sprite = {file = "fx-lamp-quake", w = 109, h = 79, rows = 4}}},
                 last("The Anvil", {kind = "finisher", windup = 36, recover = 14, damage = 215, push = 20, lift = -12, reach = 92, height = 90, depth = 26,
-                    cell = "anvil-ready", release = "anvil", after = "anvil", sound = "fx-lamp-quake", pause = 7,
+                    cell = "anvil-ready", top = "anvil-top", release = "anvil", after = "anvil", sound = "fx-lamp-quake", pause = 7,
                     wave = {damage = 70, push = 16, lift = -9, guard = 60, depth = 80, speed = 13, seconds = 0.45, hit_sound = "fx-lamp-bass",
                         sprite = {file = "fx-lamp-slab", w = 119, h = 89, rows = 3}},
                     dust = {count = 3, sprite = {file = "fx-dustcloud", w = 119, h = 79, rows = 4}}}),
