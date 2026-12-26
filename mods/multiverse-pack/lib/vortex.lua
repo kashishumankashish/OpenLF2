@@ -7,7 +7,7 @@
 --   ahead = 110      where its middle is
 --   range = 230      how far it reaches; depth = 70: up and down the stage
 --   pull = 6         pixels a frame
---   sprite = {file, w, h, rows}      its cells in turn
+--   sprite = {file, w, h, rows}      its cells in turn; behind = true draws it behind him
 --   burst = {...}    how it goes off, see lib/blast.lua
 --   cell = "cast", release = "power"; cells = {"cast", "guard"}: his own while it pulls, in turn; turn = 5: how long each stays, less one
 local blast = require("multiverse-pack/lib/blast")
@@ -43,7 +43,7 @@ function vortex.build(kit, move)
     local frames = {{cell = move.cell or "cast", wait = 3, mp = move.mp}}
     for step = 1, steps do
         frames[#frames + 1] = {cell = cells[(step - 1) % #cells + 1], wait = turn, event = step == 1 and function(match, value)
-            world.spawn(match, value, object.id, {x = move.ahead or 110, z = 2, frame = 1})
+            world.spawn(match, value, object.id, {x = move.ahead or 110, z = move.behind and -1 or 2, frame = 1})
             world.sound(match, value, move.sound or "fx-portal")
         end or nil}
     end
