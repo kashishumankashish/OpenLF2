@@ -13,6 +13,7 @@ import sys
 import wave
 
 import numpy as np
+from PIL import Image
 
 import full_poses
 from full_poses import pose
@@ -21,7 +22,8 @@ from newcomers import WHITE, Cell, along, save
 
 BRASS, BRASS_DARK, BRASS_LIGHT = (222, 168, 66), (150, 100, 40), (255, 222, 140)
 FIRE, FIRE_LIGHT, FIRE_DARK = (255, 122, 36), (255, 214, 96), (206, 52, 34)
-VIOLET, VIOLET_LIGHT, VIOLET_DARK = (170, 104, 255), (226, 200, 255), (98, 50, 186)
+VIOLET = (170, 104, 255)
+GREEN, GREEN_LIGHT = (44, 222, 70), (176, 255, 150)
 ROSE, ROSE_LIGHT, ROSE_DARK = (240, 126, 172), (255, 208, 226), (176, 62, 122)
 PANES = {"fire": FIRE, "speed": (236, 224, 190), "heavy": (72, 150, 164), "crystal": ROSE, "all": VIOLET, "out": (70, 60, 74)}
 
@@ -386,8 +388,8 @@ def flash(size, colors, turn, width=139, height=119):
 
 
 def effects():
-    save("fx-lamp-on", [flash(size, (VIOLET, VIOLET_LIGHT, WHITE), turn).finished() for size, turn in ((32, 0), (57, 0.3), (50, 0.5))]
-         + [ring_star(54, VIOLET, VIOLET_LIGHT)])
+    save("fx-lamp-on", [flash(size, (GREEN, GREEN_LIGHT, WHITE), turn).finished() for size, turn in ((32, 0), (57, 0.3), (50, 0.5))]
+         + [ring_star(54, GREEN, GREEN_LIGHT)])
     red = ((214, 40, 44), (255, 120, 96), (255, 226, 210))
     dim = ((110, 26, 36), (170, 44, 48), (230, 110, 96))
     save("fx-lamp-off", [flash(size, colors, 0.2).finished() for size, colors in ((48, red), (30, dim), (44, red), (26, dim), (36, red), (16, dim))])
@@ -569,6 +571,21 @@ def ring_star(size, color, light):
     return cell.finished()
 
 
+def shades():
+    """What the speed form leaves behind: himself, once all blue and once all black. Taken from his sheet, so it has to be made again
+    when he gets other pictures: lamplighter.py effects."""
+    sheet, pictures = Image.open(OUT / "lamplighter-whisk.bmp").convert("RGB"), []
+    for cell in (46, 50):                                                                               # blur, everywhere
+        left, top = cell % 10 * 120, cell // 10 * 120
+        him = np.asarray(sheet.crop((left, top, left + 119, top + 119))).astype(np.float32)
+        light = him.max(axis=2, keepdims=True) / 255
+        for low, high in (((16, 40, 130), (96, 184, 255)), ((12, 12, 18), (66, 74, 104))):
+            color = np.array(low, np.float32) * (1 - light) + np.array(high, np.float32) * light
+            solid = (him.sum(axis=2, keepdims=True) > 0) * 255
+            pictures.append(Image.fromarray(np.dstack([color, solid]).round().astype(np.uint8), "RGBA"))
+    save("fx-lamp-shade", pictures)
+
+
 # ---- Sounds ------------------------------------------------------------------------------------------------------
 
 def sounds():
@@ -598,7 +615,8 @@ def sounds():
     def bell(t, pitch, fade):
         return sum(tone(t, pitch * part) * loud * np.exp(-t * fade * (1 + k * 0.5)) for k, (part, loud) in enumerate(((1, 1), (2.76, 0.5), (5.4, 0.25))))
 
-    write("dial", 0.24, 0.4, lambda t, h: h * np.exp(-t * 260) + at(t, 0.05, lambda u: h * np.exp(-u * 240)) + at(t, 0.1, lambda u: bell(u, 1180, 20) * 0.9))
+    write("dial", 0.24, 0.42, lambda t, h: h * np.exp(-t * 260) + at(t, 0.05, lambda u: h * np.exp(-u * 240))
+          + at(t, 0.1, lambda u: (np.sign(tone(u, 1320)) * 0.4 + tone(u, 1320) * 0.5) * (u < 0.11)))
     write("on", 0.5, 0.42, lambda t, h: (tone(t, 330, 620) + tone(t, 495, 930) * 0.5) * np.sin(np.pi * np.minimum(1, t / t[-1]) ** 0.6) + low(h, 6) * 0.16 * np.exp(-t * 9))
     write("off", 0.86, 0.42, lambda t, h: sum(at(t, start, lambda u: np.sign(tone(u, 880)) * 0.4 * (u < 0.09)) for start in (0, 0.15))
           + at(t, 0.32, lambda u: (tone(u, 520, -440) + np.sign(tone(u, 260, -220)) * 0.24) * np.exp(-u * 3.4)))
@@ -622,6 +640,7 @@ def make(figures=True):
             name = "lamplighter" + (f"-{form}" if form else "")
             pack(full_poses.write_strips(name, draw, poses), "--fighter", "lamplighter", *(["--form", form] if form else []))
     effects()
+    shades()
     sounds()
 
 
