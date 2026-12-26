@@ -439,26 +439,37 @@ def effects():
             cell.line([(4 + phase * 5, y), (4 + long, y)], 1, violet if streak % 2 else dusk, 4.4)
         pictures.append(cell.finished(0))
     save("fx-blur", pictures)
+    apple, stem = (168, 28, 28), (44, 30, 24)                                        # as in his hand: its red, its size, no leaf
     pictures = []
     for phase in range(2):
         cell = Cell(21, 21)
-        cell.oval(8, 12, 6, 7, (222, 40, 44)); cell.oval(13, 12, 6, 7, (222, 40, 44))
-        cell.oval(7, 9.4, 2, 2.6, (255, 170, 160))
-        cell.line([(10.5, 6), (11.4, 2)], 1.6, (110, 74, 50))
-        cell.oval(14.4, 3.6, 3, 1.6, (98, 176, 74))
-        pictures.append(cell.turned(phase * 40 - 20).finished(0.8))
+        cell.oval(8.6, 9.9, 2.9, 3.3, apple)
+        cell.oval(12.4, 9.9, 2.9, 3.3, apple)
+        cell.poly([(5.9, 11), (15.1, 11), (12.4, 15.2), (10.5, 15.9), (8.6, 15.2)], apple)
+        cell.line([(9.5, 7.3), (11.5, 7.3)], 1.4, (84, 16, 16))
+        cell.oval(7.9, 9, 0.9, 1, (238, 128, 119))
+        cell.line([(10.5, 7), (10.9, 4.9), (12, 4.3)], 1, stem)
+        pictures.append(cell.turned(phase * 40 - 20).finished(0.9))
     cell = Cell(21, 21)
-    for x, y in ((5, 6), (15, 5), (10, 11), (4, 15), (16, 15)):
-        cell.oval(x, y, 3, 2.4, (250, 236, 190) if x == 10 else (222, 40, 44))
+    for x, y in ((6.4, 7), (14, 6.4), (10.4, 11), (6, 14.4), (14.6, 14.2)):
+        cell.oval(x, y, 1.9, 1.6, (250, 236, 190) if x == 10.4 else apple)
     save("fx-apple", pictures + [cell.finished(0.8)])
+    barrel, edge = (30, 36, 44), (104, 114, 126)                                     # the edge shows on dark ground
     pictures = []
-    for phase in range(4):                                                           # a quill that writes above his head
+    for phase in range(4):                                                           # his pen, writing above the enemy's head
         cell, sway = Cell(39, 49), math.sin(phase * math.pi / 2) * 5
-        cell.line(curve([(14 + sway, 40), (20 + sway, 26), (32 + sway * 0.6, 6)]), 2, SILVER, 9)
-        cell.line(curve([(14 + sway, 40), (20 + sway, 26), (31 + sway * 0.6, 8)]), 1.4, (206, 48, 52))
-        cell.line([(14 + sway, 40), (11 + sway, 45)], 2.4, INK, 1)
+        nib, neck, top = (11 + sway, 45), (13.6 + sway, 39.6), (30 + sway * 0.6, 6)
+        cell.line([neck, top], 7.4, edge)
+        cell.line([nib, neck], 1.8, edge, 7)
+        cell.line([neck, top], 5.4, barrel)
+        cell.line([nib, neck], 1, (196, 204, 212), 4.6)
+        across = np.array([top[1] - neck[1], neck[0] - top[0]]) / math.dist(neck, top)          # to its left, one pixel long
+        down = np.array([top[0] - neck[0], top[1] - neck[1]]) / math.dist(neck, top)
+        for start, end in ((3, 14), (17, 30)):                                       # the shine along the barrel
+            cell.line([neck + across * 1 + down * start, neck + across * 1 + down * end], 1.3, (134, 148, 156))
+        cell.line([top - across * 1.2 - down * 1, top - across * 1.2 - down * 10], 1.3, (206, 212, 218))      # the clip
         cell.line([(5, 46), (12 + sway, 46)], 1.8, (206, 48, 52))
-        pictures.append(cell.finished(0.9))
+        pictures.append(cell.finished(0))
     save("fx-quill", pictures)
     pictures = []
     for phase in range(4):                                                           # pages circling the fighter
