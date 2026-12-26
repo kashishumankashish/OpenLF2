@@ -204,7 +204,10 @@ function rules.finale(move, id)
     local first = data.copy(move.first)
     first.mp = move.mp
     local plan = tactics.plan(first, id)
-    plan.weight, plan.when, plan.goal = 3, on_ground, "finale"
+    plan.weight, plan.goal = 3, "finale"
+    plan.when = function(match, value, enemy) -- a blow would stop it before it goes off
+        return on_ground(match, value, enemy) and world.state(enemy) ~= states.attacking
+    end
     return plan
 end
 
@@ -277,15 +280,16 @@ function tactics.plan(move, id)
 end
 
 -- In a form that only ends with a finale he would spend his MP as they come and never have enough for it. So once he is hurt,
--- when MP come back fast, and has some already, he saves up for the finale or now and then for another form. Until then he
--- fights with common blows.
+-- when MP come back fast, and has some already, he now and then saves up for the finale or for another form. Until then he
+-- fights with common blows, which costs him more than it brings: hence not every time.
 local spending_time, hurt, begun = 10 * 30, 300, 240
+local one_in_five = {[0] = "finale", "shift"}
 local function saving_for(value, pack)
     local memory, ends = world.memory(value), false
     for _, plan in ipairs(pack.plans) do ends = ends or plan.goal == "finale" end
     if not ends or value.hp > hurt or value.mp < begun or memory.age - (memory.shifted or 0) < spending_time then return nil end
     if memory.goal_since ~= memory.shifted then
-        memory.goal_since, memory.goal = memory.shifted, engine.random(3) == 0 and "shift" or "finale"
+        memory.goal_since, memory.goal = memory.shifted, one_in_five[engine.random(5)]
     end
     return memory.goal
 end

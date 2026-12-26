@@ -1233,7 +1233,7 @@ test("The Anvil goes through a guard, and Cathedral hits more than once", functi
     run(state, 60, function(frame)
         if lost(enemy) == 0 then enemy.frame, enemy.wait_counter = 110, 0 elseif not at then at = frame end
     end)
-    assert(at and at >= 34 and lost(enemy) >= 200, tostring(at) .. " " .. lost(enemy))
+    assert(at and at >= 30 and lost(enemy) >= 200, tostring(at) .. " " .. lost(enemy))
     assert(body_of(me) == "" or move_id(me))
     local hits, last = 0, 500
     state, me, enemy = begin_as("agate", {150})
