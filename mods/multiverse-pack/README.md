@@ -68,9 +68,9 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Move | Keys | MP | What it does |
 | --- | --- | --- | --- |
 | Volatile Crystal | Defend, forward, Attack | 60 | A short lob that blows up on touch and throws everyone near far away |
-| Barrel Roll | Defend, forward, Jump | 50 | A drum rolls down the lane and knocks everyone over |
+| Barrel Roll | Defend, forward, Jump | 50 | A blue barrel rolls down the lane and knocks everyone over |
 | Toxic Flask | Defend, down, Attack | 60 | A yellow cloud for 4.5 seconds that hurts and holds up whoever stands in it |
-| Frisbee Disc | Defend, up, Attack | 25 | A fast disc diagonally upwards |
+| Frisbee Disc | Defend, up, Attack | 25 | A pizza flung fast, diagonally upwards |
 | Auto-Turret | Defend, Jump, Attack | 110 | Sweeps the lane with quick fire for 6 seconds. One hit from an enemy breaks it |
 
 **Light Yagami** (`notebook-strategist`), in a tan jacket and a red tie, with a black notebook and a pen. 400 HP and weak punches, but hard to catch.

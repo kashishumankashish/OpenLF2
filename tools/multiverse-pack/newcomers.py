@@ -255,13 +255,15 @@ def effects():
 
     # Heisenberg
     blue, azure, ice = (46, 146, 255), (24, 92, 206), (190, 234, 255)
+    pale, aqua, deep = (206, 250, 252), (112, 226, 244), (48, 172, 212)
     pictures = []
-    for quarter in range(4):
+    for quarter in range(4):                                                         # a small stone, flat on top
         cell = Cell(25, 25)
-        cell.poly([(12.5, 2), (19, 8), (17, 20), (12, 23), (7, 19), (6, 8)], blue)
-        cell.poly([(12.5, 2), (12, 23), (7, 19), (6, 8)], azure)
-        cell.poly([(12.5, 2), (16, 8), (13, 12), (9, 8)], ice)
-        pictures.append(cell.turned(quarter * 90).finished())
+        cell.poly([(8.6, 6), (16.4, 6), (19.6, 10.4), (12.5, 20), (5.4, 10.4)], aqua)
+        cell.poly([(8.6, 6), (16.4, 6), (15, 10.4), (10, 10.4)], pale)
+        cell.poly([(5.4, 10.4), (10, 10.4), (12.5, 20)], (156, 240, 248))
+        cell.poly([(15, 10.4), (19.6, 10.4), (12.5, 20)], deep)
+        pictures.append(cell.turned(quarter * 90).finished(0.9))
     save("fx-crystal", pictures)
     pictures = []
     for phase in range(4):
@@ -280,18 +282,23 @@ def effects():
             cell.poly([(x, y - size), (x + size * 0.7, y), (x, y + size), (x - size * 0.7, y)], ice if shard % 2 else blue)
         pictures.append(cell.finished(0.7))
     save("fx-crystal-blast", pictures)
+    steel, night, edge = (46, 78, 122), (26, 46, 82), (96, 134, 172)
     pictures = []
-    for quarter in range(4):
+    for eighth in range(4):                                                          # a blue barrel on its side, its lid to the front
         cell = Cell(49, 49)
-        cell.oval(24.5, 24.5, 22, 22, (206, 156, 34))
-        cell.oval(24.5, 24.5, 18.6, 18.6, (250, 210, 56))
-        for step in range(3):
-            angle = step * 2.094
-            cell.poly([(24.5 + math.cos(angle) * 5, 24.5 + math.sin(angle) * 5)] +
-                      [(24.5 + math.cos(angle + d) * 15, 24.5 + math.sin(angle + d) * 15) for d in (-0.42, -0.2, 0, 0.2, 0.42)], (60, 54, 70))
-        cell.oval(24.5, 24.5, 3.4, 3.4, (60, 54, 70))
-        cell.oval(24.5, 7, 2.4, 1.6, SILVER)
-        pictures.append(cell.turned(quarter * 30).finished())
+        for back, size, color in ((8, 18.6, edge), (7.2, 18.4, night), (5.6, 18.2, steel), (4.6, 18.9, edge), (3.8, 18.4, night), (2.4, 18.2, steel)):
+            cell.oval(20.6 + back, 28 - back * 0.85, size, size, color)
+        cell.oval(20.6, 28, 19, 19, edge)
+        cell.oval(20.6, 28, 16.6, 16.6, night)
+        cell.oval(20.6, 28.6, 15.6, 15.4, steel)
+        turn = math.radians(eighth * 45)
+        for side in (-1, 1):
+            x, y = 20.6 + math.cos(turn) * 9.6 * side, 28 + math.sin(turn) * 9.6 * side
+            cell.oval(x, y, 3, 3, night); cell.oval(x - 0.4, y - 0.4, 1.9, 1.9, SILVER)
+            across = turn + math.pi / 2
+            cell.line([(20.6 + math.cos(across) * 4 * side, 28 + math.sin(across) * 4 * side),
+                       (20.6 + math.cos(across) * 12.4 * side, 28 + math.sin(across) * 12.4 * side)], 2, edge)
+        pictures.append(cell.finished())
     save("fx-drum", pictures)
     pictures = []
     for phase in range(4):
@@ -308,25 +315,43 @@ def effects():
         pictures.append(cell.finished(0.6))
     save("fx-gas", pictures)
     pictures = []
-    for quarter in range(4):
+    for quarter in range(4):                                                         # a round flask, half full
         cell = Cell(25, 25)
-        cell.poly([(10, 3), (15, 3), (15, 10), (21, 22), (4, 22), (10, 10)], (214, 236, 240))
-        cell.poly([(8.4, 14), (16.6, 14), (21, 22), (4, 22)], (222, 212, 50))
-        cell.line([(9, 3), (16, 3)], 2.4, (150, 104, 70))
-        picture = cell.turned(quarter * 90).finished(0.9)
+        cell.line([(12.5, 5), (12.5, 12)], 3.4, (176, 226, 208))
+        cell.line([(10.6, 4.4), (14.4, 4.4)], 2, (214, 240, 230))
+        cell.oval(12.5, 15.4, 6.2, 6.2, (226, 244, 226))
+        cell.oval(12.5, 15.4, 5.2, 5.2, (128, 216, 180))
+        cell.draw.chord([(12.5 - 5.2) * FINE, (15.4 - 5.2) * FINE, (12.5 + 5.2) * FINE, (15.4 + 5.2) * FINE], 4, 176, fill=(244, 206, 32))
+        cell.oval(10.4, 12.8, 1.2, 1.4, WHITE)
+        cell.oval(14.4, 18, 0.9, 0.9, (255, 238, 130))
+        picture = cell.turned(quarter * 90).finished(0.8)
         pictures.append(picture.crop((3, 0, 22, 25)))
     save("fx-flask", pictures)
+    crust, brown, cheese, tomato = (226, 158, 74), (168, 100, 42), (255, 214, 92), (206, 48, 36)
     pictures = []
-    for phase in range(2):
+    for phase in range(2):                                                           # a pizza, seen at a slant and turning
         cell = Cell(45, 19)
-        cell.oval(22.5, 10, 20, 6, (240, 128, 52))
-        cell.oval(22.5, 8.4, 15, 3.6, (255, 206, 96))
-        cell.oval(22.5 + (7 if phase else -7), 8.2, 4, 1.4, WHITE)
-        pictures.append(cell.finished())
-    cell = Cell(45, 19)
-    for step in range(8):
-        cell.line([(22, 9.5), (22 + math.cos(step * 0.785) * 17, 9.5 + math.sin(step * 0.785) * 8)], 3, (255, 206, 96), 1)
-    save("fx-disc", pictures + [cell.finished(0)])
+        cell.oval(22.5, 10.6, 21, 7.2, brown)
+        cell.oval(22.5, 8.8, 21, 7.4, crust)
+        cell.oval(22.5, 8.8, 17.8, 5.7, tomato)
+        cell.oval(22.5, 8.7, 16.8, 5.1, cheese)
+        for slice_ in range(3):
+            angle = slice_ * math.pi / 3 + phase * 0.52 + 0.2
+            x, y = math.cos(angle) * 16.4, math.sin(angle) * 5
+            cell.line([(22.5 - x, 8.7 - y), (22.5 + x, 8.7 + y)], 0.7, crust)
+        for piece in range(6):
+            angle = piece * math.pi / 3 + phase * 0.52 + 0.72
+            cell.oval(22.5 + math.cos(angle) * 10.6, 8.7 + math.sin(angle) * 3.1, 2.7, 1.35, tomato)
+        pictures.append(cell.finished(0.9))
+    cell = Cell(45, 19)                                                              # and where it lands: sauce, cheese and crumbs
+    for step in range(9):
+        angle, far = step * 0.698, 0.72 + 0.28 * (step % 2)
+        cell.line([(22.5, 9.5), (22.5 + math.cos(angle) * 18 * far, 9.5 + math.sin(angle) * 7 * far)], 4.4, tomato, 2.4)
+    cell.oval(22.5, 9.5, 8, 4.4, cheese)
+    for step in range(7):
+        angle = step * 0.898 + 0.4
+        cell.oval(22.5 + math.cos(angle) * 15, 9.5 + math.sin(angle) * 6, 1.8, 1.4, crust if step % 2 else cheese)
+    save("fx-disc", pictures + [cell.finished(0.6)])
     pictures = []
     for phase in range(4):
         cell = Cell(59, 59)
