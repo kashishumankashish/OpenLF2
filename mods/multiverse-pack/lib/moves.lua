@@ -46,4 +46,7 @@ return {
     zips = require("multiverse-pack/lib/zips").build,
     prism = require("multiverse-pack/lib/prism").build,
     clap = require("multiverse-pack/lib/clap").build,
+    peal = require("multiverse-pack/lib/peal").build,
+    swap = require("multiverse-pack/lib/swap").build,
+    overload = require("multiverse-pack/lib/overload").build,
 }

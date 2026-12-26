@@ -57,8 +57,8 @@ local function special(name, keys, distances, frames, each, others)
 end
 local function lost(value) return value.max_hp - value.hp end
 
-local roster = 21
-test("the roster has twenty-one playable fighters, the six new ones among them", function()
+local roster = 22
+test("the roster has twenty-two playable fighters, the six new ones among them", function()
     local playable = registry.playable()
     assert(#playable == roster, #playable)
     for _, name in ipairs(newcomers) do assert(place[name], name) end
@@ -347,10 +347,13 @@ test("Unravel breaks a guard and throws everyone near far away", function()
 end)
 
 for _, fighter in ipairs({"hellfire-rider", "portal-scientist", "shadow-vigilante", "titan-shifter", "titan-shifter-giant", "wand-duelist", "monster-trainer", "notebook-strategist",
-    "crystal-chemist"}) do
+    "crystal-chemist", "echo-ringer", "echo-ringer-beast"}) do
 test("the 70 cells of " .. fighter .. ": the config and the packers' layout agree, and every cell is shown somewhere", function()
-    local form = fighter:match("^titan%-shifter%-(.+)$")
-    local owner, settings = {}, form and config("titan-shifter").forms[form] or config(fighter)
+    local home, form = fighter, nil
+    for _, name in ipairs({"titan-shifter", "echo-ringer"}) do
+        if fighter:sub(1, #name + 1) == name .. "-" then home, form = name, fighter:sub(#name + 2) end
+    end
+    local owner, settings = {}, form and config(home).forms[form] or config(fighter)
     for name, list in assert(harness.read(ROOT .. "/mods/multiverse-pack/layouts/" .. fighter .. ".json")):gmatch('"name": "([%w-]+)", "cells": %[([%d, ]+)%]') do
         for cell in list:gmatch("%d+") do
             assert(not owner[tonumber(cell)], cell .. " is in two groups")
@@ -358,8 +361,8 @@ test("the 70 cells of " .. fighter .. ": the config and the packers' layout agre
         end
     end
     for cell = 0, 69 do assert(owner[cell], "no group has cell " .. cell) end
-    local _, me = begin(form and "titan-shifter" or fighter, {})
-    if form then _, me = special("titan-shifter", "ja", {}, 40) end
+    local _, me = begin(home, {})
+    if form then _, me = special(home, "ja", {}, 40) end
     local sheet = me.record.data.sheets[1]
     assert(sheet.columns == 10 and sheet.rows == 7)
     local shown = {}
@@ -1306,6 +1309,284 @@ test("beaten in a form he goes down as anyone does, and his moves spare his frie
             assert(lost(friend) == 0, form .. " " .. move.keys)
         end
     end
+end)
+
+-- ---- Tolliver, his echoes and the beast ------------------------------------------------------------------------------
+local ringer = "echo-ringer"
+local function is_beast(value) return value.record.data.pack.form ~= nil end
+-- As the beast, with everyone back in place.
+local function as_beast(distances)
+    local state, me, enemy, second = begin(ringer, distances)
+    use(state, "ja")
+    for _ = 1, 60 do if is_beast(me) and me.frame < 235 then break end step(state) end
+    assert(is_beast(me), "he does not turn")
+    for index = 0, #distances do
+        local value = state.items[index]
+        value.x, value.z, value.y, value.vx, value.vy, value.vz = 500.0 + (distances[index] or 0), 400.0, 0.0, 0.0, 0.0, 0.0
+        value.x_int, value.z_int, value.y_int, value.frame, value.wait_counter, value.blink = value.x, 400, 0, 0, 0, 0
+        if index > 0 then value.hp, value.dark_hp, value.timer_b0 = 500, 500, 0 end
+    end
+    return state, me, enemy, second
+end
+local function echoes(state)
+    local list = {}
+    for index = 0, 399 do
+        local value = state.items[index]
+        if value and value.record.id == registry.fighter_id("echo-double") then list[#list + 1] = value end
+    end
+    return list
+end
+
+test("Tolliver has the moves and prices of his brief, in both shapes", function()
+    local own, beast = {Fa = 150, Ua = 125, Da = 250, Fj = 100, Dj = 100, ja = 300}, {Fa = 40, Ua = 50, Da = 60, Fj = 25, Dj = 25, ja = 0}
+    local function check(moves, prices)
+        local count = 0
+        for _, move in ipairs(moves) do
+            assert((move.mp or 0) == prices[move.keys], move.name)
+            count = count + 1
+        end
+        assert(count == 6, count)
+    end
+    check(config(ringer).moves, own)
+    check(config(ringer).forms.beast.moves, beast)
+    local _, me, other = begin(ringer, {100})
+    assert(me.max_hp == other.max_hp and me.mp == 500)
+end)
+
+test("Two Echoes: two frail helpers for the computer, gone at the first hit, who cannot call anybody", function()
+    local state, me, enemy = begin(ringer, {400})
+    use(state, "Da")
+    run(state, 30)
+    local list = echoes(state)
+    assert(#list == 2 and me.mp <= 260, #list)
+    for _, one in ipairs(list) do
+        assert(one.hp >= 1 and one.hp <= 25 and one.team == me.team and not one.human)
+        assert(#one.record.data.pack.plans == 0)
+        for index, frame in pairs(one.record.data.frames) do
+            for keys in pairs(combo) do assert(frame.hits[keys] == 0, "an echo has a special in frame " .. index) end
+        end
+    end
+    me.mp = 500
+    use(state, "Da") -- again: never more than two
+    run(state, 40)
+    list = echoes(state)
+    assert(#list == 2, #list)
+    local one = list[1]
+    enemy.x, enemy.z, enemy.frame, enemy.facing, enemy.wait_counter = one.x - 40, one.z, 61, 0, 0
+    enemy.x_int, enemy.z_int = math.floor(enemy.x), math.floor(enemy.z)
+    one.blink, one.vx, one.frame, one.y = 0, 0.0, 0, 0.0
+    run(state, 6)
+    assert(#echoes(state) == 1, #echoes(state))
+    run(state, 420)
+    assert(#echoes(state) == 0, "they stay for ever")
+end)
+
+test("Ringing Drill stays on whoever it meets and throws him off at the end; Change Ringing keeps him in the air", function()
+    local hits, last, damage = 0, 500, 0
+    local _, me, enemy = special(ringer, "Fa", {60}, 90, function(_, _, _, foe)
+        if foe.hp < last then hits, damage = hits + 1, damage + last - foe.hp end
+        last = foe.hp
+    end)
+    assert(hits >= 6 and damage >= 100 and damage <= 170, hits .. " " .. damage)
+    assert(enemy.x > me.x + 100, enemy.x - me.x)
+    local high, up = 0, 0
+    _, me, enemy = special(ringer, "Ua", {45}, 90, function(_, _, _, foe)
+        high = math.min(high, foe.y)
+        if foe.y < -10 then up = up + 1 end
+    end)
+    assert(lost(enemy) >= 80 and lost(enemy) <= 120 and high < -60 and up >= 18, lost(enemy) .. " " .. high .. " " .. up)
+end)
+
+test("every third blow brings an echo along, but not for the beast", function()
+    local function blows(state, me)
+        local seen = {}
+        for blow = 1, 3 do
+            me.frame, me.wait_counter = blow % 2 == 1 and 60 or 65, 0
+            local most = 0
+            run(state, 14, function() most = math.max(most, count_objects(state, "-encore-usual")) end)
+            seen[blow] = most
+        end
+        return seen
+    end
+    local state, me = begin(ringer, {})
+    local seen = blows(state, me)
+    assert(seen[1] == 0 and seen[2] == 0 and seen[3] == 1, table.concat(seen, " "))
+    state, me = as_beast({})
+    seen = blows(state, me)
+    assert(seen[3] == 0, "an echo beside the beast")
+end)
+
+test("Dropped Bell: gone for a moment, a bell falls where he stood, and he needs a moment after it", function()
+    local state, me = begin(ringer, {60})
+    use(state, "Fj")
+    local unseen, bell, still = 0, 0, 0
+    run(state, 40, function()
+        local frame = me.record.frame(me.frame)
+        if frame.picture == -1 and #frame.bodies == 0 then unseen = unseen + 1 end
+        bell = math.max(bell, count_objects(state, "-left"))
+        if frame.picture == 48 then still = still + 1 end
+    end)
+    assert(me.x == 650 and unseen >= 4 and bell == 1 and still >= 6, me.x .. " " .. unseen .. " " .. bell .. " " .. still)
+    state, me = begin(ringer, {})
+    use(state, "Dj")
+    run(state, 40)
+    assert(me.x == 500 and math.abs(me.z - 400) == 70, me.x .. " " .. me.z)
+    run(state, 60)
+    assert(count_objects(state, "-left") == 0)
+end)
+
+test("The Great Toll costs everything, or 300 below 35 percent health; it pushes off, heals nothing and ends by itself", function()
+    local state, me, enemy = begin(ringer, {60})
+    me.hp, me.dark_hp = 200, 200
+    use(state, "ja")
+    step(state) step(state)
+    assert(me.mp <= 5, me.mp)
+    run(state, 6)
+    assert(lost(enemy) > 0 and enemy.x > 580, "nobody is pushed away as he begins")
+    run(state, 30)
+    assert(is_beast(me) and me.hp <= 201 and me.mp <= 300, me.hp .. " " .. me.mp)
+    assert(me.armor == 0 or me.armor == 100, "he takes less damage")
+    local lasted = 0
+    run(state, 900, function() if is_beast(me) then lasted = lasted + 1 end end)
+    assert(not is_beast(me) and lasted > 400 and lasted < 640, lasted)
+
+    state, me = begin(ringer, {})
+    me.mp = 499
+    use(state, "ja")
+    run(state, 40)
+    assert(not is_beast(me) and me.mp >= 499 and me.frame < 235, "he turns, or pays, with too little: " .. me.mp)
+    me.mp, me.hp, me.dark_hp = 300, 174, 174
+    use(state, "ja")
+    run(state, 40)
+    assert(is_beast(me) and me.mp <= 180, me.mp)
+end)
+
+test("the beast is no larger a target, and has the reach and the blows of its brief", function()
+    local state, me = begin(ringer, {})
+    local body = me.record.frame(0).bodies[1]
+    state, me = as_beast({})
+    local same = me.record.frame(0).bodies[1]
+    assert(body.width == same.width and body.height == same.height)
+    local _, _, enemy = as_beast({230})
+    state, me, enemy = as_beast({230})
+    use(state, "Fa")
+    run(state, 40)
+    assert(lost(enemy) >= 35, "Chain Clapper is short: " .. lost(enemy))
+    local other
+    state, me, enemy, other = as_beast({60, 90})
+    other.z, other.z_int = 438.0, 438
+    use(state, "Da")
+    local high = 0
+    run(state, 50, function() high = math.min(high, enemy.y) end)
+    assert(lost(enemy) >= 40 and lost(other) >= 40 and high < -50, lost(enemy) .. " " .. lost(other) .. " " .. high)
+end)
+
+test("Bellow throws everyone around back and bursts what flies at the beast", function()
+    local state, _, first, second = as_beast({70, -70})
+    use(state, "Ua")
+    run(state, 50)
+    assert(first.x > 620 and second.x < 380, first.x .. " " .. second.x)
+    local function shot_at(bellow)
+        local me, enemy
+        state, me, enemy = begin(ringer, {330}, "wand-duelist")
+        use(state, "ja")
+        run(state, 45)
+        enemy.sequences[combo.Fa + 1] = 3
+        for frame = 1, 70 do
+            step(state)
+            for index = 0, 399 do
+                local value = state.items[index]
+                local entry = value and catalog.objects().by_id[value.record.id]
+                if bellow and entry and entry.path:find("wand-duelist-move1-shot", 1, true) and value.x - me.x < 200 then
+                    use(state, "Ua")
+                    bellow = false
+                end
+            end
+        end
+        return lost(me)
+    end
+    assert(shot_at(false) > 0 and shot_at(true) == 0)
+end)
+
+test("Last Stroke: slow, no guard stops it, a step aside does, and he is himself again and worn out either way", function()
+    for _, aside in ipairs({false, true}) do
+        local state, me, enemy = as_beast({180})
+        use(state, "ja")
+        local at, back, worn, most = nil, nil, 0, 0
+        run(state, 200, function(frame)
+            if aside and frame > 30 and frame < 90 then enemy.z, enemy.z_int = 470.0, 470 end
+            if not aside and lost(enemy) == 0 then enemy.frame, enemy.wait_counter = 110, 0 end
+            most = math.max(most, lost(enemy))
+            if most > 0 then at = at or frame end
+            if not is_beast(me) then back = back or frame end
+            if me.record.frame(me.frame).picture == 52 and not is_beast(me) then worn = worn + 1 end
+        end)
+        assert(back and back > 40 and worn >= 30, tostring(back) .. " " .. worn)
+        if aside then assert(most == 0, most) else assert(at > 45 and most >= 150, tostring(at) .. " " .. most) end
+        assert(count_objects(state, "-ball") == 0 and count_objects(state, "-growing") == 0 and count_objects(state, "-aura") == 0)
+    end
+    -- A hit stops the wind-up, and then nothing flies.
+    local state, me, enemy = as_beast({45})
+    use(state, "ja")
+    run(state, 20)
+    enemy.frame, enemy.x, enemy.x_int = 61, me.x + 40, math.floor(me.x + 40)
+    local flew = 0
+    run(state, 60, function() flew = math.max(flew, count_objects(state, "-ball")) end)
+    assert(lost(me) > 0 and flew == 0 and is_beast(me), flew)
+    -- Even with next to nothing left the wind-up is not cut short.
+    state, me = as_beast({})
+    me.mp = 4
+    use(state, "ja")
+    flew = 0
+    run(state, 90, function() flew = math.max(flew, count_objects(state, "-ball")) end)
+    assert(flew == 1 and not is_beast(me))
+end)
+
+test("beaten as the beast he is himself again, and his echoes leave with him", function()
+    local state, me = as_beast({200})
+    beat(me)
+    run(state, 60)
+    assert(not is_beast(me) and world.state(me) == 14 and state.winner == 2, tostring(state.winner))
+    state, me = begin(ringer, {300})
+    use(state, "Da")
+    run(state, 30)
+    beat(me)
+    run(state, 60)
+    assert(#echoes(state) == 0)
+end)
+
+test("none of his moves hurts a friend, and the computer uses them in both shapes", function()
+    for _, keys in ipairs({"Fa", "Ua", "ja"}) do
+        local state, _, friend = begin(ringer, {50})
+        friend.team = 1
+        use(state, keys)
+        run(state, 90)
+        assert(lost(friend) == 0, keys)
+    end
+    for _, keys in ipairs({"Fa", "Ua", "Da", "ja"}) do
+        local state, _, friend = as_beast({80})
+        friend.team = 1
+        use(state, keys)
+        run(state, 110)
+        assert(lost(friend) == 0, "beast " .. keys)
+    end
+    harness.seed(5)
+    local slots = {[0] = {kind = "computer", fighter = place[ringer], team = 1}, {kind = "computer", fighter = place["wand-duelist"], team = 2}}
+    local state = match.create({mode = modes.versus, difficulty = 0, background = 0, fighters = fighters, backgrounds = catalog.backgrounds(), slots = slots})
+    local me, seen, count, most = state.items[10], {}, 0, 0
+    for frame = 1, 5000 do
+        for _, index in ipairs({10, 11}) do
+            local value = state.items[index]
+            if value then value.hp, value.dark_hp = 300, value.max_hp end
+        end
+        if not is_beast(me) and frame % 200 == 0 then me.mp = 500 end
+        step(state)
+        most = math.max(most, #echoes(state))
+        local id = me.record.data.pack.move_frames[me.frame]
+        id = id and (is_beast(me) and "beast " or "") .. id
+        if id and not seen[id] then seen[id], count = true, count + 1 end
+    end
+    assert(count >= 9 and most == 2, count .. " " .. most)
 end)
 
 -- ---- The fighters with data files of their own ----------------------------------------------------------------------

@@ -1,13 +1,13 @@
 # Fighter pack
 
-One mod for the whole roster of 20. Most fighters are one config file and one packed sprite sheet, with moves from a
+One mod for the whole roster of 21. Most fighters are one config file and one packed sprite sheet, with moves from a
 shared library; three have data files of their own in `crafted/`. Turn it on in the browser under **Mods**, or start
 with `--mod mods/multiverse-pack`. In the character picker they come last, by name. With no other mod on, press left
-from Random: once for Wolverine, 2 Wanda, 3 Thor, 4 Stitch, 5 Spiderman, 6 Saitama, 7 Rick Sanchez, 8 Luffy, 9
-Light Yagami, 10 Iron Man, 11 Hulk, 12 Heisenberg, 13 Harry Potter, 14 Ghost Rider, 15 Eren Yeager, 16 Doctor
-Strange, 17 Deadpool, 18 Captain America, 19 Batman, 20 Ash Ketchum. On a
+from Random: once for Wolverine, 2 Wanda, 3 Tolliver, 4 Thor, 5 Stitch, 6 Spiderman, 7 Saitama, 8 Rick Sanchez, 9
+Luffy, 10 Light Yagami, 11 Iron Man, 12 Hulk, 13 Heisenberg, 14 Harry Potter, 15 Ghost Rider, 16 Eren Yeager, 17
+Doctor Strange, 18 Deadpool, 19 Captain America, 20 Batman, 21 Ash Ketchum. On a
 touch screen a grid of all faces opens instead: tap a face to mark it, tap it again (or **Choose**) to take it, swipe or
-press **Page** for more. A slot left on **Random** can become any of the 20 as well as one of the original fighters.
+press **Page** for more. A slot left on **Random** can become any of the 21 as well as one of the original fighters.
 
 ## The fighters
 
@@ -102,6 +102,30 @@ The giant takes 40 percent of the damage, does not flinch and hits more than twi
 | Smoke Vanish | Defend, down, Attack | 45 | Gone for half a second, then behind the nearest enemy |
 | Shock Uppercut | Defend, up, Attack | 40 | Rising punch that stuns, or knocks down whoever is in the air |
 | Cape Swoop | Defend, up, Jump | 40 | High leap, then a diving kick aimed at the nearest enemy ahead |
+
+**Tolliver** (`echo-ringer`), a pangolin with a handbell on his belt, who rings the bells of a town that has none left. A quick
+trickster of ordinary health; his echoes step out of him and fight along.
+
+| Move | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Blows | Attack, three times | 0 | An echo of him kicks along with every third blow |
+| Lunge | Run, then Attack | 0 | Darts forward and knocks down |
+| Ringing Drill | Defend, forward, Attack | 150 | An echo helps him wind up, then he charges, grinds on whoever he meets and throws him off |
+| Change Ringing | Defend, up, Attack | 125 | An uppercut, two echoes that keep the enemy in the air, and a heel from above |
+| Two Echoes | Defend, down, Attack | 250 | Two echoes fight for 12 seconds. They have 20 HP, go at the first hit and cannot call others |
+| Dropped Bell | Defend, forward or down, Jump | 100 | Gone in smoke, a bell falls in his place; he steps out 150 pixels ahead, or 70 across the stage |
+| The Great Toll | Defend, Jump, Attack | 500, or 300 below 35 percent health | Throws everyone near back and becomes a horned bell beast. It heals nothing |
+
+The beast starts with 60 percent of the price as its MP, loses 16 a second and gets none back, so it lasts about 17 seconds at most. It is
+as large a target as he is and takes the same damage, with quicker, longer and harder blows.
+
+| Move of the beast | Keys | MP | What it does |
+| --- | --- | --- | --- |
+| Chain Clapper | Defend, forward, Attack | 40 | A clapper on a chain, 250 pixels far |
+| Bellow | Defend, up, Attack | 50 | A wave all around that throws everyone back and bursts enemy shots |
+| Falling Bell | Defend, down, Attack | 60 | A huge bell comes down in front of it, wide across the stage, and throws everyone there high |
+| Horn Bolt | Defend, forward or down, Jump | 25 | Gone and there again 190 pixels ahead, or 90 across the stage |
+| Last Stroke | Defend, Jump, Attack | 0 | A slow wind-up that any hit stops, then a black bell rolls down the lane and goes off for 165; no guard stops it. Then he is himself again and worn out for over a second |
 
 **Luffy** (`rubber-pirate`), a rubber duck captain. Fast, and his common punches reach further than anyone's.
 
@@ -248,6 +272,7 @@ return {
     float = 5,                                           -- optional: glides this high instead of running
     lunge = {times = 1.5, push = 22, fall = 30},         -- optional: another blow while running, see lib/lunge.lua
     voice = {hit = "fx-slap", block = "fx-thud"},        -- optional: his own sounds for blows and guard, see lib/voice.lua
+    encore = {every = 3, cells = {"kick"}, damage = 10},  -- optional: an echo of him with his blows, see lib/echo.lua
     exit = {sit = "lying", panic = "hurt", run = {"run"}}, -- optional: beaten, he runs off the screen, see lib/exit.lua
     moves = {
         {keys = "Fa", kind = "boomerang", name = "Boomerang", mp = 35, damage = 25},
@@ -292,7 +317,10 @@ Each file in `lib/` starts with a list of all its settings.
 | `upheave` | Pieces of the ground burst up one after the other in front of him | `count`, `step`, `debris`, `cutin` |
 | `hops` | A fast zigzag down the lane or across the stage that leaves pictures of him which hurt | `way`, `legs`, `speed`, `image`, `cutin` |
 | `finisher` | One slow, very hard punch no guard stops, and a wave of air behind it | `windup`, `damage`, `pause`, `wave`, `cutin` |
-| `transform` | Turns into one of his `forms` until the MP run out | `form`, `pillar` |
+| `transform` | Turns into one of his `forms` until the MP run out | `form`, `pillar`, `dear`, `tank`, `outburst`, `worn` |
+| `peal` | An uppercut, echoes of himself that juggle, and a heel from above | `rise`, `echoes`, `heel` |
+| `swap` | Gone in smoke and a short way off; something falls where he stood | `way`, `distance`, `left`, `trail` |
+| `overload` | For a form: a slow ball no guard stops, and the form is over | `windup`, `growing`, `ball`, `burst` |
 
 - **Extras** some kinds take: a rush can leave clouds behind (`leaves`) and stop shots (`shield`); a shot can turn towards the
   enemy (`home`), stun (`stun`) and disarm (`disarm`); a blast can burst shots (`clears`) and protect the fighter meanwhile
@@ -300,7 +328,8 @@ Each file in `lib/` starts with a list of all its settings.
 - **A cut-in** (`cutin = {file, w, h, rows}`) shows a wide picture over his head while he winds up, see `lib/cutin.lua`.
 - **Forms** have their own `size`, `sheet`, `speed` and `moves`, and `drain` (MP a second), `armor` (damage is divided by it) and
   `steady` (hits do not interrupt him). Pack their sheet with `--fighter my-hero --form giant`.
-- **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`.
+- **Helpers** that only come when called have `playable = false`, like `fighters/jack-box.lua`. With `art = "my-hero"` one uses
+  that fighter's pictures and needs none of its own, like `fighters/echo-double.lua`; `count = 2` in an `ally` calls two at once.
 - **Own pictures** for what a move throws or places: `sprite = {file = "my-hook", w = 39, h = 39, rows = 4}` for
   `assets/my-hook.bmp`. The cells stand below each other with one empty pixel after each.
 - **A new kind** is a file in `lib/`, a line in `lib/moves.lua` and one in `lib/tactics.lua`, or the computer never uses it.
@@ -317,7 +346,7 @@ Each file in `lib/` starts with a list of all its settings.
 - `package.manifest` uses folder patterns such as `fighters/*.lua`, so new files are found by themselves.
 
 The placeholder pictures and sounds were made for this mod by `tools/multiverse-pack/make_placeholders.py`,
-`newcomers.py`, `latecomers.py` and `off_duty_hero.py`. No original game assets are included.
+`newcomers.py`, `latecomers.py`, `off_duty_hero.py` and `echo_ringer.py`. No original game assets are included.
 
 `tools/multiverse-pack/tests/run.sh` plays every move and the touch picker with the game's own scripts, without a window and
 without the original game files.

@@ -79,7 +79,7 @@ function registry.build(base_catalog, base_data)
         local id = config.common_moves_of or base_fighter_id
         local entry = assert(base_catalog.objects().by_id[id], name .. ": there is no fighter " .. id)
         local common = base_data.load(entry.path)
-        local options = {name = name, owner = name, sheet = name, title = config.name or name, max_hp = config.hp,
+        local options = {name = name, owner = name, sheet = config.art or name, title = config.name or name, max_hp = config.hp,
             regen = config.regen}
         built[folder .. name] = fighter.build(registry, common, config, options)
         for _, key in ipairs(form_names) do

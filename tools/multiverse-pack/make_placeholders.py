@@ -588,4 +588,6 @@ if __name__ == "__main__":
     latecomers.make()
     import off_duty_hero
     off_duty_hero.make()
+    import echo_ringer
+    echo_ringer.make()
     print("wrote", ", ".join(sorted(path.name for path in OUT.iterdir())))

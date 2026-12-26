@@ -1,6 +1,6 @@
 # Roster plan
 
-The roster is complete: 20 fighters, all in one mod,
+The roster is complete: 21 fighters, all in one mod,
 [`mods/multiverse-pack`](../mods/multiverse-pack/README.md).
 
 | Fighter | Role |
@@ -13,6 +13,7 @@ The roster is complete: 20 fighters, all in one mod,
 | Ash Ketchum, Batman, Luffy | Summoner, martial artist, long reach |
 | Ghost Rider, Wolverine, Captain America | Long-reach bruiser, rushdown, defender |
 | Saitama | All-rounder with one very slow, very hard punch |
+| Tolliver | Trickster with frail doubles and a beast form that runs out |
 | Harry Potter, Doctor Strange, Wanda | Spellcaster, control, area damage |
 
 A new fighter is a config file, a 16-cell sheet and shared moves. Ghost Rider is the first of them with 70 cells

@@ -12,6 +12,7 @@
 --   when         function(match, value, enemy, distance): anything else that has to be true
 local constants = require("base/game/constants")
 local data = require("multiverse-pack/lib/data")
+local transform = require("multiverse-pack/lib/transform")
 local world = require("multiverse-pack/lib/world")
 local tactics = {}
 local states = constants.frame_states
@@ -185,7 +186,8 @@ function rules.finisher(move)
     end}
 end
 
-function rules.transform() return {near = 0, far = 400, depth = whole_stage, around = true, when = function(_, value)
+function rules.transform(move) return {near = 0, far = 400, depth = whole_stage, around = true, when = function(_, value)
+    if move.tank then return value.mp >= transform.price(move, value) end
     return value.mp >= 250 -- or it is over at once
 end} end
 
@@ -233,6 +235,21 @@ end
 function rules.clap(move)
     local wave = move.wave
     return {near = 0, far = (move.ahead or 40) + (wave.speed or 20) * (wave.seconds or 0.5) * 27, depth = (wave.depth or 70) * 0.8, weight = 2, when = on_ground}
+end
+
+function rules.peal(move) return {near = 0, far = (move.reach or 52) - 6, depth = 11, weight = 2, when = on_ground} end
+
+function rules.swap(move) -- out of the way of a blow, if that leaves enough for something else
+    return {near = 0, far = 100, depth = 24, around = true, when = function(_, value, enemy)
+        return world.state(enemy) == states.attacking and value.mp >= math.min(400, (move.mp or 0) * 3)
+    end}
+end
+
+-- Late in the form, or on somebody it would finish.
+function rules.overload(move)
+    return {near = 90, far = 420, depth = (move.ball.depth or 40) * 0.6, weight = 3, when = function(_, value, enemy)
+        return enemy.y > -20 and (value.mp < 110 or enemy.hp <= (move.burst.damage or 100))
+    end}
 end
 
 local function fits(plan, match, value, enemy)
