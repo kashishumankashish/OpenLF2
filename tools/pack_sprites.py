@@ -140,10 +140,10 @@ LAYOUT_POSES = {
     "flurry": ("punch",), "flick": ("guard", "punch"), "flip": ("power", "crouch"), "hop": ("dash",),
     "big-punch": ("guard", "punch"), "yawn": ("power",), "panic": ("power",), "sprint": ("run",),
     # Tolliver, and the beast he becomes
-    "ringing-drill": ("guard", "cast", "dash"), "change-ringing": ("rise", "kick"), "two-echoes": ("crouch", "cast"),
-    "dropped-bell": ("crouch",), "great-toll": ("guard", "crouch", "power"), "worn-out": ("crouch",),
-    "beast-rising": ("crouch", "crouch", "power"), "chain-clapper": ("guard", "punch"), "bellow": ("crouch", "power"),
-    "falling-bell": ("rise", "punch"), "horn-bolt": ("crouch", "dash"), "last-stroke": ("guard", "cast"),
+    "ringing-drill": ("guard", "cast", "dash"), "echo-juggle": ("rise", "kick"), "two-echoes": ("crouch", "cast"),
+    "log-swap": ("crouch",), "unleash": ("guard", "crouch", "power"), "worn-out": ("crouch",),
+    "beast-rising": ("crouch", "crouch", "power"), "long-claw": ("guard", "punch"), "bellow": ("crouch", "power"),
+    "paw-slam": ("rise", "punch"), "wild-blink": ("crouch", "dash"), "last-stroke": ("guard", "cast"),
     # Ash Ketchum
     "capsule": ("cast",), "volt-dash": ("guard", "punch"), "shell-spin": ("crouch", "punch"),
     "flame-breath": ("cast",), "vine-whip": ("crouch", "power"), "giant-sky-drop": ("guard", "rise", "rise", "cast"),

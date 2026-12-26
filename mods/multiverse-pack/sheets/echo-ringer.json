@@ -317,14 +317,14 @@
    "anchor": "body"
   },
   "43": {
-   "name": "change-ringing",
+   "name": "echo-juggle",
    "strip": "cells_40-44.png",
    "x": 360,
    "y": 480,
    "anchor": "feet"
   },
   "44": {
-   "name": "change-ringing",
+   "name": "echo-juggle",
    "strip": "cells_40-44.png",
    "x": 480,
    "y": 480,
@@ -345,35 +345,35 @@
    "anchor": "feet"
   },
   "47": {
-   "name": "dropped-bell",
+   "name": "log-swap",
    "strip": "cells_45-50.png",
    "x": 840,
    "y": 480,
    "anchor": "feet"
   },
   "48": {
-   "name": "dropped-bell",
+   "name": "log-swap",
    "strip": "cells_45-50.png",
    "x": 960,
    "y": 480,
    "anchor": "feet"
   },
   "49": {
-   "name": "great-toll",
+   "name": "unleash",
    "strip": "cells_45-50.png",
    "x": 1080,
    "y": 480,
    "anchor": "feet"
   },
   "50": {
-   "name": "great-toll",
+   "name": "unleash",
    "strip": "cells_45-50.png",
    "x": 0,
    "y": 600,
    "anchor": "feet"
   },
   "51": {
-   "name": "great-toll",
+   "name": "unleash",
    "strip": "cells_51-55.png",
    "x": 120,
    "y": 600,
